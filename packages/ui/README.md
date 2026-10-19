@@ -14,6 +14,10 @@ The CSS reset only applies inside library components (`[data-slot]` elements), s
 
 Theme colors are CSS variables such as `--asu-primary`. Override them on `:root` or `[data-theme=dark]` to change the palette. `className` on a component is passed through to the element for the app's own classes; it cannot restyle what the component already sets.
 
+## Peer dependencies
+
+Install these in the application: `react` and `react-dom` 19, `lucide-react` 1, and `react-day-picker` 10 (the calendar and date pickers import it). `@tanstack/react-form` and `@tanstack/react-table` are optional and only needed for the `form` and `data-table` entry points.
+
 ## Entry points
 
 - `@api7/ui-components`: components, hooks and `ConfigProvider`.
