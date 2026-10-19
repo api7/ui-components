@@ -21,6 +21,10 @@
       "types": "./dist/components/data-table/index.d.ts",
       "default": "./dist/components/data-table/index.js"
     },
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "default": "./dist/tokens/index.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
@@ -28,6 +32,7 @@
     "@base-ui/react": "^1.8.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
+    "culori": "^4.0.2",
     "react-day-picker": "^10.0.1"
   },
   "peerDependencies": {
@@ -58,7 +63,6 @@
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/browser": "catalog:",
     "@vitest/browser-playwright": "catalog:",
-    "culori": "^4.0.2",
     "jiti": "catalog:",
     "lucide-react": "^1.48.0",
     "playwright": "catalog:",

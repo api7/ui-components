@@ -248,6 +248,9 @@ importers:
       cn:
         specifier: ^0.4.0
         version: 0.4.0
+      culori:
+        specifier: ^4.0.2
+        version: 4.0.2
       react-day-picker:
         specifier: ^10.0.1
         version: 10.0.2(@types/react@19.3.0)(react@19.3.0)
@@ -288,9 +291,6 @@ importers:
       '@vitest/browser-playwright':
         specifier: 'catalog:'
         version: 4.1.12(playwright@1.63.0)(vite@8.3.4(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@4.1.12)
-      culori:
-        specifier: ^4.0.2
-        version: 4.0.2
       jiti:
         specifier: 'catalog:'
         version: 2.7.0
