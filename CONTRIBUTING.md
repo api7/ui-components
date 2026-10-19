@@ -29,10 +29,10 @@ The workflow uses npm Trusted Publishing, so there is no npm token. It only uses
 
 ### Checks on the Version Packages pull request
 
-Events caused by the default `GITHUB_TOKEN` do not start other workflows, so the Version Packages pull request would get no CI run. After creating or updating it, `release.yml` starts `ci.yml` by hand on the `changeset-release/main` branch with `gh workflow run`, which is allowed for the default token. The checks appear on the pull request under the same `verify` job name. Merging the pull request is done by a person, so its push to `main` does start `release.yml`.
+Events caused by the default `GITHUB_TOKEN` do not start other workflows, so the Version Packages pull request would get no CI run. After creating or updating it, `release.yml` starts `ci.yml` by hand on the `changeset-release/main` branch with `gh workflow run`, which is allowed for the default token. The checks appear on the pull request under the same `test` job name. Merging the pull request is done by a person, so its push to `main` does start `release.yml`.
 
 ### One time setup
 
 - On npmjs.org, configure a Trusted Publisher for `@api7/ui-components`: repository `api7/ui-components`, workflow file `release.yml`. The package must already exist, so publish a first placeholder version by hand if it does not.
 - In the repository settings, enable "Allow GitHub Actions to create and approve pull requests". An organization can disable this setting for all its repositories.
-- If `main` is protected, require the `verify` check.
+- If `main` is protected, require the `test` check.
