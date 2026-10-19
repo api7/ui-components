@@ -7,7 +7,7 @@
   "repository": "https://github.com/api7/ui-components.git",
   "scripts": {
     "build": "pnpm --filter @api7/ui-components build",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm build && pnpm -r typecheck",
     "lint": "pnpm -r lint",
     "test": "pnpm build && pnpm -r test",
     "format": "prettier --check .",
