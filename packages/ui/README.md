@@ -148,7 +148,7 @@ Validators are the ones of TanStack Form, so a function or a Standard Schema suc
 
 Theme colors, radii and the font are CSS variables with the `--asu-` prefix, for example `--asu-primary`. Override them on `:root` to change the palette. Only a light theme ships. The stylesheet also reads `[data-theme=dark]`, so a dark palette can be supplied by an application that sets those variables on that selector.
 
-`className` on a component is passed to its element for your own classes. It cannot restyle what the component already sets: the library's rules are not placed in a cascade layer, so they win over any styles of yours that are.
+`className` on a component is passed to its element for your own classes. The library's component rules are not placed in a cascade layer, so styles of yours that are in a layer, such as the utilities of Tailwind CSS, cannot override what a component already sets. Your own rules that are not in a layer compete by specificity and source order as usual, so import the library stylesheet first, as the quick start says, and use a selector that is specific enough.
 
 ### Using it next to Tailwind CSS
 
