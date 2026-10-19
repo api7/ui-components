@@ -14,7 +14,7 @@ import { createFormHook } from '@tanstack/react-form';
  *
  * ```tsx
  * import { createFormHook } from '@tanstack/react-form';
- * import { fieldContext, formContext, fieldComponents, formComponents } from '@api7/ui/form';
+ * import { fieldContext, formContext, fieldComponents, formComponents } from '@api7/ui-components/form';
  *
  * const { useAppForm } = createFormHook({
  *   fieldContext,
