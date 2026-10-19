@@ -26,7 +26,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 ## Rules that are easy to break
 
 - **Stories use the public exports only.** Import from `@api7/ui-components`, `/form`, `/data-table`, `/tokens` or `/styles.css`, never from a source path or the `@/` alias. `packages/storybook/test/public-imports.test.ts` enforces this. A story that needs something unexported means the library is missing an export.
-- **Every change to the published package needs a changeset.** CI runs `changeset status` and fails without one. The package is `0.x`: a renamed or moved export is simply replaced, with no deprecated alias, and the changeset says so.
+- **Every change to the published package needs a changeset.** The Changeset bot reminds you on the pull request. The package is `0.x`: a renamed or moved export is simply replaced, with no deprecated alias, and the changeset says so.
 - **Never edit generated files.** `src/theme.css` and `story-theme.css` come from `src/tokens/`, and freshness tests fail when they are stale.
 - **Class and variable prefixes.** Library utilities carry `asu:` and variables carry `--asu-`. `src/prefix.test.ts` checks the classes. Raw palette steps are allowed only in Badge (`src/theme-classes.test.ts`); everything else uses semantic tokens.
 - **Every styled element lives inside a `[data-slot]` element.** The CSS reset in `src/reset.css` is a scoped copy of Tailwind's preflight and only reaches `[data-slot]` and its descendants. `src/test/setup.ts` fails a test that renders styled markup outside one.
@@ -41,7 +41,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 - `axe-core` is pinned to 4.13.0 in `pnpm-workspace.yaml`. Newer axe reports a real Calendar accessibility problem. Remove the pin only together with the fix.
 - `changeset init` is interactive and hangs without a TTY. Write `.changeset/*.md` by hand when needed.
 - The first Vite run after a lockfile change re-optimizes dependencies and can stall a browser test run once. Run it again.
-- Pull requests created by the release workflow get no automatic CI, because events caused by `GITHUB_TOKEN` do not start workflows. `release.yml` starts `ci.yml` by hand for that branch. Do not replace this with a personal access token.
+- The Version Packages pull request gets no automatic CI, because events caused by `GITHUB_TOKEN` do not start workflows. `release.yml` runs the tests before publishing, so do not add a personal access token for this.
 - npm publishing uses Trusted Publishing (OIDC). There is no `NPM_TOKEN`, and `setup-node` is deliberately used without `registry-url`.
 
 ## Writing

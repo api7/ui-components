@@ -16,7 +16,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 
 ## Changesets
 
-Every pull request that changes what `@api7/ui-components` ships needs a changeset. Run `pnpm changeset`, choose the bump (`patch`, `minor` or `major`), write one line for the changelog, and commit the generated file in `.changeset/`. CI runs `changeset status` on pull requests and fails when the published package changed without one. Changes to documentation, CI or the private storybook package do not need a changeset.
+Every pull request that changes what `@api7/ui-components` ships needs a changeset. Run `pnpm changeset`, choose the bump (`patch`, `minor` or `major`), write one line for the changelog, and commit the generated file in `.changeset/`. The Changeset bot comments on pull requests that have none. Changes to documentation, CI or the private storybook package do not need a changeset.
 
 ## Releasing
 
@@ -27,12 +27,11 @@ Releases are automatic once changesets reach `main`.
 
 The workflow uses npm Trusted Publishing, so there is no npm token. It only uses the default `GITHUB_TOKEN`.
 
-### Checks on the Version Packages pull request
-
-Events caused by the default `GITHUB_TOKEN` do not start other workflows, so the Version Packages pull request would get no CI run. After creating or updating it, `release.yml` starts `ci.yml` by hand on the `changeset-release/main` branch with `gh workflow run`, which is allowed for the default token. The checks appear on the pull request under the same `test` job name. Merging the pull request is done by a person, so its push to `main` does start `release.yml`.
+The Version Packages pull request is created with the default `GITHUB_TOKEN`, and events caused by that token do not start workflows, so this pull request gets no CI run of its own. Merging it pushes to `main`, which runs `ci.yml` and `release.yml`, and `release.yml` runs the tests again before it publishes.
 
 ### One time setup
 
 - On npmjs.org, configure a Trusted Publisher for `@api7/ui-components`: repository `api7/ui-components`, workflow file `release.yml`. The package must already exist, so publish a first placeholder version by hand if it does not.
 - In the repository settings, enable "Allow GitHub Actions to create and approve pull requests". An organization can disable this setting for all its repositories.
-- If `main` is protected, require the `test` check.
+- Install the Changeset bot on the repository so pull requests without a changeset get a reminder.
+- If `main` is protected, do not require the `test` check on the Version Packages pull request, because it never runs there.

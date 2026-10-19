@@ -13,7 +13,6 @@ permissions:
   pull-requests: write
   # npm Trusted Publishing exchanges this GitHub OIDC token for a short-lived publish credential.
   id-token: write
-  actions: write
 
 jobs:
   release:
@@ -49,15 +48,5 @@ jobs:
       # (the Version Packages pull request was just merged) it publishes to npm, pushes the tag and
       # creates the GitHub Release.
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        id: changesets
         with:
           publish-script: pnpm release
-
-      - name: Run CI on the Version Packages pull request
-        if: steps.changesets.outputs.has-changesets == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
-        run: |
-          branch="$(gh pr view "$PR_NUMBER" --json headRefName --jq .headRefName)"
-          gh workflow run ci.yml --ref "$branch"
