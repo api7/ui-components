@@ -1,48 +1,157 @@
 # @api7/ui-components
 
-API7 component library built on Base UI and Tailwind CSS v4.
+API7 React component library built on [Base UI](https://base-ui.com) and Tailwind CSS v4. It ships a precompiled stylesheet, so an application does not need Tailwind CSS to use it.
 
-## Setup
+## Installation
 
-Import the stylesheet once, before the app's own styles:
+```sh
+npm install @api7/ui-components react-day-picker lucide-react
+# or
+pnpm add @api7/ui-components react-day-picker lucide-react
+# or
+yarn add @api7/ui-components react-day-picker lucide-react
+```
 
-    import '@api7/ui-components/styles.css';
+The package expects these peer dependencies in the application:
 
-The stylesheet is precompiled, so the app does not need Tailwind CSS. An app that uses Tailwind itself can load both: every library class carries the `asu:` prefix and every library variable the `--asu-` prefix.
+| Package                 | Version   | Needed for                                                                                                                                                    |
+| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react`, `react-dom`    | `^19`     | Everything                                                                                                                                                    |
+| `lucide-react`          | `^1`      | Icons used inside components                                                                                                                                  |
+| `react-day-picker`      | `^10.0.1` | Required. `Calendar`, `DatePicker` and `DateRangePicker` import it, and the package declares it as a required peer, so install it even if you do not use them |
+| `@tanstack/react-form`  | `^1.33.0` | `@api7/ui-components/form` (optional)                                                                                                                         |
+| `@tanstack/react-table` | `^9.0.0`  | `@api7/ui-components/data-table` (optional)                                                                                                                   |
 
-The CSS reset only applies inside library components (`[data-slot]` elements), so the rest of the page keeps its own styles. Load a font for `--asu-font-sans` (Inter by default, for example with `@fontsource-variable/inter`), or override the variable to use another font.
+Add the optional ones only if you import those entry points.
 
-Theme colors are CSS variables such as `--asu-primary`. Override them on `:root` or `[data-theme=dark]` to change the palette. `className` on a component is passed through to the element for the app's own classes; it cannot restyle what the component already sets.
+## Quick start
 
-## Peer dependencies
+1. Import the stylesheet once, in the entry file of the application, before your own styles:
 
-Install these in the application: `react` and `react-dom` 19, `lucide-react` 1, and `react-day-picker` 10 (the calendar and date pickers import it). `@tanstack/react-form` and `@tanstack/react-table` are optional and only needed for the `form` and `data-table` entry points.
+   ```ts
+   import '@api7/ui-components/styles.css';
+   ```
+
+2. Load a font for `--asu-font-sans`. It is Inter by default. For example, install `@fontsource-variable/inter` (`npm install @fontsource-variable/inter`) and import it in the same entry file:
+
+   ```ts
+   import '@fontsource-variable/inter';
+   ```
+
+   To use another font, override the variable:
+
+   ```css
+   :root {
+     --asu-font-sans: 'Your Font', sans-serif;
+   }
+   ```
+
+3. Use the components. Render `Toaster` once if you use `toast`, and wrap the application in `ConfigProvider` if you need a locale other than `en-US`:
+
+   ```tsx
+   import { Button, ConfigProvider, Toaster, toast } from '@api7/ui-components';
+
+   export function App() {
+     return (
+       <ConfigProvider locale="zh-CN">
+         <Button onClick={() => toast.success('Saved', { description: 'Your changes were stored.' })}>Save</Button>
+         <Toaster />
+       </ConfigProvider>
+     );
+   }
+   ```
+
+`ConfigProvider` accepts `locale` (`en-US` or `zh-CN`) and `messages`, an object that overrides the built-in texts, such as the loading label of a button, the close buttons, the empty state of the data table and the pagination labels. Define `messages` at module scope or memoize it.
 
 ## Entry points
 
-- `@api7/ui-components`: components, hooks and `ConfigProvider`.
-- `@api7/ui-components/form`: form components built on TanStack Form. Needs the optional peer dependency `@tanstack/react-form`.
-- `@api7/ui-components/data-table`: the data table built on TanStack Table. Needs the optional peer dependency `@tanstack/react-table`.
-- `@api7/ui-components/tokens`: the design token data (`palette`, `themes`, `FAMILIES`, `STEPS` and the contrast helpers `AA`, `semanticPairs`, `badgePairs`) for documentation pages. The CSS generators stay internal.
-- `@api7/ui-components/styles.css`: the precompiled stylesheet.
+| Import                           | Contents                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `@api7/ui-components`            | Components, `toast` and `Toaster`, `ConfigProvider`, `useLocale` and `useMessages`                            |
+| `@api7/ui-components/form`       | Form components built on TanStack Form                                                                        |
+| `@api7/ui-components/data-table` | The data table built on TanStack Table                                                                        |
+| `@api7/ui-components/tokens`     | Design token data (`palette`, `themes`, `FAMILIES`, `STEPS` and the contrast helpers) for documentation pages |
+| `@api7/ui-components/styles.css` | The precompiled stylesheet                                                                                    |
 
-## Tokens
+The package is ESM only. Component modules keep their `"use client"` directive, so the components work in a React Server Components setup such as the Next.js app router.
 
-Token data lives in `src/tokens/`. After changing it, run `pnpm --filter @api7/ui-components tokens` to regenerate `src/theme.css` and `packages/storybook/.storybook/story-theme.css`. Never edit either file by hand; a test fails when one is out of date.
+## Buttons
 
-`culori` is a runtime dependency because the public tokens entry builds the palette with it when it is imported.
+`Button` takes a `variant`: `primary` (the default), `secondary`, `outline`, `ghost`, `destructive` or `link`. It takes a `size`: `sm`, `md` (the default), `lg` or `icon`. `loading` disables the button and shows a spinner, and `loadingLabel` sets the text that screen readers announce.
 
-## Tests
+```tsx
+import { Button } from '@api7/ui-components';
 
-`vitest.config.ts` has two projects: `unit` (Node) and `browser` (every `*.test.tsx`, in headless Chromium through Playwright). Run one with `pnpm exec vitest run --project browser`. Install the browser once with `pnpm exec playwright install chromium`. The stories are tested in [`packages/storybook`](../storybook/README.md).
+export function Actions() {
+  return (
+    <>
+      <Button>Save</Button>
+      <Button variant="outline" size="sm">
+        Cancel
+      </Button>
+      <Button variant="destructive" loading loadingLabel="Deleting">
+        Delete
+      </Button>
+    </>
+  );
+}
+```
 
-The browser project has a 30 second test timeout, and on CI (`CI` set) a failed test is retried twice. A test that passes only on a retry is reported as flaky in the run output, so treat that as a bug to fix, not as noise. A test file that cannot be imported is not retried.
+A link that looks like a button is an ordinary anchor or router link styled with `buttonVariants`. Give it `data-slot="button"` so the library's CSS reset applies to it:
 
-Two things make browser tests slow or flaky:
+```tsx
+import { buttonVariants } from '@api7/ui-components';
 
-- **Do not click an element that is meant to be disabled with a plain `userEvent.click`.** Playwright waits for the element to become enabled until the action timeout, and a `.catch` around it only hides the wait, so the test always takes as long as the timeout. Click with `{ force: true }` and assert that nothing happened.
-- A test that takes seconds on a workstation can fail on a slower runner. Check the slowest tests with `--reporter=verbose` after adding one, a good browser test finishes in well under a second, and only fuzz style tests run for a few seconds.
+export function DocsLink() {
+  return (
+    <a href="/docs" data-slot="button" className={buttonVariants({ variant: 'outline' })}>
+      Docs
+    </a>
+  );
+}
+```
 
-## Releasing
+## Forms
 
-Releases are made with Changesets from the repository root. See [Releasing](../../CONTRIBUTING.md#releasing).
+`@api7/ui-components/form` wraps TanStack Form. `useAppForm` returns a form whose `AppField` hands you ready made fields: `TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `DatePickerField`, `DateRangePickerField`, `CheckboxField`, `SwitchField` and `RadioGroupField`:
+
+```tsx
+import { Button } from '@api7/ui-components';
+import { useAppForm } from '@api7/ui-components/form';
+
+export function NameForm({ onSave }: { onSave: (name: string) => void }) {
+  const form = useAppForm({
+    defaultValues: { name: '' },
+    onSubmit: ({ value }) => onSave(value.name),
+  });
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
+    >
+      <form.AppField name="name" validators={{ onChange: ({ value }) => (value ? undefined : 'Name is required') }}>
+        {(field) => <field.TextField label="Name" />}
+      </form.AppField>
+      <Button type="submit">Save</Button>
+    </form>
+  );
+}
+```
+
+Validators are the ones of TanStack Form, so a function or a Standard Schema such as a zod schema both work. A string returned by a validator is shown under the field.
+
+## Theming
+
+Theme colors, radii and the font are CSS variables with the `--asu-` prefix, for example `--asu-primary`. Override them on `:root` to change the palette. Only a light theme ships. The stylesheet also reads `[data-theme=dark]`, so a dark palette can be supplied by an application that sets those variables on that selector.
+
+`className` on a component is passed to its element for your own classes. It cannot restyle what the component already sets: the library's rules are not placed in a cascade layer, so they win over any styles of yours that are.
+
+### Using it next to Tailwind CSS
+
+Every utility class in the library carries the `asu:` prefix and every variable the `--asu-` prefix, so an application that uses Tailwind itself can load both without clashes.
+
+The CSS reset applies only inside library components (`[data-slot]` elements and their descendants), so the rest of the page keeps its own styles.

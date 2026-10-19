@@ -14,6 +14,25 @@ The repository is a pnpm workspace with two packages. Install dependencies with 
 
 Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright install chromium`. The storybook tests need more than 4 GB of memory in one process, see [the storybook README](packages/storybook/README.md#tests) for running them in shards.
 
+## Working on the library
+
+### Tokens
+
+Token data lives in `packages/ui/src/tokens/`. After changing it, run `pnpm --filter @api7/ui-components tokens` to regenerate `packages/ui/src/theme.css` and `packages/storybook/.storybook/story-theme.css`. Never edit either file by hand; a test fails when one is out of date.
+
+The public `@api7/ui-components/tokens` entry exports only the data modules the documentation pages use (`palette`, `themes`, `FAMILIES`, `STEPS` and the contrast helpers). The CSS generators stay internal. `culori` is a runtime dependency because that entry builds the palette with it when it is imported.
+
+### Tests
+
+`packages/ui/vitest.config.ts` has two projects: `unit` (Node) and `browser` (every `*.test.tsx`, in headless Chromium through Playwright). Run one with `pnpm exec vitest run --project browser` inside `packages/ui`. The stories are tested in [`packages/storybook`](packages/storybook/README.md#tests).
+
+The browser project has a 30 second test timeout, and on CI (`CI` set) a failed test is retried twice. A test that passes only on a retry is reported as flaky in the run output, so treat that as a bug to fix, not as noise. A test file that cannot be imported is not retried.
+
+Two things make browser tests slow or flaky:
+
+- **Do not click an element that is meant to be disabled with a plain `userEvent.click`.** Playwright waits for the element to become enabled until the action timeout, and a `.catch` around it only hides the wait, so the test always takes as long as the timeout. Click with `{ force: true }` and assert that nothing happened.
+- A test that takes seconds on a workstation can fail on a slower runner. Check the slowest tests with `--reporter=verbose` after adding one. A good browser test finishes in well under a second, and only fuzz style tests run for a few seconds.
+
 ## Changesets
 
 Every pull request that changes what `@api7/ui-components` ships needs a changeset. Run `pnpm changeset`, choose the bump (`patch`, `minor` or `major`), write one line for the changelog, and commit the generated file in `.changeset/`. The Changeset bot comments on pull requests that have none. Changes to documentation, CI or the private storybook package do not need a changeset.
