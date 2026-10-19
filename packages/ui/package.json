@@ -1,0 +1,101 @@
+{
+  "name": "@api7/ui-components",
+  "version": "0.0.0",
+  "description": "API7 React component library",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./form": {
+      "types": "./dist/components/form/index.d.ts",
+      "default": "./dist/components/form/index.js"
+    },
+    "./data-table": {
+      "types": "./dist/components/data-table/index.d.ts",
+      "default": "./dist/components/data-table/index.js"
+    },
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "default": "./dist/tokens/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.8.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.4.0",
+    "culori": "^4.0.2"
+  },
+  "peerDependencies": {
+    "@tanstack/react-form": "^1.33.0",
+    "@tanstack/react-table": "^9.0.0",
+    "lucide-react": "^1",
+    "react": "^19",
+    "react-day-picker": "^10.0.1",
+    "react-dom": "^19"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-form": {
+      "optional": true
+    },
+    "@tanstack/react-table": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@tailwindcss/cli": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-form": "^1.33.5",
+    "@tanstack/react-table": "^9.2.4",
+    "@types/culori": "^4.0.1",
+    "@types/node": "catalog:",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@vitest/browser": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "jiti": "catalog:",
+    "lucide-react": "^1.48.0",
+    "playwright": "catalog:",
+    "publint": "^0.3.24",
+    "react": "19.3.0",
+    "react-day-picker": "^10.0.1",
+    "react-dom": "19.3.0",
+    "tailwindcss": "^4.3.3",
+    "tsdown": "^0.23.0",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vitest-browser-react": "^2.3.0",
+    "zod": "^4.6.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/api7/ui-components.git",
+    "directory": "packages/ui"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsdown && tailwindcss -i src/styles.css -o dist/styles.css --minify",
+    "check-package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./styles.css",
+    "typecheck": "tsc -b tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run --project unit --maxWorkers=2 && vitest run --project browser --maxWorkers=2",
+    "tokens": "jiti scripts/generate-tokens.ts"
+  }
+}

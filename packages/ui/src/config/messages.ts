@@ -1,0 +1,170 @@
+export type Locale = 'en-US' | 'zh-CN';
+
+export interface Messages {
+  readonly button: { readonly loading: string };
+  readonly numberField: { readonly increment: string; readonly decrement: string };
+  readonly dialog: { readonly close: string };
+  readonly drawer: { readonly close: string };
+  readonly toast: { readonly close: string };
+  readonly combobox: {
+    readonly empty: string;
+    readonly clear: string;
+    readonly toggle: string;
+    readonly remove: string;
+  };
+  readonly select: { readonly clear: string };
+  readonly form: { readonly optional: string; readonly moreInfo: string };
+  readonly dataTable: {
+    readonly empty: string;
+    /** Accessible name of the filter button in a column header, with the name of the column. */
+    readonly filter: (args: { label: string }) => string;
+    /** The same when values are chosen. */
+    readonly filterActive: (args: { label: string; count: number }) => string;
+    readonly resetFilter: string;
+  };
+  readonly pagination: {
+    /** Accessible name of the pagination navigation region. */
+    readonly label: string;
+    readonly results: string;
+    readonly range: (args: { from: string; to: string; total: string }) => string;
+    readonly pageSize: (args: { size: string }) => string;
+    readonly pageSizeLabel: string;
+    readonly previous: string;
+    readonly next: string;
+    readonly page: (args: { page: string }) => string;
+  };
+  readonly datePicker: {
+    readonly placeholder: string;
+    readonly rangePlaceholder: string;
+    /** Accessible name of the time input shown when DatePicker's `showTime` is set. */
+    readonly time: string;
+    /** Accessible name of DateRangePicker's start time input. */
+    readonly startTime: string;
+    /** Accessible name of DateRangePicker's end time input. */
+    readonly endTime: string;
+    /** Accessible name of DateRangePicker's preset button group. */
+    readonly presetsLabel: string;
+    readonly presets: {
+      readonly lastHour: string;
+      readonly last12Hours: string;
+      readonly lastDay: string;
+      readonly last7Days: string;
+      readonly last30Days: string;
+    };
+  };
+}
+
+export type MessagesOverride = { [K in keyof Messages]?: Partial<Messages[K]> };
+
+// Freezes both the top-level dictionary and its nested sections so consumers
+// cannot mutate the shared en-US/zh-CN objects at runtime.
+function deepFreeze<T extends object>(value: T): Readonly<T> {
+  for (const nested of Object.values(value)) {
+    if (nested && typeof nested === 'object') Object.freeze(nested);
+  }
+  return Object.freeze(value);
+}
+
+export const enUS: Messages = deepFreeze({
+  button: { loading: 'Loading' },
+  numberField: { increment: 'Increase', decrement: 'Decrease' },
+  dialog: { close: 'Close' },
+  drawer: { close: 'Close' },
+  toast: { close: 'Close' },
+  combobox: { empty: 'No results', clear: 'Clear', toggle: 'Show options', remove: 'Remove' },
+  select: { clear: 'Clear' },
+  form: { optional: 'Optional', moreInfo: 'More information' },
+  dataTable: {
+    empty: 'No Data',
+    filter: ({ label }) => `Filter ${label}`,
+    filterActive: ({ label, count }) => `Filter ${label}, ${count} selected`,
+    resetFilter: 'Reset',
+  },
+  pagination: {
+    label: 'Pagination',
+    results: 'Results:',
+    range: ({ from, to, total }) => `${from}-${to} of ${total}`,
+    pageSize: ({ size }) => `${size} / page`,
+    pageSizeLabel: 'Rows per page',
+    previous: 'Previous page',
+    next: 'Next page',
+    page: ({ page }) => `Page ${page}`,
+  },
+  datePicker: {
+    placeholder: 'Pick a date',
+    rangePlaceholder: 'Pick a date range',
+    time: 'Time',
+    startTime: 'Start time',
+    endTime: 'End time',
+    presetsLabel: 'Quick ranges',
+    presets: {
+      lastHour: 'Last 1 hour',
+      last12Hours: 'Last 12 hours',
+      lastDay: 'Last 1 day',
+      last7Days: 'Last 7 days',
+      last30Days: 'Last 30 days',
+    },
+  },
+});
+
+export const zhCN: Messages = deepFreeze({
+  button: { loading: '加载中' },
+  numberField: { increment: '增加', decrement: '减少' },
+  dialog: { close: '关闭' },
+  drawer: { close: '关闭' },
+  toast: { close: '关闭' },
+  combobox: { empty: '无匹配结果', clear: '清除', toggle: '显示选项', remove: '移除' },
+  select: { clear: '清除' },
+  form: { optional: '可选', moreInfo: '更多信息' },
+  dataTable: {
+    empty: '暂无数据',
+    filter: ({ label }) => `筛选${label}`,
+    filterActive: ({ label, count }) => `筛选${label}，已选 ${count} 项`,
+    resetFilter: '重置',
+  },
+  pagination: {
+    label: '分页',
+    results: '结果：',
+    range: ({ from, to, total }) => `${from}-${to}，共 ${total} 条`,
+    pageSize: ({ size }) => `${size} 条/页`,
+    pageSizeLabel: '每页条数',
+    previous: '上一页',
+    next: '下一页',
+    page: ({ page }) => `第 ${page} 页`,
+  },
+  datePicker: {
+    placeholder: '选择日期',
+    rangePlaceholder: '选择日期范围',
+    time: '时间',
+    startTime: '开始时间',
+    endTime: '结束时间',
+    presetsLabel: '快捷区间',
+    presets: {
+      lastHour: '最近 1 小时',
+      last12Hours: '最近 12 小时',
+      lastDay: '最近 1 天',
+      last7Days: '最近 7 天',
+      last30Days: '最近 30 天',
+    },
+  },
+});
+
+const dictionaries: Record<Locale, Messages> = { 'en-US': enUS, 'zh-CN': zhCN };
+
+// A plain object spread would overwrite a key with `undefined` for an override leaf like
+// `{ loading: undefined }`, dropping the dictionary value instead of leaving it untouched.
+function mergeSection<T extends object>(base: T, override?: Partial<T>): T {
+  if (!override) return base;
+  const merged = { ...base };
+  for (const [key, value] of Object.entries(override)) {
+    if (value !== undefined) (merged as Record<string, unknown>)[key] = value;
+  }
+  return merged;
+}
+
+export function resolveMessages(locale: Locale, override?: MessagesOverride): Messages {
+  const base = dictionaries[locale];
+  if (!override) return base;
+  const keys = Object.keys(base) as (keyof Messages)[];
+  return Object.fromEntries(keys.map((key) => [key, mergeSection(base[key], override[key])])) as unknown as Messages;
+}

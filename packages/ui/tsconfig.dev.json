@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "node_modules/.cache/tsc/dev",
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "include": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test/**/*.ts", "scripts/**/*.ts", "*.config.ts"],
+  "references": [{ "path": "./tsconfig.lib.json" }]
+}

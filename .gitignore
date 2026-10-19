@@ -1,0 +1,11 @@
+node_modules
+dist
+storybook-static
+*.tsbuildinfo
+.env*.local
+.DS_Store
+npm-debug.log*
+
+.vitest-attachments/
+__screenshots__/
+shadcn-scratch.css
