@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { enUS, resolveMessages, zhCN } from './messages';
+
+describe('resolveMessages', () => {
+  it('returns the dictionary of the locale', () => {
+    expect(resolveMessages('en-US')).toEqual(enUS);
+    expect(resolveMessages('zh-CN')).toEqual(zhCN);
+  });
+
+  it('applies partial overrides on top of the locale dictionary', () => {
+    const messages = resolveMessages('zh-CN', { numberField: { increment: 'Plus one' } });
+    expect(messages.numberField.increment).toBe('Plus one');
+    expect(messages.numberField.decrement).toBe(zhCN.numberField.decrement);
+    expect(messages.button).toEqual(zhCN.button);
+  });
+
+  it('keeps both dictionaries structurally identical', () => {
+    const shape = (m: object) =>
+      Object.entries(m).map(([k, v]) => [k, Object.keys(v as object).sort()]);
+    expect(shape(zhCN)).toEqual(shape(enUS));
+  });
+
+  it('freezes the resolved dictionary so mutation is a runtime no-op', () => {
+    expect(Object.isFrozen(resolveMessages('en-US').button)).toBe(true);
+  });
+
+  it('skips an undefined override leaf and keeps the dictionary value', () => {
+    const messages = resolveMessages('en-US', { button: { loading: undefined } });
+    expect(messages.button.loading).toBe(enUS.button.loading);
+  });
+
+  it('returns a new object when applying overrides, not the shared dictionary', () => {
+    const messages = resolveMessages('zh-CN', { numberField: { increment: 'Plus one' } });
+    expect(messages).not.toBe(zhCN);
+    expect(messages.numberField).not.toBe(zhCN.numberField);
+  });
+
+  it('formats the zh-CN pagination range with the interpolated args', () => {
+    expect(zhCN.pagination.range({ from: '1', to: '10', total: '100' })).toBe('1-10，共 100 条');
+  });
+
+  it('overrides an interpolated message function while keeping the rest of the section', () => {
+    const messages = resolveMessages('en-US', { pagination: { range: () => 'x' } });
+    expect(messages.pagination.range({ from: '1', to: '10', total: '100' })).toBe('x');
+    expect(messages.pagination.results).toBe(enUS.pagination.results);
+    expect(messages.pagination.pageSize).toBe(enUS.pagination.pageSize);
+  });
+});

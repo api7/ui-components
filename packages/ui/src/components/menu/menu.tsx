@@ -1,0 +1,162 @@
+'use client';
+
+import { Menu as MenuPrimitive } from '@base-ui/react/menu';
+import { CheckIcon, ChevronRightIcon } from 'lucide-react';
+import { cn } from '@/lib/cn';
+import { popupClassName } from '@/lib/popup';
+
+type WithClassName<P> = Omit<P, 'className'> & { className?: string };
+
+const menuItemClassName =
+  'asu:flex asu:h-13 asu:cursor-default asu:items-center asu:gap-2 asu:px-3 asu:text-sm asu:outline-none asu:select-none asu:data-highlighted:bg-accent asu:data-disabled:pointer-events-none asu:data-disabled:opacity-50 asu:[&_svg]:size-4 asu:[&_svg]:shrink-0';
+
+const destructiveItemClassName = 'asu:text-destructive asu:data-highlighted:bg-destructive-subtle';
+
+const Menu = MenuPrimitive.Root;
+
+export type MenuTriggerProps = WithClassName<MenuPrimitive.Trigger.Props>;
+
+function MenuTrigger({ className, ...props }: MenuTriggerProps) {
+  return <MenuPrimitive.Trigger className={className} {...props} data-slot="menu-trigger" />;
+}
+
+export type MenuContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
+  side?: MenuPrimitive.Positioner.Props['side'];
+  sideOffset?: MenuPrimitive.Positioner.Props['sideOffset'];
+  align?: MenuPrimitive.Positioner.Props['align'];
+};
+
+function MenuContent({ className, side = 'bottom', sideOffset = 4, align = 'end', ...props }: MenuContentProps) {
+  return (
+    <MenuPrimitive.Portal>
+      <MenuPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
+        <MenuPrimitive.Popup className={cn(popupClassName, 'asu:min-w-40 asu:py-1', className)} {...props} data-slot="menu-content" />
+      </MenuPrimitive.Positioner>
+    </MenuPrimitive.Portal>
+  );
+}
+
+export type MenuItemProps = WithClassName<MenuPrimitive.Item.Props> & {
+  variant?: 'default' | 'destructive';
+};
+
+function MenuItem({ className, variant = 'default', ...props }: MenuItemProps) {
+  return (
+    <MenuPrimitive.Item
+      className={cn(menuItemClassName, variant === 'destructive' && destructiveItemClassName, className)}
+      {...props}
+      data-slot="menu-item"
+    />
+  );
+}
+
+export type MenuSeparatorProps = WithClassName<MenuPrimitive.Separator.Props>;
+
+function MenuSeparator({ className, ...props }: MenuSeparatorProps) {
+  return (
+    <MenuPrimitive.Separator className={cn('asu:my-1 asu:h-px asu:bg-border', className)} {...props} data-slot="menu-separator" />
+  );
+}
+
+export type MenuGroupProps = WithClassName<MenuPrimitive.Group.Props>;
+
+function MenuGroup({ className, ...props }: MenuGroupProps) {
+  return <MenuPrimitive.Group className={className} {...props} data-slot="menu-group" />;
+}
+
+export type MenuGroupLabelProps = WithClassName<MenuPrimitive.GroupLabel.Props>;
+
+function MenuGroupLabel({ className, ...props }: MenuGroupLabelProps) {
+  return (
+    <MenuPrimitive.GroupLabel
+      className={cn('asu:px-3 asu:py-2 asu:text-xs asu:font-medium asu:text-muted-foreground', className)}
+      {...props}
+      data-slot="menu-group-label"
+    />
+  );
+}
+
+export type MenuCheckboxItemProps = WithClassName<MenuPrimitive.CheckboxItem.Props>;
+
+function MenuCheckboxItem({ className, children, ...props }: MenuCheckboxItemProps) {
+  return (
+    <MenuPrimitive.CheckboxItem className={cn(menuItemClassName, className)} {...props} data-slot="menu-checkbox-item">
+      <span className="asu:flex asu:size-4 asu:shrink-0 asu:items-center asu:justify-center">
+        <MenuPrimitive.CheckboxItemIndicator>
+          <CheckIcon />
+        </MenuPrimitive.CheckboxItemIndicator>
+      </span>
+      {children}
+    </MenuPrimitive.CheckboxItem>
+  );
+}
+
+export type MenuRadioGroupProps = WithClassName<MenuPrimitive.RadioGroup.Props>;
+
+function MenuRadioGroup({ className, ...props }: MenuRadioGroupProps) {
+  return <MenuPrimitive.RadioGroup className={className} {...props} data-slot="menu-radio-group" />;
+}
+
+export type MenuRadioItemProps = WithClassName<MenuPrimitive.RadioItem.Props>;
+
+function MenuRadioItem({ className, children, ...props }: MenuRadioItemProps) {
+  return (
+    <MenuPrimitive.RadioItem className={cn(menuItemClassName, className)} {...props} data-slot="menu-radio-item">
+      <span className="asu:flex asu:size-4 asu:shrink-0 asu:items-center asu:justify-center">
+        <MenuPrimitive.RadioItemIndicator>
+          <span className="asu:inline-block asu:size-2 asu:rounded-full asu:bg-current" />
+        </MenuPrimitive.RadioItemIndicator>
+      </span>
+      {children}
+    </MenuPrimitive.RadioItem>
+  );
+}
+
+const MenuSub = MenuPrimitive.SubmenuRoot;
+
+export type MenuSubTriggerProps = WithClassName<MenuPrimitive.SubmenuTrigger.Props>;
+
+function MenuSubTrigger({ className, children, ...props }: MenuSubTriggerProps) {
+  return (
+    <MenuPrimitive.SubmenuTrigger className={cn(menuItemClassName, className)} {...props} data-slot="menu-sub-trigger">
+      {children}
+      <ChevronRightIcon className="asu:ml-auto" />
+    </MenuPrimitive.SubmenuTrigger>
+  );
+}
+
+export type MenuSubContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
+  side?: MenuPrimitive.Positioner.Props['side'];
+  sideOffset?: MenuPrimitive.Positioner.Props['sideOffset'];
+  align?: MenuPrimitive.Positioner.Props['align'];
+};
+
+function MenuSubContent({ className, side, sideOffset, align, ...props }: MenuSubContentProps) {
+  return (
+    <MenuPrimitive.Portal>
+      <MenuPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
+        <MenuPrimitive.Popup
+          className={cn(popupClassName, 'asu:min-w-40 asu:py-1', className)}
+          {...props}
+          data-slot="menu-sub-content"
+        />
+      </MenuPrimitive.Positioner>
+    </MenuPrimitive.Portal>
+  );
+}
+
+export {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+};

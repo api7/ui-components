@@ -1,0 +1,32 @@
+packages:
+  - 'packages/*'
+
+catalog:
+  '@eslint/js': ^10.0.1
+  '@types/node': ^24.19.0
+  '@vitest/browser': ~4.1.11
+  '@vitest/browser-playwright': ~4.1.11
+  jiti: 2.7.0
+  playwright: 1.63.0
+  typescript: 6.0.3
+  vite: ^8.3.1
+  vitest: ~4.1.11
+
+# Framework families are pinned per major version so a family can be upgraded as a unit.
+catalogs:
+  typescript-eslint8:
+    typescript-eslint: 8.71.0
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
+
+# These plugins have no release that declares ESLint 10 support yet, but they
+# load and run on it. eslint-plugin-react is the exception and is wrapped with
+# @eslint/compat in eslint.config.js.
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-jsx-a11y>eslint: '10'
+    eslint-plugin-react>eslint: '10'
