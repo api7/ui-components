@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in @api7/ui-components does not work as documented.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      description: The version of `@api7/ui-components` you have installed.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - A component (`@api7/ui-components`)
+        - Form components (`@api7/ui-components/form`)
+        - Data table (`@api7/ui-components/data-table`)
+        - Design tokens (`@api7/ui-components/tokens`)
+        - The stylesheet (`@api7/ui-components/styles.css`)
+        - Publishing or package contents
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: A minimal code sample or a link to a repository. A Storybook story that shows the problem is ideal.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: React version, bundler or framework, browser, and whether the page is rendered on the server.
+      render: text
