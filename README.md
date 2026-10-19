@@ -1,16 +1,24 @@
 # ui-components
 
-The API7 UI component library, published as [`@api7/ui-components`](packages/ui/README.md).
+The API7 UI component library, published as [`@api7/ui-components`](packages/ui/README.md): React components on Base UI and Tailwind CSS v4 with a precompiled stylesheet.
 
-## Packages
+## Use it
 
-- [`packages/ui`](packages/ui/README.md): the published library. Read it for installation, the stylesheet, the entry points and the token workflow.
-- [`packages/storybook`](packages/storybook/README.md): the private Storybook. Read it to run or write stories and to understand why stories may only use the public exports.
+```sh
+npm install @api7/ui-components react-day-picker lucide-react
+```
+
+```tsx
+import '@api7/ui-components/styles.css';
+import { Button } from '@api7/ui-components';
+
+export function App() {
+  return <Button>Save</Button>;
+}
+```
+
+The [package README](packages/ui/README.md) is the full guide. [Installation](packages/ui/README.md#installation) lists the peer dependencies, [Quick start](packages/ui/README.md#quick-start) covers the stylesheet, the font, the toaster and the locale, [Entry points](packages/ui/README.md#entry-points) explains the imports, and [Theming](packages/ui/README.md#theming) explains how to change the look and how the library sits next to Tailwind CSS.
 
 ## Working on the library
 
-Install, build, test and the changeset rules are in [CONTRIBUTING](CONTRIBUTING.md#setup).
-
-## Releasing
-
-Versions and releases are driven by changesets. [CONTRIBUTING](CONTRIBUTING.md#releasing) explains what a pull request must include, what the release workflow does, and the one time npm and GitHub setup it depends on.
+[CONTRIBUTING](CONTRIBUTING.md) has the setup, the tests, the changeset rules and the release flow. The stories that document every component are in [`packages/storybook`](packages/storybook/README.md).
