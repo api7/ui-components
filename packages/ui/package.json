@@ -1,6 +1,21 @@
 {
   "name": "@api7/ui-components",
   "version": "0.0.0",
+  "description": "API7 React component library built on Base UI and Tailwind CSS v4, shipped with a precompiled stylesheet.",
+  "keywords": [
+    "react",
+    "react-component",
+    "components",
+    "ui",
+    "design-system",
+    "base-ui",
+    "tailwindcss",
+    "a11y"
+  ],
+  "homepage": "https://github.com/api7/ui-components/tree/main/packages/ui#readme",
+  "bugs": {
+    "url": "https://github.com/api7/ui-components/issues"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
