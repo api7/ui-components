@@ -1,7 +1,23 @@
+import {
+  Button,
+  buttonVariants,
+  Field,
+  FieldLabel,
+  Input,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  type DialogContentProps,
+} from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { Button, buttonVariants, Field, FieldLabel, Input, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, type DialogContentProps } from '@api7/ui-components';
 
 interface DialogPlaygroundArgs {
   size: DialogContentProps['size'];
@@ -31,7 +47,10 @@ const meta = {
       options: ['sm', 'md', 'lg'],
       description: 'Max width of the dialog popup.',
     },
-    showCloseButton: { control: 'boolean', description: 'Renders a close button in the top-right corner of the popup.' },
+    showCloseButton: {
+      control: 'boolean',
+      description: 'Renders a close button in the top-right corner of the popup.',
+    },
     modal: { control: 'boolean', description: 'Traps focus and blocks outside interaction while open.' },
     title: { control: 'text', description: 'Text rendered by DialogTitle.' },
     description: { control: 'text', description: 'Text rendered by DialogDescription.' },
@@ -214,9 +233,7 @@ export const Interactions: Story = {
       await userEvent.type(input, 'production');
       await waitFor(() => expect(confirmButton).toBeEnabled());
       await userEvent.click(confirmButton);
-      await waitFor(() =>
-        expect(body.queryByRole('dialog', { name: 'Delete environment' })).not.toBeInTheDocument(),
-      );
+      await waitFor(() => expect(body.queryByRole('dialog', { name: 'Delete environment' })).not.toBeInTheDocument());
     });
   },
 };

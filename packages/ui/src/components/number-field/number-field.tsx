@@ -1,12 +1,12 @@
 'use client';
 
-import { NumberField as NumberFieldPrimitive } from '@base-ui/react/number-field';
+import { useLocale, useMessages } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
+import { controlFocusWithin, controlSurface } from '@/lib/control';
+import { NumberField as NumberFieldPrimitive } from '@base-ui/react/number-field';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import { useLocale, useMessages } from '@/config/config-provider';
-import { controlFocusWithin, controlSurface } from '@/lib/control';
 
 // `basis-1/2 grow-0 shrink-0` sizes each button to exactly half the column height by
 // percentage, so the `border-b` divider on the increment button draws inside that fixed
@@ -60,7 +60,7 @@ function NumberField({
           controlSurface,
           controlFocusWithin,
           'asu:flex asu:h-8 asu:flex-1 asu:overflow-hidden',
-          hasUnit ? 'asu:rounded-l-sm asu:rounded-r-none' : 'asu:rounded-sm',
+          hasUnit ? 'asu:rounded-l-sm asu:rounded-r-none' : 'asu:rounded-sm'
         )}
         data-slot="number-field-group"
       >
@@ -73,7 +73,10 @@ function NumberField({
           data-slot="number-field-input"
         />
         {showStepper && (
-          <div className="asu:flex asu:w-6 asu:shrink-0 asu:flex-col asu:border-l asu:border-input" data-slot="number-field-stepper">
+          <div
+            className="asu:flex asu:w-6 asu:shrink-0 asu:flex-col asu:border-l asu:border-input"
+            data-slot="number-field-stepper"
+          >
             <NumberFieldPrimitive.Increment
               aria-label={incrementLabel ?? messages.numberField.increment}
               className={cn(stepperButtonClassName, 'asu:border-b asu:border-input')}

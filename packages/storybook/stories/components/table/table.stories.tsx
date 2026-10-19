@@ -1,5 +1,15 @@
+import {
+  Button,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  type TableProps,
+} from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, type TableProps } from '@api7/ui-components';
 
 const routes = [
   { name: 'route-checkout', methods: 'GET, POST', upstream: 'checkout-service' },

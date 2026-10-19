@@ -1,6 +1,18 @@
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { Field, FieldError, FieldLabel, Select, SelectContent, SelectGroup, SelectGroupLabel, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@api7/ui-components';
 
 interface SelectPlaygroundArgs {
   'aria-label': string;
@@ -32,12 +44,20 @@ const meta = {
     disabled: { control: 'boolean', description: 'Disables the trigger.' },
     multiple: { control: 'boolean', description: 'Allows selecting more than one option.' },
     clearable: { control: 'boolean', description: 'Shows a clear button in the trigger once a value is selected.' },
-    optionCount: { control: { type: 'number', min: 1, max: OPTIONS.length }, description: 'Number of options rendered in the dropdown.' },
+    optionCount: {
+      control: { type: 'number', min: 1, max: OPTIONS.length },
+      description: 'Number of options rendered in the dropdown.',
+    },
     onValueChange: { control: false, description: 'Fired when the selected value changes.' },
   },
   render: (args) => (
     <div className="w-64">
-      <Select disabled={args.disabled} multiple={args.multiple} clearable={args.clearable} onValueChange={args.onValueChange}>
+      <Select
+        disabled={args.disabled}
+        multiple={args.multiple}
+        clearable={args.clearable}
+        onValueChange={args.onValueChange}
+      >
         <SelectTrigger aria-label={args['aria-label']}>
           <SelectValue placeholder={args.placeholder} />
         </SelectTrigger>

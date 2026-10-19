@@ -1,7 +1,7 @@
+import { Popover, PopoverContent, PopoverTrigger } from './popover';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
 
 describe('Popover', () => {
   it('opens on click and closes on outside click', async () => {
@@ -12,7 +12,7 @@ describe('Popover', () => {
           <PopoverContent>Settings panel</PopoverContent>
         </Popover>
         <button type="button">Outside</button>
-      </div>,
+      </div>
     );
     const trigger = screen.getByRole('button', { name: 'Open settings' });
     await expect.element(page.getByText('Settings panel')).not.toBeInTheDocument();
@@ -27,7 +27,7 @@ describe('Popover', () => {
       <Popover>
         <PopoverTrigger>Open settings</PopoverTrigger>
         <PopoverContent>Settings panel</PopoverContent>
-      </Popover>,
+      </Popover>
     );
     const trigger = screen.getByRole('button', { name: 'Open settings' });
     await userEvent.click(trigger);
@@ -42,7 +42,7 @@ describe('Popover', () => {
       <Popover>
         <PopoverTrigger>Open settings</PopoverTrigger>
         <PopoverContent>Settings panel</PopoverContent>
-      </Popover>,
+      </Popover>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open settings' }));
     await expect.element(page.getByText('Settings panel')).toHaveAttribute('data-side', 'bottom');
@@ -55,7 +55,7 @@ describe('Popover', () => {
           <PopoverTrigger>Open settings</PopoverTrigger>
           <PopoverContent side="left">Settings panel</PopoverContent>
         </Popover>
-      </div>,
+      </div>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open settings' }));
     await expect.element(page.getByText('Settings panel')).toHaveAttribute('data-side', 'left');

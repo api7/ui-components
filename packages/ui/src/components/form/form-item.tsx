@@ -1,12 +1,12 @@
 'use client';
 
-import { InfoIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { useMessages } from '@/config/config-provider';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/field/field';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip/tooltip';
 import { formatFieldErrors } from '@/components/form/errors';
 import { useFieldContext } from '@/components/form/form-context';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip/tooltip';
+import { useMessages } from '@/config/config-provider';
+import { InfoIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 export type FormItemLayout = 'stacked' | 'inline-end' | 'inline-start';
 
@@ -44,7 +44,11 @@ export function LabelTooltip({ content, label }: { content: ReactNode; label?: s
     <Tooltip>
       <TooltipTrigger
         render={
-          <button type="button" aria-label={label ?? messages.form.moreInfo} className="asu:inline-flex asu:text-muted-foreground" />
+          <button
+            type="button"
+            aria-label={label ?? messages.form.moreInfo}
+            className="asu:inline-flex asu:text-muted-foreground"
+          />
         }
       >
         <InfoIcon className="asu:size-3.5" />

@@ -166,7 +166,5 @@ export function resolveMessages(locale: Locale, override?: MessagesOverride): Me
   const base = dictionaries[locale];
   if (!override) return base;
   const keys = Object.keys(base) as (keyof Messages)[];
-  return Object.fromEntries(
-    keys.map((key) => [key, mergeSection(base[key], override[key])]),
-  ) as unknown as Messages;
+  return Object.fromEntries(keys.map((key) => [key, mergeSection(base[key], override[key])])) as unknown as Messages;
 }

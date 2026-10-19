@@ -1,6 +1,6 @@
+import { Tooltip, TooltipContent, TooltipTrigger, type TooltipContentProps } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { Tooltip, TooltipContent, TooltipTrigger, type TooltipContentProps } from '@api7/ui-components';
 
 interface TooltipPlaygroundArgs {
   content: string;

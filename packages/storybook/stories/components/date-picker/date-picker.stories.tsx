@@ -1,6 +1,6 @@
+import { DatePicker } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
-import { DatePicker } from '@api7/ui-components';
 
 const meta = {
   title: 'DatePicker',
@@ -18,8 +18,14 @@ const meta = {
     showTime: { control: 'boolean', description: 'Adds a time input and switches the display to include HH:mm:ss.' },
     disabled: { control: 'boolean', description: 'Disables the trigger.' },
     placeholder: { control: 'text', description: 'Overrides the messages.datePicker.placeholder text.' },
-    formatDate: { control: false, description: 'Overrides the default locale-independent YYYY-MM-DD[ HH:mm:ss] format.' },
-    calendarProps: { control: false, description: 'Extra props forwarded to the underlying single-selection Calendar.' },
+    formatDate: {
+      control: false,
+      description: 'Overrides the default locale-independent YYYY-MM-DD[ HH:mm:ss] format.',
+    },
+    calendarProps: {
+      control: false,
+      description: 'Extra props forwarded to the underlying single-selection Calendar.',
+    },
   },
 } satisfies Meta<typeof DatePicker>;
 
@@ -50,7 +56,11 @@ export const Variants: Story = {
       </div>
       <div>
         <p className="mb-1 text-sm font-medium text-muted-foreground">Disabled</p>
-        <DatePicker disabled defaultValue={new Date(2026, 8, 15)} calendarProps={{ defaultMonth: new Date(2026, 8, 1) }} />
+        <DatePicker
+          disabled
+          defaultValue={new Date(2026, 8, 15)}
+          calendarProps={{ defaultMonth: new Date(2026, 8, 1) }}
+        />
       </div>
     </div>
   ),

@@ -1,8 +1,8 @@
+import { RadioGroup, RadioGroupItem } from './radio-group';
+import { Field, FieldLabel, Fieldset, FieldsetLegend } from '@/components/field/field';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
-import { Field, FieldLabel, Fieldset, FieldsetLegend } from '@/components/field/field';
-import { RadioGroup, RadioGroupItem } from './radio-group';
 
 describe('RadioGroup', () => {
   it('selects one radio in a group', async () => {
@@ -19,7 +19,7 @@ describe('RadioGroup', () => {
             <RadioGroupItem value="https" /> HTTPS
           </FieldLabel>
         </Field>
-      </Fieldset>,
+      </Fieldset>
     );
     await expect.element(screen.getByRole('radio', { name: 'HTTP', exact: true })).toBeChecked();
     await userEvent.click(screen.getByRole('radio', { name: 'HTTPS', exact: true }));
@@ -36,7 +36,7 @@ describe('RadioGroup', () => {
             <RadioGroupItem value="http" /> HTTP
           </FieldLabel>
         </Field>
-      </Fieldset>,
+      </Fieldset>
     );
     // `Fieldset` and `RadioGroup` render as the same DOM node here: Base UI merges
     // Fieldset's own generated props onto the `render` target. The innermost, actually

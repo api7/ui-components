@@ -1,5 +1,5 @@
-import { type VariantProps, cva } from 'class-variance-authority';
 import { cn } from '@/lib/cn';
+import { type VariantProps, cva } from 'class-variance-authority';
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -15,7 +15,7 @@ const alertVariants = cva(
       },
     },
     defaultVariants: { variant: 'info' },
-  },
+  }
 );
 
 const icons = { info: Info, success: CircleCheck, warning: TriangleAlert, destructive: CircleAlert };

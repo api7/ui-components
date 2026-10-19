@@ -1,5 +1,5 @@
-import { useState, type ComponentProps } from 'react';
 import { cn } from '@/lib/cn';
+import { useState, type ComponentProps } from 'react';
 
 const SIZES = {
   sm: { px: 24, className: 'asu:size-6 asu:text-[10px]' },
@@ -48,7 +48,7 @@ function Avatar({ src, name, size = 'md', alt = '', className, style, ...props }
       className={cn(
         'asu:relative asu:inline-flex asu:shrink-0 asu:items-center asu:justify-center asu:overflow-hidden asu:rounded-full asu:font-medium asu:text-white asu:select-none',
         sizeClassName,
-        className,
+        className
       )}
       style={showImage ? style : { backgroundColor: colourOf(name), ...style }}
       {...props}

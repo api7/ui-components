@@ -1,6 +1,6 @@
+import { Toaster } from '@api7/ui-components';
 import type { Preview } from '@storybook/react-vite';
 import { createElement, Fragment } from 'react';
-import { Toaster } from '@api7/ui-components';
 import '@api7/ui-components/styles.css';
 import './stories.css';
 

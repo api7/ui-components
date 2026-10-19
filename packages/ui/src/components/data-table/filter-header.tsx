@@ -1,12 +1,12 @@
 'use client';
 
+import { Button } from '@/components/button/button';
+import type { DataTableFeatures } from '@/components/data-table/data-table';
+import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/menu/menu';
+import { useMessages } from '@/config/config-provider';
 import type { Column, RowData } from '@tanstack/react-table';
 import { Funnel } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Button } from '@/components/button/button';
-import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/menu/menu';
-import { useMessages } from '@/config/config-provider';
-import type { DataTableFeatures } from '@/components/data-table/data-table';
 
 export interface DataTableColumnFilterOption {
   value: string;
@@ -42,7 +42,10 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
   const required = filter.defaultValue !== undefined;
   // Checking every default value again is the same as no filter.
   const change = (next: string[]) => {
-    const isDefault = required && filter.defaultValue!.length === next.length && filter.defaultValue!.every((value) => next.includes(value));
+    const isDefault =
+      required &&
+      filter.defaultValue!.length === next.length &&
+      filter.defaultValue!.every((value) => next.includes(value));
     column.setFilterValue(next.length > 0 && !isDefault ? next : undefined);
   };
 
@@ -54,11 +57,18 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
             variant="ghost"
             size="icon"
             className="asu:size-6"
-            aria-label={active ? messages.dataTable.filterActive({ label: filter.label, count: chosen.length }) : messages.dataTable.filter({ label: filter.label })}
+            aria-label={
+              active
+                ? messages.dataTable.filterActive({ label: filter.label, count: chosen.length })
+                : messages.dataTable.filter({ label: filter.label })
+            }
           />
         }
       >
-        <Funnel aria-hidden="true" className={active ? 'asu:text-primary asu:fill-current' : 'asu:text-muted-foreground'} />
+        <Funnel
+          aria-hidden="true"
+          className={active ? 'asu:text-primary asu:fill-current' : 'asu:text-muted-foreground'}
+        />
       </MenuTrigger>
       <MenuContent align="start" className="asu:min-w-48">
         {filter.options.map((option) => (
@@ -66,10 +76,14 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
             key={option.value}
             checked={chosen.includes(option.value)}
             disabled={required && chosen.length === 1 && chosen.includes(option.value)}
-            onCheckedChange={(on) => change(on ? [...chosen, option.value] : chosen.filter((value) => value !== option.value))}
+            onCheckedChange={(on) =>
+              change(on ? [...chosen, option.value] : chosen.filter((value) => value !== option.value))
+            }
           >
             {option.label}
-            {option.count !== undefined && <span className="asu:ml-auto asu:pl-4 asu:text-muted-foreground">{option.count}</span>}
+            {option.count !== undefined && (
+              <span className="asu:ml-auto asu:pl-4 asu:text-muted-foreground">{option.count}</span>
+            )}
           </MenuCheckboxItem>
         ))}
         <MenuSeparator />

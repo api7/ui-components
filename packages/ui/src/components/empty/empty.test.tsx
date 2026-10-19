@@ -1,6 +1,6 @@
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from './empty';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from './empty';
 
 describe('Empty', () => {
   it('renders the title, description and content inside a dashed centered container', async () => {
@@ -13,10 +13,12 @@ describe('Empty', () => {
         <EmptyContent>
           <button type="button">Contact support</button>
         </EmptyContent>
-      </Empty>,
+      </Empty>
     );
     await expect.element(screen.getByText('No invoices yet')).toBeVisible();
-    await expect.element(screen.getByText('Invoices appear here after your first billing period closes.')).toBeVisible();
+    await expect
+      .element(screen.getByText('Invoices appear here after your first billing period closes.'))
+      .toBeVisible();
     await expect.element(screen.getByRole('button', { name: 'Contact support' })).toBeVisible();
     const root = screen.container.querySelector('[data-slot="empty"]');
     expect(root).not.toBeNull();
@@ -31,7 +33,7 @@ describe('Empty', () => {
             <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />
           </EmptyMedia>
         </EmptyHeader>
-      </Empty>,
+      </Empty>
     );
     const media = screen.container.querySelector('[data-slot="empty-media"]');
     expect(media).toHaveAttribute('data-variant', 'default');
@@ -46,7 +48,7 @@ describe('Empty', () => {
             <svg data-testid="icon" />
           </EmptyMedia>
         </EmptyHeader>
-      </Empty>,
+      </Empty>
     );
     const media = screen.container.querySelector('[data-slot="empty-media"]');
     expect(media).toHaveAttribute('data-variant', 'icon');
@@ -62,7 +64,7 @@ describe('Empty', () => {
           <EmptyDescription className="x-description">d</EmptyDescription>
         </EmptyHeader>
         <EmptyContent className="x-content" />
-      </Empty>,
+      </Empty>
     );
     const expected: Record<string, string> = {
       empty: 'x-root',

@@ -1,8 +1,8 @@
+import { SelectItem } from '@api7/ui-components';
+import { useAppForm } from '@api7/ui-components/form';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { z } from 'zod';
-import { SelectItem } from '@api7/ui-components';
-import { useAppForm } from '@api7/ui-components/form';
 
 interface RouteFormValues {
   name: string;
@@ -133,9 +133,7 @@ export const Playground: Story = {};
 
 function DefaultTextField() {
   const form = useAppForm({ defaultValues: { name: '' } });
-  return (
-    <form.AppField name="name">{(field) => <field.TextField label="Default" />}</form.AppField>
-  );
+  return <form.AppField name="name">{(field) => <field.TextField label="Default" />}</form.AppField>;
 }
 
 function DescriptionTextField() {
@@ -149,9 +147,7 @@ function DescriptionTextField() {
 
 function OptionalTextField() {
   const form = useAppForm({ defaultValues: { name: '' } });
-  return (
-    <form.AppField name="name">{(field) => <field.TextField label="Optional" optional />}</form.AppField>
-  );
+  return <form.AppField name="name">{(field) => <field.TextField label="Optional" optional />}</form.AppField>;
 }
 
 function LabelTooltipTextField() {
@@ -178,11 +174,7 @@ function InvalidTextField() {
 
 function DisabledTextField() {
   const form = useAppForm({ defaultValues: { name: 'api7' } });
-  return (
-    <form.AppField name="name">
-      {(field) => <field.TextField label="Disabled" disabled />}
-    </form.AppField>
-  );
+  return <form.AppField name="name">{(field) => <field.TextField label="Disabled" disabled />}</form.AppField>;
 }
 
 export const Variants: Story = {

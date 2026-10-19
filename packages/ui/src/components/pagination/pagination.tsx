@@ -1,9 +1,9 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { cn } from '@/lib/cn';
-import { useLocale, useMessages } from '@/config/config-provider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select/select';
+import { useLocale, useMessages } from '@/config/config-provider';
+import { cn } from '@/lib/cn';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
@@ -87,7 +87,10 @@ export function Pagination({
     : [...pageSizeOptions, pageSize].sort((a, b) => a - b);
 
   return (
-    <div className={cn('asu:flex asu:h-11 asu:items-center asu:justify-between asu:px-[22px] asu:py-3', className)} data-slot="pagination">
+    <div
+      className={cn('asu:flex asu:h-11 asu:items-center asu:justify-between asu:px-[22px] asu:py-3', className)}
+      data-slot="pagination"
+    >
       <div>
         <span className="asu:text-sm asu:text-muted-foreground">{messages.pagination.results}</span>
         <span className="asu:ml-2.5 asu:text-sm asu:text-foreground">
@@ -98,7 +101,11 @@ export function Pagination({
           })}
         </span>
       </div>
-      <nav aria-label={label ?? messages.pagination.label} className="asu:flex asu:items-center asu:gap-1.5" data-slot="pagination-nav">
+      <nav
+        aria-label={label ?? messages.pagination.label}
+        className="asu:flex asu:items-center asu:gap-1.5"
+        data-slot="pagination-nav"
+      >
         <button
           type="button"
           aria-label={messages.pagination.previous}
@@ -106,7 +113,7 @@ export function Pagination({
           onClick={() => onPageIndexChange(currentPage - 1)}
           className={cn(
             'asu:flex asu:size-6 asu:items-center asu:justify-center asu:rounded-sm asu:border asu:border-border asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
-            currentPage <= 0 && 'asu:cursor-not-allowed asu:opacity-50',
+            currentPage <= 0 && 'asu:cursor-not-allowed asu:opacity-50'
           )}
           data-slot="pagination-previous"
         >
@@ -131,13 +138,13 @@ export function Pagination({
               onClick={() => onPageIndexChange(item)}
               className={cn(
                 'asu:size-6 asu:rounded-sm asu:text-sm asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
-                item === currentPage ? 'asu:bg-primary asu:text-primary-foreground' : 'asu:hover:bg-accent-hover',
+                item === currentPage ? 'asu:bg-primary asu:text-primary-foreground' : 'asu:hover:bg-accent-hover'
               )}
               data-slot="pagination-page"
             >
               {item + 1}
             </button>
-          ),
+          )
         )}
         <button
           type="button"
@@ -146,13 +153,17 @@ export function Pagination({
           onClick={() => onPageIndexChange(currentPage + 1)}
           className={cn(
             'asu:flex asu:size-6 asu:items-center asu:justify-center asu:rounded-sm asu:border asu:border-border asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
-            currentPage >= pageCount - 1 && 'asu:cursor-not-allowed asu:opacity-50',
+            currentPage >= pageCount - 1 && 'asu:cursor-not-allowed asu:opacity-50'
           )}
           data-slot="pagination-next"
         >
           <ChevronRight className="asu:size-3.5" />
         </button>
-        <Select items={pageSizeItems(effectivePageSizeOptions, messages, formatter)} value={String(pageSize)} onValueChange={(value) => onPageSizeChange(Number(value))}>
+        <Select
+          items={pageSizeItems(effectivePageSizeOptions, messages, formatter)}
+          value={String(pageSize)}
+          onValueChange={(value) => onPageSizeChange(Number(value))}
+        >
           <SelectTrigger size="sm" className="asu:w-[110px]" aria-label={messages.pagination.pageSizeLabel}>
             <SelectValue className="asu:flex-1 asu:text-center" />
           </SelectTrigger>
@@ -172,9 +183,9 @@ export function Pagination({
 function pageSizeItems(
   pageSizeOptions: number[],
   messages: ReturnType<typeof useMessages>,
-  formatter: Intl.NumberFormat,
+  formatter: Intl.NumberFormat
 ): Record<string, string> {
   return Object.fromEntries(
-    pageSizeOptions.map((size) => [String(size), messages.pagination.pageSize({ size: formatter.format(size) })]),
+    pageSizeOptions.map((size) => [String(size), messages.pagination.pageSize({ size: formatter.format(size) })])
   );
 }

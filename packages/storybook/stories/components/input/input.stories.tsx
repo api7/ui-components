@@ -1,6 +1,6 @@
+import { Field, FieldError, FieldLabel, Input } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
-import { Field, FieldError, FieldLabel, Input } from '@api7/ui-components';
 
 const meta = {
   title: 'Input',

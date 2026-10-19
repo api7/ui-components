@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { getPageItems } from './pagination';
+import { describe, expect, it } from 'vitest';
 
 describe('getPageItems', () => {
   it('lists every page when pageCount is small', () => {

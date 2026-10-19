@@ -1,12 +1,12 @@
 'use client';
 
+import { useMessages } from '@/config/config-provider';
+import { cn } from '@/lib/cn';
+import { controlFocus, controlFocusWithin, controlSurface } from '@/lib/control';
+import { listboxClassName, listItemClassName } from '@/lib/popup';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
-import { cn } from '@/lib/cn';
-import { useMessages } from '@/config/config-provider';
-import { controlFocus, controlFocusWithin, controlSurface } from '@/lib/control';
-import { listboxClassName, listItemClassName } from '@/lib/popup';
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
 
@@ -156,7 +156,12 @@ function ComboboxChips({ className, clearLabel, ...props }: ComboboxChipsProps) 
     // The chips wrap inside their own box, which takes the room that is left, so the clear-all button stays at the right
     // end of the first row. A group that wrapped itself would put the button under the chips, at the left.
     <ComboboxPrimitive.InputGroup
-      className={cn(controlSurface, controlFocusWithin, 'asu:flex asu:min-h-8 asu:items-start asu:gap-1 asu:px-2 asu:py-1', className)}
+      className={cn(
+        controlSurface,
+        controlFocusWithin,
+        'asu:flex asu:min-h-8 asu:items-start asu:gap-1 asu:px-2 asu:py-1',
+        className
+      )}
       data-slot="combobox-chips-group"
     >
       <ComboboxPrimitive.Chips
@@ -187,7 +192,10 @@ function ComboboxChip({ className, children, removeLabel, ...props }: ComboboxCh
   return (
     <ComboboxPrimitive.Chip
       aria-label={defaultLabel}
-      className={cn('asu:inline-flex asu:h-6 asu:items-center asu:gap-1 asu:rounded-full asu:bg-secondary asu:px-2 asu:text-sm asu:text-secondary-foreground', className)}
+      className={cn(
+        'asu:inline-flex asu:h-6 asu:items-center asu:gap-1 asu:rounded-full asu:bg-secondary asu:px-2 asu:text-sm asu:text-secondary-foreground',
+        className
+      )}
       {...props}
       data-slot="combobox-chip"
     >
@@ -212,7 +220,7 @@ function ComboboxChipsInput({ className, ...props }: ComboboxChipsInputProps) {
     <ComboboxPrimitive.Input
       className={cn(
         'asu:h-6 asu:min-w-16 asu:flex-1 asu:bg-transparent asu:text-sm asu:text-foreground asu:outline-none asu:placeholder:text-muted-foreground asu:disabled:cursor-not-allowed asu:disabled:opacity-50',
-        className,
+        className
       )}
       {...props}
       data-slot="combobox-chips-input"

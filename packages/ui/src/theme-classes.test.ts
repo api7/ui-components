@@ -28,10 +28,7 @@ function listSourceFilesRecursive(dir: string, extensions: readonly string[]) {
 const componentsDir = fileURLToPath(new URL('./components', import.meta.url));
 const libDir = fileURLToPath(new URL('./lib', import.meta.url));
 
-const scanned = [
-  ...listSourceFilesRecursive(componentsDir, ['.tsx']),
-  ...listSourceFilesRecursive(libDir, ['.ts']),
-];
+const scanned = [...listSourceFilesRecursive(componentsDir, ['.tsx']), ...listSourceFilesRecursive(libDir, ['.ts'])];
 
 const SIDES = ['tl', 'tr', 'bl', 'br', 'ss', 'se', 'es', 'ee', 't', 'r', 'b', 'l', 's', 'e'];
 

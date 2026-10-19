@@ -1,8 +1,8 @@
 'use client';
 
-import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import { cn } from '@/lib/cn';
 import { popupClassName } from '@/lib/popup';
+import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
 
@@ -44,7 +44,11 @@ export type PopoverTitleProps = WithClassName<PopoverPrimitive.Title.Props>;
 
 function PopoverTitle({ className, ...props }: PopoverTitleProps) {
   return (
-    <PopoverPrimitive.Title className={cn('asu:text-sm asu:font-medium', className)} {...props} data-slot="popover-title" />
+    <PopoverPrimitive.Title
+      className={cn('asu:text-sm asu:font-medium', className)}
+      {...props}
+      data-slot="popover-title"
+    />
   );
 }
 
@@ -66,11 +70,4 @@ function PopoverClose({ className, ...props }: PopoverCloseProps) {
   return <PopoverPrimitive.Close className={className} {...props} data-slot="popover-close" />;
 }
 
-export {
-  Popover,
-  PopoverClose,
-  PopoverContent,
-  PopoverDescription,
-  PopoverTitle,
-  PopoverTrigger,
-};
+export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger };

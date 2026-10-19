@@ -1,12 +1,12 @@
 'use client';
 
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
-import { Toast as ToastPrimitive } from '@base-ui/react/toast';
-import type { ToastObject } from '@base-ui/react/toast';
-import { cn } from '@/lib/cn';
-import { CircleAlert, CircleCheck, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react';
 import { buttonVariants } from '@/components/button/button';
 import { useMessages } from '@/config/config-provider';
+import { cn } from '@/lib/cn';
+import { Toast as ToastPrimitive } from '@base-ui/react/toast';
+import type { ToastObject } from '@base-ui/react/toast';
+import { CircleAlert, CircleCheck, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react';
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 
 export type ToastType = 'success' | 'info' | 'warning' | 'error' | 'loading';
 
@@ -94,7 +94,7 @@ function promise<Value>(
     loading: ToastPromiseValue;
     success: ToastPromiseValue | ((result: Value) => ToastPromiseValue);
     error: ToastPromiseValue | ((error: unknown) => ToastPromiseValue);
-  },
+  }
 ) {
   const { success, error } = messages;
   return toastManager.promise(value, {
@@ -134,12 +134,19 @@ function ToastItem({ toast: toastObject }: { toast: ToastObject<object> }) {
       toast={toastObject}
       className={cn(
         'asu:relative asu:flex asu:gap-2 asu:rounded-md asu:p-2 asu:pr-8 asu:text-sm asu:text-foreground asu:shadow-lg asu:data-limited:hidden',
-        TOAST_BACKGROUND_CLASSNAME[type],
+        TOAST_BACKGROUND_CLASSNAME[type]
       )}
       data-slot="toast"
     >
       <ToastPrimitive.Content className="asu:flex asu:flex-1 asu:gap-2">
-        <Icon aria-hidden="true" className={cn('asu:size-4 asu:shrink-0', TOAST_ICON_CLASSNAME[type], type === 'loading' && 'asu:animate-spin')} />
+        <Icon
+          aria-hidden="true"
+          className={cn(
+            'asu:size-4 asu:shrink-0',
+            TOAST_ICON_CLASSNAME[type],
+            type === 'loading' && 'asu:animate-spin'
+          )}
+        />
         <div className="asu:flex asu:flex-1 asu:flex-col asu:gap-0.5">
           <ToastPrimitive.Title className="asu:font-medium" />
           <ToastPrimitive.Description />
@@ -149,7 +156,7 @@ function ToastItem({ toast: toastObject }: { toast: ToastObject<object> }) {
               className={cn(
                 buttonVariants({ variant: 'outline', size: 'sm' }),
                 'asu:mt-1 asu:self-start',
-                toastObject.actionProps.className,
+                toastObject.actionProps.className
               )}
             />
           )}
@@ -157,7 +164,10 @@ function ToastItem({ toast: toastObject }: { toast: ToastObject<object> }) {
       </ToastPrimitive.Content>
       <ToastPrimitive.Close
         aria-label={messages.toast.close}
-        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'asu:absolute asu:top-1 asu:right-1 asu:size-6')}
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'icon' }),
+          'asu:absolute asu:top-1 asu:right-1 asu:size-6'
+        )}
       >
         <X aria-hidden="true" />
       </ToastPrimitive.Close>

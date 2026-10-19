@@ -1,6 +1,20 @@
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxValue,
+} from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { Field, FieldError, FieldLabel, Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxGroup, ComboboxGroupLabel, ComboboxInput, ComboboxItem, ComboboxValue } from '@api7/ui-components';
 
 interface ComboboxPlaygroundArgs {
   placeholder: string;
@@ -71,7 +85,10 @@ const meta = {
     placeholder: { control: 'text', description: 'Placeholder shown before a value is entered.' },
     disabled: { control: 'boolean', description: 'Disables the input and trigger.' },
     multiple: { control: 'boolean', description: 'Allows selecting more than one option, rendered as chips.' },
-    optionCount: { control: { type: 'number', min: 1, max: OPTIONS.length }, description: 'Number of options in the list.' },
+    optionCount: {
+      control: { type: 'number', min: 1, max: OPTIONS.length },
+      description: 'Number of options in the list.',
+    },
     onValueChange: { control: false, description: 'Fired when the selected value changes.' },
   },
   render: (args) => <PlaygroundRender {...args} />,

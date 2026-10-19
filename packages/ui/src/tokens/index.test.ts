@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import * as tokens from './index';
+import { describe, expect, it } from 'vitest';
 
 describe('public tokens entry', () => {
   it('exports only the token data the documentation pages use', () => {

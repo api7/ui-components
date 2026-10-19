@@ -4,7 +4,11 @@ const config: StorybookConfig = {
   stories: [
     { directory: '../stories/foundations', titlePrefix: 'Foundations', files: '**/*.stories.@(ts|tsx)' },
     // Composite components live under stories/components too, but are listed in their own section.
-    { directory: '../stories/components', titlePrefix: 'Components', files: '!(form|data-table|date-picker|sidebar)/*.stories.@(ts|tsx)' },
+    {
+      directory: '../stories/components',
+      titlePrefix: 'Components',
+      files: '!(form|data-table|date-picker|sidebar)/*.stories.@(ts|tsx)',
+    },
     { directory: '../stories/components/form', titlePrefix: 'Composites', files: '**/*.stories.@(ts|tsx)' },
     { directory: '../stories/components/data-table', titlePrefix: 'Composites', files: '**/*.stories.@(ts|tsx)' },
     { directory: '../stories/components/date-picker', titlePrefix: 'Composites', files: '**/*.stories.@(ts|tsx)' },
@@ -24,8 +28,25 @@ const config: StorybookConfig = {
       // attributes (aria-*, on* DOM events, etc.) that are declared in @types/react.
       propFilter: (prop) => {
         // Allowlist common native HTML props that improve component documentation.
-        const nativePropsAllowlist = ['children', 'disabled', 'required', 'readOnly', 'placeholder', 'name', 'value', 'defaultValue', 'type', 'onClick', 'onChange'];
-        return prop.name === 'children' || nativePropsAllowlist.includes(prop.name) || !prop.parent || !/node_modules\/@types\/react/.test(prop.parent.fileName);
+        const nativePropsAllowlist = [
+          'children',
+          'disabled',
+          'required',
+          'readOnly',
+          'placeholder',
+          'name',
+          'value',
+          'defaultValue',
+          'type',
+          'onClick',
+          'onChange',
+        ];
+        return (
+          prop.name === 'children' ||
+          nativePropsAllowlist.includes(prop.name) ||
+          !prop.parent ||
+          !/node_modules\/@types\/react/.test(prop.parent.fileName)
+        );
       },
     },
   },

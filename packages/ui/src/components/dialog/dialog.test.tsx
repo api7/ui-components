@@ -1,7 +1,3 @@
-import { describe, expect, it, vi } from 'vitest';
-import { render } from 'vitest-browser-react';
-import { page, userEvent } from 'vitest/browser';
-import { ConfigProvider } from '@/config/config-provider';
 import {
   Dialog,
   DialogBody,
@@ -13,6 +9,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from './dialog';
+import { ConfigProvider } from '@/config/config-provider';
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-react';
+import { page, userEvent } from 'vitest/browser';
 
 describe('Dialog', () => {
   it('opens on trigger click, exposes an accessible name and description, and moves focus inside', async () => {
@@ -28,7 +28,7 @@ describe('Dialog', () => {
             <button type="button">Focus target</button>
           </DialogBody>
         </DialogContent>
-      </Dialog>,
+      </Dialog>
     );
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Delete workspace' }));
@@ -47,7 +47,7 @@ describe('Dialog', () => {
             <DialogTitle>Title</DialogTitle>
           </DialogHeader>
         </DialogContent>
-      </Dialog>,
+      </Dialog>
     );
     const trigger = screen.getByRole('button', { name: 'Open' });
     await userEvent.click(trigger);
@@ -66,7 +66,7 @@ describe('Dialog', () => {
             <DialogTitle>Title</DialogTitle>
           </DialogHeader>
         </DialogContent>
-      </Dialog>,
+      </Dialog>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
     await expect.element(page.getByRole('dialog')).toBeVisible();
@@ -87,7 +87,7 @@ describe('Dialog', () => {
             <DialogTitle>Title</DialogTitle>
           </DialogHeader>
         </DialogContent>
-      </Dialog>,
+      </Dialog>
     );
     void screen;
     await expect.element(page.getByRole('button', { name: 'Dismiss' })).toBeVisible();
@@ -104,7 +104,7 @@ describe('Dialog', () => {
             </DialogHeader>
           </DialogContent>
         </Dialog>
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     void screen;
     await expect.element(page.getByRole('button', { name: '关闭' })).toBeVisible();
@@ -119,7 +119,7 @@ describe('Dialog', () => {
             <DialogTitle>Title</DialogTitle>
           </DialogHeader>
         </DialogContent>
-      </Dialog>,
+      </Dialog>
     );
     void screen;
     await expect.element(page.getByRole('button', { name: 'Close' })).not.toBeInTheDocument();
@@ -132,7 +132,7 @@ describe('Dialog', () => {
         <DialogContent>
           <DialogBody>No header here.</DialogBody>
         </DialogContent>
-      </Dialog>,
+      </Dialog>
     );
     void screen;
     await expect.element(page.getByRole('button', { name: 'Close' })).toBeVisible();
@@ -148,7 +148,7 @@ describe('Dialog', () => {
             <DialogTitle>Title</DialogTitle>
           </DialogHeader>
         </DialogContent>
-      </Dialog>,
+      </Dialog>
     );
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
@@ -167,7 +167,7 @@ describe('Dialog', () => {
             <DialogClose>Cancel</DialogClose>
           </DialogFooter>
         </DialogContent>
-      </Dialog>,
+      </Dialog>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
     await expect.element(page.getByRole('dialog')).toBeVisible();
@@ -190,7 +190,7 @@ describe('Dialog', () => {
             </DialogHeader>
           </DialogContent>
         </Dialog>
-      </div>,
+      </div>
     );
     void screen;
     await expect.element(page.getByRole('dialog')).toBeVisible();
@@ -208,7 +208,7 @@ describe('Dialog', () => {
             <DialogTitle>Title</DialogTitle>
           </DialogHeader>
         </DialogContent>
-      </Dialog>,
+      </Dialog>
     );
     void screen;
     await expect.element(page.getByRole('dialog')).toBeVisible();

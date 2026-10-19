@@ -1,6 +1,6 @@
+import { Field, FieldError, FieldLabel, Switch } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
-import { Field, FieldError, FieldLabel, Switch } from '@api7/ui-components';
 
 const meta = {
   title: 'Switch',

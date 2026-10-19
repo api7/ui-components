@@ -19,7 +19,7 @@ function semanticVars(map: SemanticMap, p: Palette): string[] {
 
 export function renderThemeCss(p: Palette, t: { light: SemanticMap; dark?: SemanticMap }): string {
   const paletteVars = FAMILIES.flatMap((family) =>
-    STEPS.map((step) => `--color-${family}-${step}: ${p[family][step]};`),
+    STEPS.map((step) => `--color-${family}-${step}: ${p[family][step]};`)
   );
 
   const parts = [
@@ -41,7 +41,7 @@ export function renderThemeCss(p: Palette, t: { light: SemanticMap; dark?: Seman
       // rewrites every variable that originates in an `@theme` block, so this compiles to
       // `--asu-color-<token>`. The reference on the right is our own semantic variable, which
       // is not part of an `@theme` block and therefore carries the `asu` prefix explicitly.
-      SEMANTIC_TOKENS.map((token) => `--color-${token}: var(--asu-${token});`),
+      SEMANTIC_TOKENS.map((token) => `--color-${token}: var(--asu-${token});`)
     ),
     block(':root', semanticVars(t.light, p)),
     ...(t.dark ? [block('[data-theme=dark]', semanticVars(t.dark, p))] : []),
@@ -72,10 +72,10 @@ export function renderThemeCss(p: Palette, t: { light: SemanticMap; dark?: Seman
 // palette without duplicating the color data. Written to `.storybook/story-theme.css`.
 export function renderStoryThemeCss(p: Palette, t: { light: SemanticMap; dark?: SemanticMap }): string {
   const paletteVars = FAMILIES.flatMap((family) =>
-    STEPS.map((step) => `--color-${family}-${step}: var(--asu-color-${family}-${step});`),
+    STEPS.map((step) => `--color-${family}-${step}: var(--asu-color-${family}-${step});`)
   );
   const semanticVars = (Object.keys(t.light) as SemanticToken[]).map(
-    (token) => `--color-${token}: var(--asu-${token});`,
+    (token) => `--color-${token}: var(--asu-${token});`
   );
 
   const parts = [

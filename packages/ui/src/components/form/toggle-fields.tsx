@@ -1,14 +1,14 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { Field as FieldPrimitive } from '@base-ui/react/field';
-import { cn } from '@/lib/cn';
 import { Checkbox, type CheckboxProps } from '@/components/checkbox/checkbox';
 import { Field, FieldDescription, FieldError, FieldLabel, Fieldset, FieldsetLegend } from '@/components/field/field';
-import { RadioGroup, RadioGroupItem } from '@/components/radio-group/radio-group';
-import { Switch, type SwitchProps } from '@/components/switch/switch';
 import { useFieldContext } from '@/components/form/form-context';
 import { FormItem, type FormItemProps, LabelTooltip, OptionalMarker, useFieldState } from '@/components/form/form-item';
+import { RadioGroup, RadioGroupItem } from '@/components/radio-group/radio-group';
+import { Switch, type SwitchProps } from '@/components/switch/switch';
+import { cn } from '@/lib/cn';
+import { Field as FieldPrimitive } from '@base-ui/react/field';
+import type { ReactNode } from 'react';
 
 export type CheckboxFieldProps = Omit<FormItemProps, 'layout'> &
   Omit<CheckboxProps, 'name' | 'checked' | 'defaultChecked' | 'onCheckedChange' | 'onBlur' | 'className'>;

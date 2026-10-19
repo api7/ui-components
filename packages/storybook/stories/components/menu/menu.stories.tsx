@@ -1,7 +1,23 @@
+import {
+  buttonVariants,
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+  type MenuContentProps,
+} from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MoreHorizontalIcon } from 'lucide-react';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { buttonVariants, Menu, MenuCheckboxItem, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger, type MenuContentProps } from '@api7/ui-components';
 
 interface MenuPlaygroundArgs {
   side: MenuContentProps['side'];
@@ -73,10 +89,7 @@ export const Variants: Story = {
       <div className="flex flex-col items-center gap-2">
         <span className="text-sm text-muted-foreground">icon trigger</span>
         <Menu open modal={false}>
-          <MenuTrigger
-            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-            aria-label="More"
-          >
+          <MenuTrigger className={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label="More">
             <MoreHorizontalIcon />
           </MenuTrigger>
           <MenuContent>

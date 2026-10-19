@@ -1,12 +1,12 @@
 'use client';
 
+import { useMessages } from '@/config/config-provider';
+import { cn } from '@/lib/cn';
+import { controlFocus, controlSurface } from '@/lib/control';
+import { listboxClassName, listItemClassName } from '@/lib/popup';
 import { Select as SelectPrimitive } from '@base-ui/react/select';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 import { createContext, type RefObject, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { cn } from '@/lib/cn';
-import { useMessages } from '@/config/config-provider';
-import { controlFocus, controlSurface } from '@/lib/control';
-import { listboxClassName, listItemClassName } from '@/lib/popup';
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
 
@@ -64,7 +64,7 @@ function Select({
       onValueChange?.(nextValue, eventDetails);
       if (!isControlled && !eventDetails.isCanceled) setUncontrolledValue(nextValue);
     },
-    [isControlled, onValueChange],
+    [isControlled, onValueChange]
   );
 
   const handleClear = useCallback(() => {
@@ -85,7 +85,9 @@ function Select({
     triggerRef.current?.focus();
   }, [isControlled, emptyValue, onValueChange]);
 
-  const hasValue = Array.isArray(currentValue) ? currentValue.length > 0 : currentValue !== null && currentValue !== undefined;
+  const hasValue = Array.isArray(currentValue)
+    ? currentValue.length > 0
+    : currentValue !== null && currentValue !== undefined;
   // The clear button is hidden while the select is disabled or read-only, matching a native
   // `<select>`'s inability to be reset through anything but the disabled/read-only control itself.
   // One managed Root serves both modes, so toggling `clearable` never remounts it or drops
@@ -130,7 +132,7 @@ function SelectTrigger({ className, children, size = 'default', ...props }: Sele
           controlSurface,
           controlFocus,
           'asu:peer/select-trigger asu:flex asu:w-full asu:items-center asu:justify-between',
-          size === 'sm' ? 'asu:h-6 asu:gap-1 asu:px-2' : 'asu:h-8 asu:gap-2 asu:px-3',
+          size === 'sm' ? 'asu:h-6 asu:gap-1 asu:px-2' : 'asu:h-8 asu:gap-2 asu:px-3'
         )}
         {...props}
         data-slot="select-trigger"
@@ -141,7 +143,9 @@ function SelectTrigger({ className, children, size = 'default', ...props }: Sele
               absolutely positioned clear button, which sits outside the trigger button. */}
           {showClear && <span aria-hidden className="asu:size-3" />}
           <SelectPrimitive.Icon>
-            <ChevronDownIcon className={cn('asu:shrink-0 asu:text-foreground', size === 'sm' ? 'asu:size-3.5' : 'asu:size-5')} />
+            <ChevronDownIcon
+              className={cn('asu:shrink-0 asu:text-foreground', size === 'sm' ? 'asu:size-3.5' : 'asu:size-5')}
+            />
           </SelectPrimitive.Icon>
         </span>
       </SelectPrimitive.Trigger>
@@ -159,7 +163,7 @@ function SelectTrigger({ className, children, size = 'default', ...props }: Sele
             // A disabled Field disables the trigger without the Select root knowing, so the
             // trigger's data-disabled hides the clear button as well.
             'asu:peer-data-disabled/select-trigger:hidden',
-            controlFocus,
+            controlFocus
           )}
           data-slot="select-clear"
         >
@@ -254,7 +258,11 @@ export type SelectSeparatorProps = WithClassName<SelectPrimitive.Separator.Props
 
 function SelectSeparator({ className, ...props }: SelectSeparatorProps) {
   return (
-    <SelectPrimitive.Separator className={cn('asu:my-1 asu:h-px asu:bg-border', className)} {...props} data-slot="select-separator" />
+    <SelectPrimitive.Separator
+      className={cn('asu:my-1 asu:h-px asu:bg-border', className)}
+      {...props}
+      data-slot="select-separator"
+    />
   );
 }
 

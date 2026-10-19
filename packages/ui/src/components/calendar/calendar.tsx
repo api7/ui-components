@@ -1,7 +1,9 @@
 'use client';
 
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { buttonVariants } from '@/components/button/button';
+import { useLocale } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { createContext, useContext, useEffect, useMemo, useRef, type ComponentProps, type Ref } from 'react';
 import {
   DayPicker,
@@ -12,8 +14,6 @@ import {
   type RootProps,
 } from 'react-day-picker';
 import { enUS, zhCN } from 'react-day-picker/locale';
-import { buttonVariants } from '@/components/button/button';
-import { useLocale } from '@/config/config-provider';
 
 export type CalendarProps = ComponentProps<typeof DayPicker>;
 
@@ -92,11 +92,11 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
   const configLocale = useLocale();
   const resolvedLocale = locale ?? (configLocale === 'zh-CN' ? zhCN : enUS);
   const defaultClassNames = getDefaultClassNames();
-  const resolvedWeekStartsOn = props.ISOWeek ? 1 : props.weekStartsOn ?? resolvedLocale.options?.weekStartsOn ?? 0;
+  const resolvedWeekStartsOn = props.ISOWeek ? 1 : (props.weekStartsOn ?? resolvedLocale.options?.weekStartsOn ?? 0);
 
   const dayContextValue = useMemo(
     () => ({ weekStartsOn: resolvedWeekStartsOn, showOutsideDays: props.showOutsideDays ?? false }),
-    [resolvedWeekStartsOn, props.showOutsideDays],
+    [resolvedWeekStartsOn, props.showOutsideDays]
   );
 
   const mergedComponents = useMemo(
@@ -107,7 +107,7 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
       Day: CalendarDay,
       ...components,
     }),
-    [components],
+    [components]
   );
 
   const ownClassNames: CalendarClassNames = {
@@ -117,12 +117,12 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
     button_previous: cn(
       buttonVariants({ variant: 'ghost' }),
       'asu:absolute asu:top-0 asu:left-0 asu:size-7 asu:rounded-sm asu:p-0 asu:hover:bg-accent-hover',
-      defaultClassNames.button_previous,
+      defaultClassNames.button_previous
     ),
     button_next: cn(
       buttonVariants({ variant: 'ghost' }),
       'asu:absolute asu:top-0 asu:right-0 asu:size-7 asu:rounded-sm asu:p-0 asu:hover:bg-accent-hover',
-      defaultClassNames.button_next,
+      defaultClassNames.button_next
     ),
     month_caption: cn('asu:flex asu:h-7 asu:items-center asu:justify-center', defaultClassNames.month_caption),
     // With dropdowns the label also carries the chevron, so it must lay out inline.
@@ -130,23 +130,35 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
       'asu:text-sm asu:font-medium asu:select-none',
       props.captionLayout?.startsWith('dropdown') &&
         'asu:flex asu:items-center asu:gap-1 asu:rounded-sm asu:[&>svg]:size-3.5 asu:[&>svg]:text-muted-foreground',
-      defaultClassNames.caption_label,
+      defaultClassNames.caption_label
     ),
-    dropdowns: cn('asu:flex asu:items-center asu:justify-center asu:gap-1.5 asu:text-sm asu:font-medium', defaultClassNames.dropdowns),
-    dropdown_root: cn('asu:relative asu:rounded-sm asu:has-focus-visible:ring-2 asu:has-focus-visible:ring-ring/40', defaultClassNames.dropdown_root),
+    dropdowns: cn(
+      'asu:flex asu:items-center asu:justify-center asu:gap-1.5 asu:text-sm asu:font-medium',
+      defaultClassNames.dropdowns
+    ),
+    dropdown_root: cn(
+      'asu:relative asu:rounded-sm asu:has-focus-visible:ring-2 asu:has-focus-visible:ring-ring/40',
+      defaultClassNames.dropdown_root
+    ),
     dropdown: cn('asu:absolute asu:inset-0 asu:opacity-0', defaultClassNames.dropdown),
     month_grid: cn('asu:w-full asu:border-collapse', defaultClassNames.month_grid),
     weekdays: cn('asu:flex', defaultClassNames.weekdays),
-    weekday: cn('asu:flex asu:size-8 asu:items-center asu:justify-center asu:text-xs asu:font-normal asu:text-muted-foreground', defaultClassNames.weekday),
+    weekday: cn(
+      'asu:flex asu:size-8 asu:items-center asu:justify-center asu:text-xs asu:font-normal asu:text-muted-foreground',
+      defaultClassNames.weekday
+    ),
     week: cn('asu:mt-1 asu:flex', defaultClassNames.week),
     week_number_header: cn('asu:size-8', defaultClassNames.week_number_header),
-    week_number: cn('asu:flex asu:size-8 asu:items-center asu:justify-center asu:text-xs asu:text-muted-foreground', defaultClassNames.week_number),
+    week_number: cn(
+      'asu:flex asu:size-8 asu:items-center asu:justify-center asu:text-xs asu:text-muted-foreground',
+      defaultClassNames.week_number
+    ),
     day: cn(
       'asu:relative asu:size-8 asu:p-0 asu:text-center asu:align-middle',
       // Fillers joining a range start or end button to the band beside it (see CalendarDay).
       'asu:data-join-next:after:absolute asu:data-join-next:after:top-1/2 asu:data-join-next:after:right-0 asu:data-join-next:after:h-6 asu:data-join-next:after:w-1 asu:data-join-next:after:-translate-y-1/2 asu:data-join-next:after:bg-info-subtle',
       'asu:data-join-prev:after:absolute asu:data-join-prev:after:top-1/2 asu:data-join-prev:after:left-0 asu:data-join-prev:after:h-6 asu:data-join-prev:after:w-1 asu:data-join-prev:after:-translate-y-1/2 asu:data-join-prev:after:bg-info-subtle',
-      defaultClassNames.day,
+      defaultClassNames.day
     ),
     range_start: cn(defaultClassNames.range_start),
     range_middle: cn(
@@ -155,7 +167,7 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
       // buttons in that column instead of running to the outer edge of the cell. Logical
       // properties (start/end) keep this correct under RTL.
       'asu:data-row-start:before:start-1 asu:data-row-end:before:end-1',
-      defaultClassNames.range_middle,
+      defaultClassNames.range_middle
     ),
     range_end: cn(defaultClassNames.range_end),
     hidden: cn('asu:invisible', defaultClassNames.hidden),
@@ -165,11 +177,11 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
     today: cn(defaultClassNames.today),
     selected: cn(
       'asu:[&:not([data-range-middle])>button]:bg-primary asu:[&:not([data-range-middle])>button]:text-primary-foreground asu:[&:not([data-range-middle])>button]:hover:bg-primary',
-      defaultClassNames.selected,
+      defaultClassNames.selected
     ),
     disabled: cn(
       'asu:[&>button]:pointer-events-none asu:[&>button]:text-muted-foreground asu:[&>button]:opacity-50',
-      defaultClassNames.disabled,
+      defaultClassNames.disabled
     ),
     outside: cn('asu:[&>button]:text-muted-foreground asu:[&>button]:opacity-50', defaultClassNames.outside),
   };
@@ -197,7 +209,13 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
  * classNames keys on the cell, so they can be overridden like any react-day-picker class.
  */
 // `modifiers` is taken out so it is not forwarded to the DOM button.
-function CalendarDayButton({ className, day, modifiers, ref: forwardedRef, ...props }: DayButtonProps & { ref?: Ref<HTMLButtonElement> }) {
+function CalendarDayButton({
+  className,
+  day,
+  modifiers,
+  ref: forwardedRef,
+  ...props
+}: DayButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   const ref = useRef<HTMLButtonElement>(null);
   // react-day-picker moves keyboard focus by marking the next day as `focused`; without this the
   // DOM focus never follows, so ArrowRight/PageDown etc. change the model but not what the user
@@ -220,7 +238,7 @@ function CalendarDayButton({ className, day, modifiers, ref: forwardedRef, ...pr
       data-slot="calendar-day"
       className={cn(
         'asu:absolute asu:inset-0 asu:m-auto asu:flex asu:size-6 asu:items-center asu:justify-center asu:rounded-sm asu:text-sm asu:outline-none asu:hover:bg-accent-hover asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
-        className,
+        className
       )}
     />
   );

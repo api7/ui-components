@@ -1,7 +1,7 @@
 'use client';
 
-import { type ReactNode, createContext, useContext, useMemo } from 'react';
 import { type Locale, type Messages, type MessagesOverride, resolveMessages } from './messages';
+import { type ReactNode, createContext, useContext, useMemo } from 'react';
 
 interface ConfigContextValue {
   locale: Locale;
@@ -22,10 +22,7 @@ export interface ConfigProviderProps {
 
 /** Global configuration entry for the library; currently carries the locale and built-in message overrides used by components. */
 export function ConfigProvider({ locale = 'en-US', messages, children }: ConfigProviderProps) {
-  const value = useMemo(
-    () => ({ locale, messages: resolveMessages(locale, messages) }),
-    [locale, messages],
-  );
+  const value = useMemo(() => ({ locale, messages: resolveMessages(locale, messages) }), [locale, messages]);
   return <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>;
 }
 

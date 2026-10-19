@@ -5,12 +5,6 @@
     "rootDir": ".",
     "types": ["node"]
   },
-  "include": [
-    "src/**/*.test.ts",
-    "src/**/*.test.tsx",
-    "src/test/**/*.ts",
-    "scripts/**/*.ts",
-    "*.config.ts"
-  ],
+  "include": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test/**/*.ts", "scripts/**/*.ts", "*.config.ts"],
   "references": [{ "path": "./tsconfig.lib.json" }]
 }

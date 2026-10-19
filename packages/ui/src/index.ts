@@ -1,9 +1,4 @@
-export {
-  ConfigProvider,
-  useLocale,
-  useMessages,
-  type ConfigProviderProps,
-} from '@/config/config-provider';
+export { ConfigProvider, useLocale, useMessages, type ConfigProviderProps } from '@/config/config-provider';
 export type { Locale, Messages, MessagesOverride } from '@/config/messages';
 export {
   Alert,

@@ -1,11 +1,3 @@
-import { describe, expect, it, vi } from 'vitest';
-import { render } from 'vitest-browser-react';
-import { page, userEvent } from 'vitest/browser';
-import { Checkbox } from '@/components/checkbox/checkbox';
-import { RadioGroup, RadioGroupItem } from '@/components/radio-group/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select/select';
-import { Switch } from '@/components/switch/switch';
-import { ConfigProvider } from '@/config/config-provider';
 import {
   Drawer,
   DrawerBody,
@@ -17,6 +9,14 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from './drawer';
+import { Checkbox } from '@/components/checkbox/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/radio-group/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select/select';
+import { Switch } from '@/components/switch/switch';
+import { ConfigProvider } from '@/config/config-provider';
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-react';
+import { page, userEvent } from 'vitest/browser';
 
 // Polls until the popup's slide-in transition has settled, so a geometry
 // assertion right after opening does not race the transform animation.
@@ -45,7 +45,7 @@ describe('Drawer', () => {
               <DrawerTitle>Title</DrawerTitle>
             </DrawerHeader>
           </DrawerContent>
-        </Drawer>,
+        </Drawer>
       );
       await userEvent.click(screen.getByRole('button', { name: 'Open' }));
       await expect.element(page.getByRole('dialog')).toBeVisible();
@@ -65,7 +65,7 @@ describe('Drawer', () => {
             <DrawerDescription>Update the environment configuration.</DrawerDescription>
           </DrawerHeader>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Edit environment' }));
@@ -87,7 +87,7 @@ describe('Drawer', () => {
             <DrawerTitle>Title</DrawerTitle>
           </DrawerHeader>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     void screen;
     const dialog = page.getByRole('dialog');
@@ -109,7 +109,7 @@ describe('Drawer', () => {
             <DrawerTitle>Title</DrawerTitle>
           </DrawerHeader>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     const trigger = screen.getByRole('button', { name: 'Open' });
     await userEvent.click(trigger);
@@ -128,7 +128,7 @@ describe('Drawer', () => {
             <DrawerTitle>Title</DrawerTitle>
           </DrawerHeader>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     void screen;
     await expect.element(page.getByRole('button', { name: 'Dismiss' })).toBeVisible();
@@ -145,7 +145,7 @@ describe('Drawer', () => {
             </DrawerHeader>
           </DrawerContent>
         </Drawer>
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     void screen;
     await expect.element(page.getByRole('button', { name: '关闭' })).toBeVisible();
@@ -158,7 +158,7 @@ describe('Drawer', () => {
         <DrawerContent>
           <DrawerBody>Body content with no header.</DrawerBody>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     void screen;
     await expect.element(page.getByRole('button', { name: 'Close' })).toBeVisible();
@@ -173,7 +173,7 @@ describe('Drawer', () => {
             <DrawerTitle>Title</DrawerTitle>
           </DrawerHeader>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     void screen;
     await expect.element(page.getByRole('button', { name: 'Close' })).not.toBeInTheDocument();
@@ -189,7 +189,7 @@ describe('Drawer', () => {
             <DrawerTitle>Title</DrawerTitle>
           </DrawerHeader>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
@@ -208,7 +208,7 @@ describe('Drawer', () => {
             <DrawerClose>Cancel</DrawerClose>
           </DrawerFooter>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
     await expect.element(page.getByRole('dialog')).toBeVisible();
@@ -216,32 +216,35 @@ describe('Drawer', () => {
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it.each([false, 'trap-focus'] as const)('renders no backdrop and leaves the page clickable when modal is %s', async (modal) => {
-    const onOutsideClick = vi.fn();
-    const screen = await render(
-      <div>
-        <button type="button" onClick={onOutsideClick}>
-          Outside
-        </button>
-        <Drawer open modal={modal}>
-          <DrawerTrigger>Open</DrawerTrigger>
-          {/* Narrowed so the popup cannot fill the whole viewport width, leaving room to click outside it. */}
-          <DrawerContent className="asu:w-40">
-            <DrawerHeader>
-              <DrawerTitle>Title</DrawerTitle>
-            </DrawerHeader>
-          </DrawerContent>
-        </Drawer>
-      </div>,
-    );
-    void screen;
-    await expect.element(page.getByRole('dialog')).toBeVisible();
-    expect(document.querySelector('[data-slot="drawer-backdrop"]')).toBeNull();
-    // Located by text: in trap-focus mode Base UI hides outside content from assistive
-    // technology while still letting the pointer reach it.
-    await userEvent.click(page.getByText('Outside'));
-    expect(onOutsideClick).toHaveBeenCalledTimes(1);
-  });
+  it.each([false, 'trap-focus'] as const)(
+    'renders no backdrop and leaves the page clickable when modal is %s',
+    async (modal) => {
+      const onOutsideClick = vi.fn();
+      const screen = await render(
+        <div>
+          <button type="button" onClick={onOutsideClick}>
+            Outside
+          </button>
+          <Drawer open modal={modal}>
+            <DrawerTrigger>Open</DrawerTrigger>
+            {/* Narrowed so the popup cannot fill the whole viewport width, leaving room to click outside it. */}
+            <DrawerContent className="asu:w-40">
+              <DrawerHeader>
+                <DrawerTitle>Title</DrawerTitle>
+              </DrawerHeader>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      );
+      void screen;
+      await expect.element(page.getByRole('dialog')).toBeVisible();
+      expect(document.querySelector('[data-slot="drawer-backdrop"]')).toBeNull();
+      // Located by text: in trap-focus mode Base UI hides outside content from assistive
+      // technology while still letting the pointer reach it.
+      await userEvent.click(page.getByText('Outside'));
+      expect(onOutsideClick).toHaveBeenCalledTimes(1);
+    }
+  );
 
   it('renders a backdrop for the default modal drawer', async () => {
     const screen = await render(
@@ -252,7 +255,7 @@ describe('Drawer', () => {
             <DrawerTitle>Title</DrawerTitle>
           </DrawerHeader>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     void screen;
     await expect.element(page.getByRole('dialog')).toBeVisible();
@@ -282,7 +285,7 @@ describe('Drawer', () => {
             </RadioGroup>
           </DrawerBody>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     await expect.element(page.getByRole('dialog', { name: 'Edit' })).toBeVisible();
     await userEvent.click(screen.getByRole(role, { name }));
@@ -309,7 +312,7 @@ describe('Drawer', () => {
             </Select>
           </DrawerBody>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     await userEvent.click(screen.getByRole('combobox', { name: 'Algorithm' }));
     await userEvent.click(page.getByRole('option', { name: 'RS256' }));

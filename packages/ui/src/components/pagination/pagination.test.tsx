@@ -1,21 +1,23 @@
+import { Pagination, type PaginationProps } from './pagination';
+import { ConfigProvider } from '@/config/config-provider';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import { ConfigProvider } from '@/config/config-provider';
-import { Pagination, type PaginationProps } from './pagination';
 
 function required<T>(value: T | null | undefined): T {
   if (value == null) throw new Error('Expected element to exist');
   return value;
 }
 
-function ControlledPagination(props: Omit<PaginationProps, 'pageIndex' | 'pageSize' | 'onPageIndexChange' | 'onPageSizeChange'> & {
-  defaultPageIndex?: number;
-  defaultPageSize?: number;
-  onPageIndexChange?: PaginationProps['onPageIndexChange'];
-  onPageSizeChange?: PaginationProps['onPageSizeChange'];
-}) {
+function ControlledPagination(
+  props: Omit<PaginationProps, 'pageIndex' | 'pageSize' | 'onPageIndexChange' | 'onPageSizeChange'> & {
+    defaultPageIndex?: number;
+    defaultPageSize?: number;
+    onPageIndexChange?: PaginationProps['onPageIndexChange'];
+    onPageSizeChange?: PaginationProps['onPageSizeChange'];
+  }
+) {
   const [pageIndex, setPageIndex] = useState(props.defaultPageIndex ?? 0);
   const [pageSize, setPageSize] = useState(props.defaultPageSize ?? 10);
   return (
@@ -40,9 +42,23 @@ describe('Pagination', () => {
   it('uses the label prop as the navigation name so several paginations stay distinct', async () => {
     const screen = await render(
       <>
-        <Pagination label="Routes pagination" pageIndex={0} pageSize={10} rowCount={30} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
-        <Pagination label="Services pagination" pageIndex={0} pageSize={10} rowCount={30} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
-      </>,
+        <Pagination
+          label="Routes pagination"
+          pageIndex={0}
+          pageSize={10}
+          rowCount={30}
+          onPageIndexChange={vi.fn()}
+          onPageSizeChange={vi.fn()}
+        />
+        <Pagination
+          label="Services pagination"
+          pageIndex={0}
+          pageSize={10}
+          rowCount={30}
+          onPageIndexChange={vi.fn()}
+          onPageSizeChange={vi.fn()}
+        />
+      </>
     );
     await expect.element(screen.getByRole('navigation', { name: 'Routes pagination' })).toBeInTheDocument();
     await expect.element(screen.getByRole('navigation', { name: 'Services pagination' })).toBeInTheDocument();
@@ -50,17 +66,19 @@ describe('Pagination', () => {
 
   it('shows a windowed set of page buttons with an ellipsis for a large page count', async () => {
     const screen = await render(
-      <Pagination pageIndex={49} pageSize={10} rowCount={2000} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />,
+      <Pagination pageIndex={49} pageSize={10} rowCount={2000} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
     );
     await expect.element(screen.getByRole('button', { name: 'Page 1', exact: true })).toBeVisible();
     await expect.element(screen.getByRole('button', { name: 'Page 200', exact: true })).toBeVisible();
-    await expect.element(screen.getByRole('button', { name: 'Page 50', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect
+      .element(screen.getByRole('button', { name: 'Page 50', exact: true }))
+      .toHaveAttribute('aria-current', 'page');
     expect(screen.container.querySelectorAll('[data-slot="pagination-ellipsis"]').length).toBe(2);
   });
 
   it('hides the ellipsis from assistive technology', async () => {
     const screen = await render(
-      <Pagination pageIndex={0} pageSize={10} rowCount={200} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />,
+      <Pagination pageIndex={0} pageSize={10} rowCount={200} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
     );
     const ellipsis = required(screen.container.querySelector('[data-slot="pagination-ellipsis"]'));
     expect(ellipsis.getAttribute('aria-hidden')).toBe('true');
@@ -68,14 +86,14 @@ describe('Pagination', () => {
 
   it('labels the navigation region, including in zh-CN', async () => {
     const screen = await render(
-      <Pagination pageIndex={0} pageSize={10} rowCount={25} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />,
+      <Pagination pageIndex={0} pageSize={10} rowCount={25} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
     );
     await expect.element(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();
 
     const zhScreen = await render(
       <ConfigProvider locale="zh-CN">
         <Pagination pageIndex={0} pageSize={10} rowCount={25} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     await expect.element(zhScreen.getByRole('navigation', { name: '分页' })).toBeInTheDocument();
   });
@@ -85,7 +103,9 @@ describe('Pagination', () => {
     const screen = await render(<ControlledPagination rowCount={25} onPageIndexChange={onPageIndexChange} />);
     await userEvent.click(screen.getByRole('button', { name: 'Page 3', exact: true }));
     expect(onPageIndexChange).toHaveBeenCalledWith(2);
-    await expect.element(screen.getByRole('button', { name: 'Page 3', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect
+      .element(screen.getByRole('button', { name: 'Page 3', exact: true }))
+      .toHaveAttribute('aria-current', 'page');
     await expect.element(screen.getByRole('button', { name: 'Previous page' })).not.toBeDisabled();
     await expect.element(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
   });
@@ -100,7 +120,7 @@ describe('Pagination', () => {
         pageSizeOptions={[10, 20, 50]}
         onPageIndexChange={vi.fn()}
         onPageSizeChange={onPageSizeChange}
-      />,
+      />
     );
     await expect.element(screen.getByRole('combobox', { name: 'Rows per page' })).toHaveTextContent('15 / page');
     await userEvent.click(screen.getByRole('combobox', { name: 'Rows per page' }));
@@ -112,16 +132,18 @@ describe('Pagination', () => {
 
   it('shows the last page when pageIndex is out of range', async () => {
     const screen = await render(
-      <Pagination pageIndex={10} pageSize={10} rowCount={25} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />,
+      <Pagination pageIndex={10} pageSize={10} rowCount={25} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
     );
     expect(screen.container.textContent).toContain('21-25 of 25');
-    await expect.element(screen.getByRole('button', { name: 'Page 3', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect
+      .element(screen.getByRole('button', { name: 'Page 3', exact: true }))
+      .toHaveAttribute('aria-current', 'page');
     await expect.element(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
   });
 
   it('renders nothing when rowCount is 0', async () => {
     const screen = await render(
-      <Pagination pageIndex={0} pageSize={10} rowCount={0} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />,
+      <Pagination pageIndex={0} pageSize={10} rowCount={0} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
     );
     expect(screen.container.textContent).toBe('');
     expect(screen.container.querySelector('[data-slot="pagination"]')).toBeNull();
@@ -130,8 +152,14 @@ describe('Pagination', () => {
   it('localizes the range and page-size labels in zh-CN with grouped numbers', async () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN">
-        <Pagination pageIndex={0} pageSize={10} rowCount={1000} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
-      </ConfigProvider>,
+        <Pagination
+          pageIndex={0}
+          pageSize={10}
+          rowCount={1000}
+          onPageIndexChange={vi.fn()}
+          onPageSizeChange={vi.fn()}
+        />
+      </ConfigProvider>
     );
     expect(screen.container.textContent).toContain('1-10，共 1,000 条');
     await expect.element(screen.getByRole('combobox', { name: '每页条数' })).toHaveTextContent('10 条/页');

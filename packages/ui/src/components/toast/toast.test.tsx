@@ -1,9 +1,9 @@
+import { DEFAULT_TIMEOUT, Toaster, toast, toastManager } from './toast';
+import { Dialog, DialogContent } from '@/components/dialog/dialog';
+import { ConfigProvider } from '@/config/config-provider';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import { ConfigProvider } from '@/config/config-provider';
-import { Dialog, DialogContent } from '@/components/dialog/dialog';
-import { DEFAULT_TIMEOUT, Toaster, toast, toastManager } from './toast';
 
 describe('Toast', () => {
   const addedIds: string[] = [];
@@ -38,7 +38,7 @@ describe('Toast', () => {
     await render(
       <ConfigProvider locale="zh-CN">
         <Toaster />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     addedIds.push(toast.info('中文标题'));
     await expect.poll(() => page.getByText('中文标题').query()).not.toBeNull();
@@ -89,7 +89,7 @@ describe('Toast', () => {
       <>
         <Toaster />
         <Toaster />
-      </>,
+      </>
     );
     addedIds.push(toast.success('Only once'));
     await expect.poll(() => page.getByText('Only once').query()).not.toBeNull();
@@ -149,7 +149,7 @@ describe('Toast', () => {
       expect.objectContaining({
         loading: expect.objectContaining({ priority: undefined }),
         error: expect.objectContaining({ type: 'error', priority: 'high' }),
-      }),
+      })
     );
     promiseSpy.mockRestore();
     toast.dismiss();
@@ -177,7 +177,7 @@ describe('Toast', () => {
           <DialogContent>Modal content</DialogContent>
         </Dialog>
         <Toaster />
-      </>,
+      </>
     );
     addedIds.push(toast.info('Above the modal'));
     await expect.poll(() => page.getByText('Above the modal').query()).not.toBeNull();

@@ -1,6 +1,6 @@
+import { Input } from './input';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Input } from './input';
 
 describe('Input', () => {
   it('renders an Input without a Field and accepts typing', async () => {

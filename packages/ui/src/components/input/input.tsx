@@ -1,8 +1,8 @@
 'use client';
 
-import { Input as InputPrimitive } from '@base-ui/react/input';
 import { cn } from '@/lib/cn';
 import { controlFocus, controlSurface } from '@/lib/control';
+import { Input as InputPrimitive } from '@base-ui/react/input';
 
 export type InputProps = Omit<InputPrimitive.Props, 'className'> & { className?: string };
 

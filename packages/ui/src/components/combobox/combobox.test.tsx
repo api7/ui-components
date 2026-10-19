@@ -1,8 +1,3 @@
-import { describe, expect, it } from 'vitest';
-import { render } from 'vitest-browser-react';
-import { page, userEvent } from 'vitest/browser';
-import { ConfigProvider } from '@/config/config-provider';
-import { Field, FieldError, FieldLabel } from '@/components/field/field';
 import {
   Combobox,
   ComboboxChip,
@@ -14,6 +9,11 @@ import {
   ComboboxItem,
   ComboboxValue,
 } from './combobox';
+import { Field, FieldError, FieldLabel } from '@/components/field/field';
+import { ConfigProvider } from '@/config/config-provider';
+import { describe, expect, it } from 'vitest';
+import { render } from 'vitest-browser-react';
+import { page, userEvent } from 'vitest/browser';
 
 const OPTIONS = ['HTTP', 'gRPC'];
 
@@ -25,10 +25,14 @@ describe('Combobox', () => {
         <Combobox items={OPTIONS}>
           <ComboboxInput placeholder="Search a protocol" />
           <ComboboxContent>
-            {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
           </ComboboxContent>
         </Combobox>
-      </Field>,
+      </Field>
     );
     const input = screen.getByRole('combobox', { name: 'Protocol' });
     await expect.element(input).toHaveAttribute('placeholder', 'Search a protocol');
@@ -39,9 +43,13 @@ describe('Combobox', () => {
       <Combobox items={OPTIONS}>
         <ComboboxInput aria-label="Protocol" />
         <ComboboxContent>
-          {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
         </ComboboxContent>
-      </Combobox>,
+      </Combobox>
     );
     const input = screen.getByRole('combobox');
     await userEvent.click(input);
@@ -56,15 +64,22 @@ describe('Combobox', () => {
       <Combobox items={OPTIONS}>
         <ComboboxInput aria-label="Protocol" />
         <ComboboxContent empty={<ComboboxEmpty>No protocols found</ComboboxEmpty>}>
-          {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
         </ComboboxContent>
-      </Combobox>,
+      </Combobox>
     );
     const input = screen.getByRole('combobox');
     await userEvent.click(input);
     await userEvent.type(input, 'zzz');
     await expect.element(page.getByText('No protocols found')).toBeVisible();
-    const emptyEl = page.getByText('No protocols found').element().closest('[data-slot="combobox-empty"]') as HTMLElement;
+    const emptyEl = page
+      .getByText('No protocols found')
+      .element()
+      .closest('[data-slot="combobox-empty"]') as HTMLElement;
     const popupEl = emptyEl.parentElement as HTMLElement;
     expect(popupEl).toHaveClass('asu:bg-muted');
   });
@@ -74,9 +89,13 @@ describe('Combobox', () => {
       <Combobox items={OPTIONS}>
         <ComboboxInput aria-label="Protocol" />
         <ComboboxContent>
-          {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
         </ComboboxContent>
-      </Combobox>,
+      </Combobox>
     );
     const input = screen.getByRole('combobox');
     await userEvent.click(input);
@@ -92,10 +111,14 @@ describe('Combobox', () => {
         <Combobox items={OPTIONS}>
           <ComboboxInput aria-label="Protocol" />
           <ComboboxContent>
-            {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
           </ComboboxContent>
         </Combobox>
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     const input = screen.getByRole('combobox');
     await userEvent.click(input);
@@ -109,9 +132,13 @@ describe('Combobox', () => {
       <Combobox items={OPTIONS} onValueChange={(value) => values.push(value as string)}>
         <ComboboxInput aria-label="Protocol" />
         <ComboboxContent>
-          {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
         </ComboboxContent>
-      </Combobox>,
+      </Combobox>
     );
     const input = screen.getByRole('combobox');
     await userEvent.click(screen.getByRole('button'));
@@ -125,16 +152,16 @@ describe('Combobox', () => {
   it('clears the value with an accessible Clear button', async () => {
     const values: (string | null)[] = [];
     const screen = await render(
-      <Combobox
-        items={OPTIONS}
-        defaultValue="HTTP"
-        onValueChange={(value) => values.push(value as string | null)}
-      >
+      <Combobox items={OPTIONS} defaultValue="HTTP" onValueChange={(value) => values.push(value as string | null)}>
         <ComboboxInput aria-label="Protocol" />
         <ComboboxContent>
-          {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
         </ComboboxContent>
-      </Combobox>,
+      </Combobox>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect(values).toEqual([null]);
@@ -147,11 +174,15 @@ describe('Combobox', () => {
         <Combobox items={OPTIONS}>
           <ComboboxInput />
           <ComboboxContent>
-            {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
           </ComboboxContent>
         </Combobox>
         <FieldError match>Protocol is required.</FieldError>
-      </Field>,
+      </Field>
     );
     const input = screen.getByRole('combobox', { name: 'Protocol' });
     await expect.element(input).toHaveAttribute('aria-invalid', 'true');
@@ -176,9 +207,13 @@ describe('Combobox', () => {
           )}
         </ComboboxValue>
         <ComboboxContent>
-          {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
         </ComboboxContent>
-      </Combobox>,
+      </Combobox>
     );
     const input = screen.getByRole('combobox');
     await userEvent.click(input);
@@ -202,12 +237,7 @@ describe('Combobox', () => {
     const values: string[][] = [];
 
     const screen = await render(
-      <Combobox
-        items={OPTIONS}
-        multiple
-        defaultValue={OPTIONS}
-        onValueChange={(next) => values.push(next as string[])}
-      >
+      <Combobox items={OPTIONS} multiple defaultValue={OPTIONS} onValueChange={(next) => values.push(next as string[])}>
         <ComboboxValue>
           {(value: string[]) => (
             <ComboboxChips>
@@ -219,9 +249,13 @@ describe('Combobox', () => {
           )}
         </ComboboxValue>
         <ComboboxContent>
-          {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
         </ComboboxContent>
-      </Combobox>,
+      </Combobox>
     );
     expect(screen.container.querySelectorAll('[data-slot="combobox-chip"]').length).toBe(2);
     await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
@@ -244,9 +278,15 @@ describe('Combobox', () => {
               </ComboboxChips>
             )}
           </ComboboxValue>
-          <ComboboxContent>{(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}</ComboboxContent>
+          <ComboboxContent>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxContent>
         </Combobox>
-      </div>,
+      </div>
     );
     const group = screen.container.querySelector('[data-slot="combobox-chips-group"]') as HTMLElement;
     const clear = screen.container.querySelector('[data-slot="combobox-chips-clear"]') as HTMLElement;
@@ -283,12 +323,22 @@ describe('Combobox', () => {
               </ComboboxChips>
             )}
           </ComboboxValue>
-          <ComboboxContent>{(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}</ComboboxContent>
+          <ComboboxContent>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxContent>
         </Combobox>
-      </div>,
+      </div>
     );
-    const group = (screen.container.querySelector('[data-slot="combobox-chips-group"]') as HTMLElement).getBoundingClientRect();
-    const clear = (screen.container.querySelector('[data-slot="combobox-chips-clear"]') as HTMLElement).getBoundingClientRect();
+    const group = (
+      screen.container.querySelector('[data-slot="combobox-chips-group"]') as HTMLElement
+    ).getBoundingClientRect();
+    const clear = (
+      screen.container.querySelector('[data-slot="combobox-chips-clear"]') as HTMLElement
+    ).getBoundingClientRect();
     const chip = (screen.container.querySelector('[data-slot="combobox-chip"]') as HTMLElement).getBoundingClientRect();
     expect(group.right - clear.right).toBeLessThan(16);
     expect(Math.abs(clear.top + clear.height / 2 - (chip.top + chip.height / 2))).toBeLessThan(6);
@@ -308,9 +358,13 @@ describe('Combobox', () => {
           )}
         </ComboboxValue>
         <ComboboxContent>
-          {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
         </ComboboxContent>
-      </Combobox>,
+      </Combobox>
     );
     await expect.element(screen.getByRole('button', { name: 'Clear all protocols' })).toBeVisible();
   });
@@ -329,9 +383,13 @@ describe('Combobox', () => {
           )}
         </ComboboxValue>
         <ComboboxContent>
-          {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
         </ComboboxContent>
-      </Combobox>,
+      </Combobox>
     );
     await expect.element(screen.getByRole('button', { name: 'Remove HTTP' })).toBeVisible();
     await expect.element(screen.getByRole('button', { name: 'Remove gRPC' })).toBeVisible();

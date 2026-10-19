@@ -1,6 +1,5 @@
 'use client';
 
-import { type ReactNode, useRef } from 'react';
 import {
   Combobox,
   ComboboxChip,
@@ -11,10 +10,11 @@ import {
   ComboboxItem,
   ComboboxValue,
 } from '@/components/combobox/combobox';
-import { NumberField, type NumberFieldProps } from '@/components/number-field/number-field';
-import { Select, SelectContent, type SelectProps, SelectTrigger, SelectValue } from '@/components/select/select';
 import { useFieldContext } from '@/components/form/form-context';
 import { FormItem, type FormItemProps } from '@/components/form/form-item';
+import { NumberField, type NumberFieldProps } from '@/components/number-field/number-field';
+import { Select, SelectContent, type SelectProps, SelectTrigger, SelectValue } from '@/components/select/select';
+import { type ReactNode, useRef } from 'react';
 
 export type NumberFieldFieldProps = Omit<FormItemProps, 'layout'> &
   Omit<NumberFieldProps, 'name' | 'value' | 'defaultValue' | 'onValueChange' | 'onBlur' | 'className'>;

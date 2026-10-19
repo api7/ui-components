@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { render } from 'vitest-browser-react';
 import { FAMILIES } from '../../tokens/types';
 import { Badge, badgeVariants } from './badge';
+import { describe, expect, it } from 'vitest';
+import { render } from 'vitest-browser-react';
 
 describe('Badge', () => {
   it.each(FAMILIES)('maps %s to its 100/700 pair', async (family) => {
@@ -32,7 +32,7 @@ describe('Badge', () => {
           <rect width="16" height="16" />
         </svg>
         Kubernetes
-      </Badge>,
+      </Badge>
     );
     const badge = screen.container.querySelector('[data-slot="badge"]') as HTMLElement;
     const icon = screen.container.querySelector('[data-testid="icon"]') as SVGElement;

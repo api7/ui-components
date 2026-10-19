@@ -1,5 +1,5 @@
-import { type VariantProps, cva } from 'class-variance-authority';
 import { cn } from '@/lib/cn';
+import { type VariantProps, cva } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 
 // Full class strings so Tailwind can see every color; each pair is checked for
@@ -24,7 +24,7 @@ const badgeVariants = cva(
       },
     },
     defaultVariants: { color: 'gray' },
-  },
+  }
 );
 
 export type BadgeColor = NonNullable<VariantProps<typeof badgeVariants>['color']>;

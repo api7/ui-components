@@ -1,8 +1,8 @@
+import { Sidebar, SidebarGroup, SidebarItem } from './sidebar';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
-import { Sidebar, SidebarGroup, SidebarItem } from './sidebar';
 
 function CustomLink({ className, children, ...props }: ComponentProps<'a'>) {
   return (
@@ -17,7 +17,7 @@ describe('Sidebar', () => {
     const screen = await render(
       <Sidebar aria-label="Main navigation">
         <SidebarItem href="/routes">Routes</SidebarItem>
-      </Sidebar>,
+      </Sidebar>
     );
     await expect.element(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
   });
@@ -28,7 +28,7 @@ describe('Sidebar', () => {
         <SidebarItem href="/routes" active>
           Routes
         </SidebarItem>
-      </Sidebar>,
+      </Sidebar>
     );
     const item = screen.getByRole('link', { name: 'Routes' });
     await expect.element(item).toHaveAttribute('aria-current', 'page');
@@ -42,7 +42,7 @@ describe('Sidebar', () => {
     const screen = await render(
       <Sidebar aria-label="Main navigation">
         <SidebarItem href="/routes">Routes</SidebarItem>
-      </Sidebar>,
+      </Sidebar>
     );
     const item = screen.getByRole('link', { name: 'Routes' });
     await userEvent.hover(item);
@@ -56,7 +56,7 @@ describe('Sidebar', () => {
         <SidebarItem href="/routes" disabled disabledReason="No access" onClick={onClick}>
           Routes
         </SidebarItem>
-      </Sidebar>,
+      </Sidebar>
     );
     const label = screen.getByText('Routes');
     const item = label.element().closest('a') as HTMLAnchorElement;
@@ -84,15 +84,19 @@ describe('Sidebar', () => {
     await expect.poll(tooltipText).toContain('No access');
   });
 
-  it('keeps the render element\'s own className and onClick alongside the item\'s', async () => {
+  it("keeps the render element's own className and onClick alongside the item's", async () => {
     const onLinkClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     const onItemClick = vi.fn();
     const screen = await render(
       <Sidebar aria-label="Main navigation">
-        <SidebarItem href="#routes" render={<CustomLink className="link-base" onClick={onLinkClick} />} onClick={onItemClick}>
+        <SidebarItem
+          href="#routes"
+          render={<CustomLink className="link-base" onClick={onLinkClick} />}
+          onClick={onItemClick}
+        >
           Routes
         </SidebarItem>
-      </Sidebar>,
+      </Sidebar>
     );
     const item = screen.getByRole('link', { name: 'Routes' });
     await expect.element(item).toHaveClass('link-base');
@@ -101,11 +105,11 @@ describe('Sidebar', () => {
     expect(onItemClick).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the render element\'s own href when the item has none', async () => {
+  it("keeps the render element's own href when the item has none", async () => {
     const screen = await render(
       <Sidebar aria-label="Main navigation">
         <SidebarItem render={<CustomLink href="/routes" />}>Routes</SidebarItem>
-      </Sidebar>,
+      </Sidebar>
     );
     await expect.element(screen.getByRole('link', { name: 'Routes' })).toHaveAttribute('href', '/routes');
   });
@@ -116,7 +120,7 @@ describe('Sidebar', () => {
         <SidebarItem href="/routes" disabled disabledReason="No access">
           Routes
         </SidebarItem>
-      </Sidebar>,
+      </Sidebar>
     );
     await expect.element(screen.getByRole('link', { name: 'Routes' })).toHaveAccessibleDescription('No access');
   });
@@ -127,7 +131,7 @@ describe('Sidebar', () => {
         <SidebarItem href="/routes" active render={<CustomLink />} className="custom-class">
           Routes
         </SidebarItem>
-      </Sidebar>,
+      </Sidebar>
     );
     const item = screen.getByRole('link', { name: 'Routes' });
     await expect.element(item).toHaveAttribute('aria-current', 'page');
@@ -143,7 +147,7 @@ describe('Sidebar', () => {
         <SidebarGroup label="Gateway" separator>
           <SidebarItem href="/routes">Routes</SidebarItem>
         </SidebarGroup>
-      </Sidebar>,
+      </Sidebar>
     );
     await expect.element(screen.getByText('Gateway')).toBeInTheDocument();
     const separator = screen.container.querySelector('[data-slot="sidebar-group-separator"]');
@@ -156,7 +160,7 @@ describe('Sidebar', () => {
         <SidebarItem href="/routes" disabled icon={<svg />}>
           Routes
         </SidebarItem>
-      </Sidebar>,
+      </Sidebar>
     );
     const item = screen.getByRole('link', { name: 'Routes' });
     await expect.element(item).toBeInTheDocument();

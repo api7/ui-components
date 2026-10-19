@@ -1,6 +1,6 @@
+import { Field, FieldError, FieldLabel, Checkbox } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
-import { Field, FieldError, FieldLabel, Checkbox } from '@api7/ui-components';
 
 const meta = {
   title: 'Checkbox',
@@ -15,7 +15,10 @@ const meta = {
     onCheckedChange: fn(),
   },
   argTypes: {
-    'aria-label': { control: 'text', description: 'Accessible name when the checkbox is not paired with a FieldLabel.' },
+    'aria-label': {
+      control: 'text',
+      description: 'Accessible name when the checkbox is not paired with a FieldLabel.',
+    },
     checked: { control: 'boolean', description: 'Controlled checked state; pair with onCheckedChange to update it.' },
     defaultChecked: { control: 'boolean', description: 'Initial checked state for an uncontrolled checkbox.' },
     disabled: { control: 'boolean', description: 'Disables the checkbox.' },

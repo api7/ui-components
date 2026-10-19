@@ -134,7 +134,9 @@ describe('asu prefix coverage', () => {
   it.each(scanned)('%s has no unprefixed or partially prefixed Tailwind class string', (file) => {
     const findings = findViolations(file);
     expect(
-      findings.map((f) => `${f.violation} at line ${f.line}: ${JSON.stringify(f.text)} (tokens: ${f.tokens.join(', ')})`),
+      findings.map(
+        (f) => `${f.violation} at line ${f.line}: ${JSON.stringify(f.text)} (tokens: ${f.tokens.join(', ')})`
+      )
     ).toEqual([]);
   });
 

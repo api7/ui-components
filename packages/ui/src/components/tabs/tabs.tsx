@@ -1,7 +1,7 @@
 'use client';
 
-import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
 import { cn } from '@/lib/cn';
+import { Tabs as TabsPrimitive } from '@base-ui/react/tabs';
 
 export type TabsProps = Omit<TabsPrimitive.Root.Props, 'className'> & {
   className?: string;
@@ -26,7 +26,7 @@ function TabsList({ className, children, ...props }: TabsListProps) {
     <TabsPrimitive.List
       className={cn(
         'asu:relative asu:flex asu:gap-8 asu:overflow-x-auto asu:shadow-[inset_0_-1px_0_0_var(--asu-border)] asu:data-[orientation=vertical]:flex-col asu:data-[orientation=vertical]:overflow-x-visible asu:data-[orientation=vertical]:shadow-[inset_-1px_0_0_0_var(--asu-border)]',
-        className,
+        className
       )}
       {...props}
       data-slot="tabs-list"
@@ -48,7 +48,7 @@ function TabsTrigger({ className, ...props }: TabsTriggerProps) {
         // The line under the selected tab is drawn on the tab itself, so it is where the text is whatever the font and the
         // width of the tab are, with no script to measure it (a measure made before the font has loaded is wrong).
         'asu:after:pointer-events-none asu:after:absolute asu:after:inset-x-[-10px] asu:after:bottom-0 asu:after:hidden asu:after:h-0.5 asu:after:bg-primary asu:after:content-[""] asu:data-active:after:block asu:data-[orientation=vertical]:after:inset-x-auto asu:data-[orientation=vertical]:after:inset-y-[-10px] asu:data-[orientation=vertical]:after:right-[-1px] asu:data-[orientation=vertical]:after:bottom-auto asu:data-[orientation=vertical]:after:h-auto asu:data-[orientation=vertical]:after:w-0.5',
-        className,
+        className
       )}
       {...props}
       data-slot="tabs-trigger"
@@ -63,7 +63,10 @@ export type TabsContentProps = Omit<TabsPrimitive.Panel.Props, 'className'> & {
 function TabsContent({ className, ...props }: TabsContentProps) {
   return (
     <TabsPrimitive.Panel
-      className={cn('asu:pt-4 asu:outline-none asu:data-[orientation=vertical]:pt-0 asu:data-[orientation=vertical]:pl-4', className)}
+      className={cn(
+        'asu:pt-4 asu:outline-none asu:data-[orientation=vertical]:pt-0 asu:data-[orientation=vertical]:pl-4',
+        className
+      )}
       {...props}
       data-slot="tabs-content"
     />

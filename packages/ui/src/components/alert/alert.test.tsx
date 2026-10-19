@@ -1,6 +1,6 @@
+import { Alert, AlertDescription, AlertTitle } from './alert';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Alert, AlertDescription, AlertTitle } from './alert';
 
 describe('Alert', () => {
   it('announces destructive alerts assertively', async () => {
@@ -8,7 +8,7 @@ describe('Alert', () => {
       <Alert variant="destructive">
         <AlertTitle>Publish failed</AlertTitle>
         <AlertDescription>Upstream is unreachable.</AlertDescription>
-      </Alert>,
+      </Alert>
     );
     await expect.element(screen.getByRole('alert')).toHaveClass('asu:bg-destructive-subtle');
   });

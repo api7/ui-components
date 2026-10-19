@@ -1,9 +1,9 @@
+import { Field, FieldDescription, FieldError, FieldLabel, Fieldset, FieldsetLegend } from './field';
+import { Input } from '@/components/input/input';
+import { Textarea } from '@/components/textarea/textarea';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Input } from '@/components/input/input';
-import { Textarea } from '@/components/textarea/textarea';
-import { Field, FieldDescription, FieldError, FieldLabel, Fieldset, FieldsetLegend } from './field';
 
 describe('Field', () => {
   it('labels an Input and describes it', async () => {
@@ -12,7 +12,7 @@ describe('Field', () => {
         <FieldLabel>Route name</FieldLabel>
         <Input placeholder="my-route" />
         <FieldDescription>Unique within the gateway group.</FieldDescription>
-      </Field>,
+      </Field>
     );
     const input = screen.getByRole('textbox', { name: 'Route name' });
     await expect.element(input).toHaveClass('asu:h-8', 'asu:rounded-sm', 'asu:border-input');
@@ -24,7 +24,7 @@ describe('Field', () => {
       <Field>
         <FieldLabel>Description</FieldLabel>
         <Textarea />
-      </Field>,
+      </Field>
     );
     await expect.element(screen.getByRole('textbox', { name: 'Description' })).toBeInTheDocument();
   });
@@ -66,7 +66,7 @@ describe('Field', () => {
           <FieldLabel>Host</FieldLabel>
           <Input />
         </Field>
-      </Fieldset>,
+      </Fieldset>
     );
     await expect.element(screen.getByRole('group', { name: 'Upstream' })).toBeInTheDocument();
   });

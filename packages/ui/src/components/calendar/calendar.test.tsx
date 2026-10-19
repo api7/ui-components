@@ -1,14 +1,22 @@
+import { Calendar } from './calendar';
+import { ConfigProvider } from '@/config/config-provider';
 import { useState } from 'react';
+import type { DateRange } from 'react-day-picker';
+import { enUS } from 'react-day-picker/locale';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
-import { enUS } from 'react-day-picker/locale';
-import type { DateRange } from 'react-day-picker';
-import { ConfigProvider } from '@/config/config-provider';
-import { Calendar } from './calendar';
 
 /** DayPicker's range selection is fully controlled; a plain onSelect prop with no `selected` never accumulates a range. */
-function ControlledRangeCalendar({ onSelect, ...props }: { onSelect: (range: DateRange | undefined) => void; defaultMonth: Date; numberOfMonths?: number; resetOnSelect?: boolean }) {
+function ControlledRangeCalendar({
+  onSelect,
+  ...props
+}: {
+  onSelect: (range: DateRange | undefined) => void;
+  defaultMonth: Date;
+  numberOfMonths?: number;
+  resetOnSelect?: boolean;
+}) {
   const [range, setRange] = useState<DateRange | undefined>();
   return (
     <Calendar
@@ -70,9 +78,7 @@ describe('Calendar', () => {
 
   it('calls onSelect with the clicked date in single mode', async () => {
     const onSelect = vi.fn();
-    const screen = await render(
-      <Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} onSelect={onSelect} />,
-    );
+    const screen = await render(<Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} onSelect={onSelect} />);
     await userEvent.click(dayButton(screen.container, '2026-09-15'));
     expect(onSelect.mock.calls.at(-1)?.[0].toDateString()).toBe(new Date(2026, 8, 15).toDateString());
   });
@@ -80,7 +86,7 @@ describe('Calendar', () => {
   it('calls onSelect with a range spanning two months', async () => {
     const onSelect = vi.fn();
     const screen = await render(
-      <ControlledRangeCalendar numberOfMonths={2} defaultMonth={new Date(2026, 8, 1)} onSelect={onSelect} />,
+      <ControlledRangeCalendar numberOfMonths={2} defaultMonth={new Date(2026, 8, 1)} onSelect={onSelect} />
     );
     await userEvent.click(dayButton(screen.container, '2026-09-28'));
     await userEvent.click(dayButton(screen.container, '2026-10-05'));
@@ -111,7 +117,7 @@ describe('Calendar', () => {
   it('stretches the existing range when resetOnSelect is false', async () => {
     const onSelect = vi.fn();
     const screen = await render(
-      <ControlledRangeCalendar defaultMonth={new Date(2026, 8, 1)} onSelect={onSelect} resetOnSelect={false} />,
+      <ControlledRangeCalendar defaultMonth={new Date(2026, 8, 1)} onSelect={onSelect} resetOnSelect={false} />
     );
     await userEvent.click(dayButton(screen.container, '2026-09-10'));
     await userEvent.click(dayButton(screen.container, '2026-09-15'));
@@ -132,20 +138,33 @@ describe('Calendar', () => {
       return getComputedStyle(cell, '::after').position === 'absolute';
     };
     let screen = await render(
-      <Calendar mode="range" defaultMonth={new Date(2026, 8, 1)} selected={{ from: new Date(2026, 8, 1), to: new Date(2026, 8, 3) }} />,
+      <Calendar
+        mode="range"
+        defaultMonth={new Date(2026, 8, 1)}
+        selected={{ from: new Date(2026, 8, 1), to: new Date(2026, 8, 3) }}
+      />
     );
     expect(fillerOf('2026-09-01')).toBe(true);
     expect(fillerOf('2026-09-03')).toBe(true);
     await screen.unmount();
 
     screen = await render(
-      <Calendar mode="range" defaultMonth={new Date(2026, 8, 1)} selected={{ from: new Date(2026, 8, 1), to: new Date(2026, 8, 1) }} />,
+      <Calendar
+        mode="range"
+        defaultMonth={new Date(2026, 8, 1)}
+        selected={{ from: new Date(2026, 8, 1), to: new Date(2026, 8, 1) }}
+      />
     );
     expect(fillerOf('2026-09-01')).toBe(false);
     await screen.unmount();
 
     screen = await render(
-      <Calendar mode="range" defaultMonth={new Date(2026, 8, 1)} selected={{ from: new Date(2026, 8, 12), to: new Date(2026, 8, 27) }} showWeekNumber />,
+      <Calendar
+        mode="range"
+        defaultMonth={new Date(2026, 8, 1)}
+        selected={{ from: new Date(2026, 8, 12), to: new Date(2026, 8, 27) }}
+        showWeekNumber
+      />
     );
     // 12 September 2026 is a Saturday (row end) and 27 September is a Sunday (row start).
     expect(fillerOf('2026-09-12')).toBe(false);
@@ -158,7 +177,7 @@ describe('Calendar', () => {
         defaultMonth={new Date(2026, 8, 1)}
         showOutsideDays={false}
         selected={{ from: new Date(2026, 8, 30), to: new Date(2026, 9, 2) }}
-      />,
+      />
     );
     // The day after 30 September is a hidden outside day in this one-month view.
     expect(fillerOf('2026-09-30')).toBe(false);
@@ -166,7 +185,11 @@ describe('Calendar', () => {
 
   it('stops the range band at the day button edge on week row edges', async () => {
     const screen = await render(
-      <Calendar mode="range" defaultMonth={new Date(2026, 8, 1)} selected={{ from: new Date(2026, 8, 1), to: new Date(2026, 8, 21) }} />,
+      <Calendar
+        mode="range"
+        defaultMonth={new Date(2026, 8, 1)}
+        selected={{ from: new Date(2026, 8, 1), to: new Date(2026, 8, 21) }}
+      />
     );
     const band = (iso: string) => {
       const cell = dayButton(screen.container, iso).closest('td') as HTMLElement;
@@ -186,7 +209,11 @@ describe('Calendar', () => {
 
   it('keeps range-middle days unfilled while the range ends use the primary fill', async () => {
     const screen = await render(
-      <Calendar mode="range" defaultMonth={new Date(2026, 8, 1)} selected={{ from: new Date(2026, 8, 10), to: new Date(2026, 8, 20) }} />,
+      <Calendar
+        mode="range"
+        defaultMonth={new Date(2026, 8, 1)}
+        selected={{ from: new Date(2026, 8, 10), to: new Date(2026, 8, 20) }}
+      />
     );
     const fill = (iso: string) => getComputedStyle(dayButton(screen.container, iso)).backgroundColor;
     expect(fill('2026-09-15')).toBe('rgba(0, 0, 0, 0)');
@@ -198,7 +225,12 @@ describe('Calendar', () => {
     const today = new Date(2026, 8, 27);
     const screen = await render(
       <>
-        <Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} today={today} labels={{ labelNav: () => 'Default nav' }} />
+        <Calendar
+          mode="single"
+          defaultMonth={new Date(2026, 8, 1)}
+          today={today}
+          labels={{ labelNav: () => 'Default nav' }}
+        />
         <Calendar
           mode="single"
           defaultMonth={new Date(2026, 8, 1)}
@@ -206,7 +238,7 @@ describe('Calendar', () => {
           classNames={{ today: 'app-today' }}
           labels={{ labelNav: () => 'Custom nav' }}
         />
-      </>,
+      </>
     );
     const [defaultToday, customToday] = [
       ...screen.container.querySelectorAll<HTMLElement>('button[data-day="2026-09-27"]'),
@@ -219,7 +251,12 @@ describe('Calendar', () => {
   it('does not select a disabled day', async () => {
     const onSelect = vi.fn();
     const screen = await render(
-      <Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} disabled={new Date(2026, 8, 15)} onSelect={onSelect} />,
+      <Calendar
+        mode="single"
+        defaultMonth={new Date(2026, 8, 1)}
+        disabled={new Date(2026, 8, 15)}
+        onSelect={onSelect}
+      />
     );
     await expect.element(dayButton(screen.container, '2026-09-15')).toBeDisabled();
     // A plain click waits for a disabled button to become enabled until the
@@ -232,7 +269,7 @@ describe('Calendar', () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN">
         <Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     expect(screen.container.textContent).toContain('2026年9月');
     expect(screen.container.textContent).toContain('一');
@@ -248,7 +285,7 @@ describe('Calendar', () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN">
         <Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} locale={enUS} />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     expect(screen.container.textContent).toContain('September 2026');
   });
@@ -265,15 +302,19 @@ describe('Calendar', () => {
         />
         <div data-testid="bg-primary-ref" className="asu:bg-primary" />
         <div data-testid="info-subtle-ref" className="asu:bg-info-subtle" />
-      </>,
+      </>
     );
 
     const primaryRef = screen.getByTestId('bg-primary-ref').element() as HTMLElement;
     const todayButton = dayButton(screen.container, '2026-09-15');
-    await expect.poll(() => getComputedStyle(todayButton).borderTopColor).toBe(getComputedStyle(primaryRef).backgroundColor);
+    await expect
+      .poll(() => getComputedStyle(todayButton).borderTopColor)
+      .toBe(getComputedStyle(primaryRef).backgroundColor);
 
     const rangeStartButton = dayButton(screen.container, '2026-09-10');
-    await expect.poll(() => getComputedStyle(rangeStartButton).backgroundColor).toBe(getComputedStyle(primaryRef).backgroundColor);
+    await expect
+      .poll(() => getComputedStyle(rangeStartButton).backgroundColor)
+      .toBe(getComputedStyle(primaryRef).backgroundColor);
 
     const middleCell = dayCell(screen.container, '2026-09-12');
     const infoRef = screen.getByTestId('info-subtle-ref').element() as HTMLElement;
@@ -290,7 +331,7 @@ describe('Calendar', () => {
         classNames={{ today: 'app-today' }}
         selected={new Date(2026, 8, 20)}
         defaultMonth={new Date(2026, 8, 1)}
-      />,
+      />
     );
     const today = dayButton(screen.container, '2026-09-15');
     const selected = dayButton(screen.container, '2026-09-20');
@@ -325,13 +366,19 @@ describe('Calendar', () => {
 
   it('aligns day columns with the weekday header, both with and without outside days', async () => {
     for (const showOutsideDays of [false, true]) {
-      const screen = await render(<Calendar mode="single" defaultMonth={new Date(2026, 3, 1)} showOutsideDays={showOutsideDays} />);
+      const screen = await render(
+        <Calendar mode="single" defaultMonth={new Date(2026, 3, 1)} showOutsideDays={showOutsideDays} />
+      );
       const weColumn = headerCell(screen.container, 'We');
       const thColumn = headerCell(screen.container, 'Th');
       const cell1 = dayCell(screen.container, '2026-04-01');
       const cell30 = dayCell(screen.container, '2026-04-30');
-      expect(Math.abs(cell1.getBoundingClientRect().left - weColumn.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
-      expect(Math.abs(cell30.getBoundingClientRect().left - thColumn.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(cell1.getBoundingClientRect().left - weColumn.getBoundingClientRect().left)).toBeLessThanOrEqual(
+        1
+      );
+      expect(Math.abs(cell30.getBoundingClientRect().left - thColumn.getBoundingClientRect().left)).toBeLessThanOrEqual(
+        1
+      );
       await screen.unmount();
     }
   });
@@ -347,7 +394,17 @@ describe('Calendar', () => {
     };
   }
 
-  function FuzzCalendar({ year, month, showOutsideDays, locale }: { year: number; month: number; showOutsideDays: boolean; locale: 'en-US' | 'zh-CN' }) {
+  function FuzzCalendar({
+    year,
+    month,
+    showOutsideDays,
+    locale,
+  }: {
+    year: number;
+    month: number;
+    showOutsideDays: boolean;
+    locale: 'en-US' | 'zh-CN';
+  }) {
     return (
       <ConfigProvider locale={locale}>
         <Calendar mode="single" month={new Date(year, month, 1)} showOutsideDays={showOutsideDays} />
@@ -372,7 +429,9 @@ describe('Calendar', () => {
       const weekStartsOn = locale === 'zh-CN' ? 1 : 0;
       const context = `seed=${seed} round=${round} year=${year} month=${month} showOutsideDays=${showOutsideDays} locale=${locale}`;
 
-      await screen.rerender(<FuzzCalendar year={year} month={month} showOutsideDays={showOutsideDays} locale={locale} />);
+      await screen.rerender(
+        <FuzzCalendar year={year} month={month} showOutsideDays={showOutsideDays} locale={locale} />
+      );
 
       const headerCells = Array.from(screen.container.querySelectorAll('thead th')) as HTMLElement[];
       expect(headerCells, context).toHaveLength(7);
@@ -391,12 +450,16 @@ describe('Calendar', () => {
         const isoDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const cell = dayCell(screen.container, isoDate);
         const left = cell.getBoundingClientRect().left;
-        expect(Math.abs(left - headerLefts[columnIndex]), `${context} day=${day} columnIndex=${columnIndex}`).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(left - headerLefts[columnIndex]),
+          `${context} day=${day} columnIndex=${columnIndex}`
+        ).toBeLessThanOrEqual(1);
       }
     }
 
     const durationMs = performance.now() - start;
-    if (durationMs > 30000) console.warn(`Calendar fuzz test took ${durationMs.toFixed(0)}ms for ${rounds} rounds (seed=${seed}).`);
+    if (durationMs > 30000)
+      console.warn(`Calendar fuzz test took ${durationMs.toFixed(0)}ms for ${rounds} rounds (seed=${seed}).`);
   });
 
   it('moves DOM focus with the keyboard: ArrowRight advances days and PageDown moves to the next month', async () => {
@@ -429,7 +492,12 @@ describe('Calendar', () => {
 
   it('ISOWeek range band starts each row on Monday', async () => {
     const screen = await render(
-      <Calendar mode="range" ISOWeek defaultMonth={new Date(2026, 8, 1)} selected={{ from: new Date(2026, 8, 1), to: new Date(2026, 8, 21) }} />,
+      <Calendar
+        mode="range"
+        ISOWeek
+        defaultMonth={new Date(2026, 8, 1)}
+        selected={{ from: new Date(2026, 8, 1), to: new Date(2026, 8, 21) }}
+      />
     );
     // 2026-09-07 is a Monday; ISOWeek rows start there instead of Sunday 2026-09-06.
     expect(dayCell(screen.container, '2026-09-07').hasAttribute('data-row-start')).toBe(true);
@@ -438,7 +506,7 @@ describe('Calendar', () => {
 
   it('classNames.day merges an added class without losing the fixed cell size', async () => {
     const screen = await render(
-      <Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} classNames={{ day: 'custom-day-class' }} />,
+      <Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} classNames={{ day: 'custom-day-class' }} />
     );
     const cell = dayCell(screen.container, '2026-09-15');
     expect(cell.className).toContain('custom-day-class');

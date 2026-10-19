@@ -1,6 +1,6 @@
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from './table';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from './table';
 
 function SampleTable() {
   return (

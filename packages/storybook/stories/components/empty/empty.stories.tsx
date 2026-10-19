@@ -1,6 +1,14 @@
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FileText } from 'lucide-react';
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@api7/ui-components';
 
 type EmptyPlaygroundArgs = {
   title: string;
@@ -83,7 +91,9 @@ export const Variants: Story = {
             <FileText />
           </EmptyMedia>
           <EmptyTitle>Icon media</EmptyTitle>
-          <EmptyDescription>An icon in a muted rounded square. This variant has no legacy counterpart.</EmptyDescription>
+          <EmptyDescription>
+            An icon in a muted rounded square. This variant has no legacy counterpart.
+          </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline">Contact support</Button>

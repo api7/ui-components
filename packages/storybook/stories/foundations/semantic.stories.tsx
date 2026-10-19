@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AA, type ContrastPair, badgePairs, semanticPairs, themes } from '@api7/ui-components/tokens';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 function PairTable({ pairs }: { pairs: ContrastPair[] }) {
   return (

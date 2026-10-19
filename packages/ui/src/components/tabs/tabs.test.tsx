@@ -1,7 +1,7 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
 
 function ThreeTabs(props: { onValueChange?: (value: unknown) => void; defaultValue?: string }) {
   return (
@@ -38,8 +38,12 @@ describe('Tabs line', () => {
   it('moves the line to the tab that is picked', async () => {
     const screen = await render(<ThreeTabs />);
     await userEvent.click(screen.getByRole('tab', { name: 'Two' }));
-    expect(getComputedStyle(screen.getByRole('tab', { name: 'Two' }).element() as HTMLElement, '::after').display).toBe('block');
-    expect(getComputedStyle(screen.getByRole('tab', { name: 'One' }).element() as HTMLElement, '::after').display).toBe('none');
+    expect(getComputedStyle(screen.getByRole('tab', { name: 'Two' }).element() as HTMLElement, '::after').display).toBe(
+      'block'
+    );
+    expect(getComputedStyle(screen.getByRole('tab', { name: 'One' }).element() as HTMLElement, '::after').display).toBe(
+      'none'
+    );
   });
 });
 
@@ -92,7 +96,7 @@ describe('Tabs', () => {
           <TabsTrigger value="one">One</TabsTrigger>
         </TabsList>
         <TabsContent value="one">Panel one</TabsContent>
-      </Tabs>,
+      </Tabs>
     );
     const list = vertical.getByRole('tablist').element().getBoundingClientRect();
     const panel = vertical.getByRole('tabpanel').element().getBoundingClientRect();
@@ -105,5 +109,4 @@ describe('Tabs', () => {
     const hPanel = horizontal.getByRole('tabpanel').element().getBoundingClientRect();
     expect(hPanel.top).toBeGreaterThanOrEqual(hList.bottom);
   });
-
 });

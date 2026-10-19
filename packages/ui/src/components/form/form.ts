@@ -1,12 +1,12 @@
 'use client';
 
-import { createFormHook } from '@tanstack/react-form';
 import { DatePickerField, DateRangePickerField } from '@/components/form/date-fields';
 import { fieldContext, formContext } from '@/components/form/form-context';
 import { LazyComboboxField, LazyFormNumberField, LazySelectField } from '@/components/form/lazy-field-components';
-import { CheckboxField, RadioGroupField, SwitchField } from '@/components/form/toggle-fields';
 import { SubmitButton } from '@/components/form/submit-button';
 import { TextareaField, TextField } from '@/components/form/text-field';
+import { CheckboxField, RadioGroupField, SwitchField } from '@/components/form/toggle-fields';
+import { createFormHook } from '@tanstack/react-form';
 
 /**
  * The field components registered with `useAppForm` by default. Extend them with your own

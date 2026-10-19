@@ -1,6 +1,3 @@
-import { describe, expect, it, vi } from 'vitest';
-import { render } from 'vitest-browser-react';
-import { page, userEvent } from 'vitest/browser';
 import {
   Menu,
   MenuCheckboxItem,
@@ -13,6 +10,9 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from './menu';
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-react';
+import { page, userEvent } from 'vitest/browser';
 
 describe('Menu', () => {
   it('opens the menu on trigger click', async () => {
@@ -22,7 +22,7 @@ describe('Menu', () => {
         <MenuContent>
           <MenuItem>Rename</MenuItem>
         </MenuContent>
-      </Menu>,
+      </Menu>
     );
     await expect.element(page.getByRole('menu')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
@@ -38,7 +38,7 @@ describe('Menu', () => {
           <MenuItem>Rename</MenuItem>
           <MenuItem onClick={onClick}>Delete</MenuItem>
         </MenuContent>
-      </Menu>,
+      </Menu>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
     await expect.element(page.getByRole('menu')).toBeVisible();
@@ -58,7 +58,7 @@ describe('Menu', () => {
         <MenuContent>
           <MenuItem>Rename</MenuItem>
         </MenuContent>
-      </Menu>,
+      </Menu>
     );
     const trigger = screen.getByRole('button', { name: 'Open menu' });
     await userEvent.click(trigger);
@@ -75,7 +75,7 @@ describe('Menu', () => {
         <MenuContent>
           <MenuItem variant="destructive">Delete</MenuItem>
         </MenuContent>
-      </Menu>,
+      </Menu>
     );
     void screen;
     await expect.element(page.getByRole('menuitem', { name: 'Delete' })).toHaveClass(/asu:text-destructive/);
@@ -89,7 +89,7 @@ describe('Menu', () => {
         <MenuContent>
           <MenuCheckboxItem onCheckedChange={onCheckedChange}>Show hidden files</MenuCheckboxItem>
         </MenuContent>
-      </Menu>,
+      </Menu>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
     const item = page.getByRole('menuitemcheckbox', { name: 'Show hidden files' });
@@ -109,7 +109,7 @@ describe('Menu', () => {
             <MenuRadioItem value="b">Option B</MenuRadioItem>
           </MenuRadioGroup>
         </MenuContent>
-      </Menu>,
+      </Menu>
     );
     void screen;
     const item = page.getByRole('menuitemradio', { name: 'Option B' });
@@ -132,7 +132,7 @@ describe('Menu', () => {
             </MenuSubContent>
           </MenuSub>
         </MenuContent>
-      </Menu>,
+      </Menu>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
     await expect.element(page.getByRole('menuitem', { name: 'More actions' })).toBeVisible();

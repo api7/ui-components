@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Avatar } from '@api7/ui-components';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const PICTURE =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#3b82f6"/><circle cx="48" cy="38" r="16" fill="#fff"/><rect x="20" y="62" width="56" height="30" rx="14" fill="#fff"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#3b82f6"/><circle cx="48" cy="38" r="16" fill="#fff"/><rect x="20" y="62" width="56" height="30" rx="14" fill="#fff"/></svg>'
   );
 
 const meta = {

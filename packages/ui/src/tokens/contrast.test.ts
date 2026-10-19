@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
 import { AA, SURFACE_TOKENS, TEXT_TOKENS, badgePairs, semanticPairs } from './contrast';
 import { FAMILIES } from './palette';
 import { SEMANTIC_TOKENS, resolveRef, themes } from './semantic';
+import { describe, expect, it } from 'vitest';
 
 describe('semantic tokens', () => {
   it('defines every token for the light theme', () => {
@@ -32,7 +32,7 @@ describe('contrast', () => {
     'semantic pair %s meets WCAG AA',
     (_name, pair) => {
       expect(pair.ratio).toBeGreaterThanOrEqual(AA);
-    },
+    }
   );
 
   it('checks every TEXT token against every SURFACE token', () => {

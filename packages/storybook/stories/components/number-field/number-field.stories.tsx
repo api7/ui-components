@@ -1,6 +1,6 @@
+import { Field, FieldDescription, FieldError, FieldLabel, NumberField } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
-import { Field, FieldDescription, FieldError, FieldLabel, NumberField } from '@api7/ui-components';
 
 const meta = {
   title: 'NumberField',
@@ -37,7 +37,10 @@ const meta = {
       control: 'boolean',
       description: 'Allows typed values outside min/max instead of clamping on blur.',
     },
-    allowWheelScrub: { control: 'boolean', description: 'Allows changing the value with the mouse wheel while focused.' },
+    allowWheelScrub: {
+      control: 'boolean',
+      description: 'Allows changing the value with the mouse wheel while focused.',
+    },
     snapOnStep: { control: 'boolean', description: 'Snaps the value to the nearest step increment.' },
     disabled: { control: 'boolean', description: 'Disables the field.' },
     readOnly: { control: 'boolean', description: 'Prevents editing while still allowing focus.' },

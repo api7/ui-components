@@ -1,7 +1,7 @@
+import { Calendar, type CalendarProps } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 import { expect, fn } from 'storybook/test';
-import { Calendar, type CalendarProps } from '@api7/ui-components';
 
 type DateArg = Date | number | undefined;
 
@@ -69,10 +69,19 @@ const meta = {
       options: ['single', 'multiple', 'range'],
       description: 'Selection mode: one date, several dates, or a from/to range.',
     },
-    required: { control: 'boolean', description: 'Prevents clearing the selection by clicking the selected day again.' },
-    selected: { control: false, description: 'Controlled selection: a Date, Date[] or { from, to } depending on mode.' },
+    required: {
+      control: 'boolean',
+      description: 'Prevents clearing the selection by clicking the selected day again.',
+    },
+    selected: {
+      control: false,
+      description: 'Controlled selection: a Date, Date[] or { from, to } depending on mode.',
+    },
     onSelect: { control: false, description: 'Called with the new selection when the user picks a day.' },
-    numberOfMonths: { control: { type: 'number', min: 1, max: 3 }, description: 'How many months to show side by side.' },
+    numberOfMonths: {
+      control: { type: 'number', min: 1, max: 3 },
+      description: 'How many months to show side by side.',
+    },
     captionLayout: {
       control: 'radio',
       options: ['label', 'dropdown', 'dropdown-months', 'dropdown-years'],
@@ -104,7 +113,8 @@ const meta = {
     endMonth: { control: 'date', description: 'Latest month the user can navigate to.' },
     today: {
       control: 'date',
-      description: "Overrides which day counts as today. Today is not highlighted unless classNames.today is set (see Variants).",
+      description:
+        'Overrides which day counts as today. Today is not highlighted unless classNames.today is set (see Variants).',
     },
     timeZone: {
       control: 'select',
@@ -150,7 +160,12 @@ export const Variants: Story = {
     <div className="flex flex-wrap gap-8 p-6">
       <div>
         <p className="mb-1 text-sm font-medium text-muted-foreground">Single</p>
-        <Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} selected={new Date(2026, 8, 15)} labels={navLabel('Single')} />
+        <Calendar
+          mode="single"
+          defaultMonth={new Date(2026, 8, 1)}
+          selected={new Date(2026, 8, 15)}
+          labels={navLabel('Single')}
+        />
       </div>
       <div>
         <p className="mb-1 text-sm font-medium text-muted-foreground">Range</p>
@@ -164,7 +179,12 @@ export const Variants: Story = {
       </div>
       <div>
         <p className="mb-1 text-sm font-medium text-muted-foreground">Month/year dropdown</p>
-        <Calendar mode="single" captionLayout="dropdown" defaultMonth={new Date(2026, 8, 1)} labels={navLabel('Dropdown')} />
+        <Calendar
+          mode="single"
+          captionLayout="dropdown"
+          defaultMonth={new Date(2026, 8, 1)}
+          labels={navLabel('Dropdown')}
+        />
       </div>
       <div>
         <p className="mb-1 text-sm font-medium text-muted-foreground">Disabled dates</p>

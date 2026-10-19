@@ -1,7 +1,7 @@
 'use client';
 
-import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
 import { cn } from '@/lib/cn';
+import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
 import { createContext, useContext } from 'react';
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
@@ -53,7 +53,10 @@ function TooltipContent({ className, side = 'top', sideOffset = 6, align, childr
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
         <TooltipPrimitive.Popup
-          className={cn('asu:rounded-sm asu:bg-tooltip asu:px-2 asu:py-1 asu:text-sm asu:leading-5 asu:text-tooltip-foreground asu:max-w-xs', className)}
+          className={cn(
+            'asu:rounded-sm asu:bg-tooltip asu:px-2 asu:py-1 asu:text-sm asu:leading-5 asu:text-tooltip-foreground asu:max-w-xs',
+            className
+          )}
           {...props}
           data-slot="tooltip-content"
         >

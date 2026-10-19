@@ -1,6 +1,6 @@
+import { Separator } from './separator';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Separator } from './separator';
 
 describe('Separator', () => {
   it('renders a horizontal separator', async () => {

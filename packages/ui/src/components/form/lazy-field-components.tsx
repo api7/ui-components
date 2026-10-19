@@ -1,12 +1,12 @@
 'use client';
 
-import { type ComponentType, lazy, Suspense } from 'react';
 import type {
   ComboboxField as ComboboxFieldImpl,
   FormNumberField as FormNumberFieldImpl,
   SelectField as SelectFieldImpl,
 } from '@/components/form/choice-fields';
 import { Skeleton } from '@/components/skeleton/skeleton';
+import { type ComponentType, lazy, Suspense } from 'react';
 
 // Select, combobox and number field are the heaviest Base UI parts a form can use. The default
 // field registry loads them on demand, so a form made only of text fields does not download them.
@@ -23,11 +23,11 @@ function loadOnDemand<Props extends object>(load: () => Promise<{ default: Compo
 }
 
 export const LazySelectField = loadOnDemand<Parameters<typeof SelectFieldImpl>[0]>(() =>
-  import('@/components/form/choice-fields').then((m) => ({ default: m.SelectField })),
+  import('@/components/form/choice-fields').then((m) => ({ default: m.SelectField }))
 );
 
 export const LazyFormNumberField = loadOnDemand<Parameters<typeof FormNumberFieldImpl>[0]>(() =>
-  import('@/components/form/choice-fields').then((m) => ({ default: m.FormNumberField })),
+  import('@/components/form/choice-fields').then((m) => ({ default: m.FormNumberField }))
 );
 
 type ComboboxFieldProps = Parameters<typeof ComboboxFieldImpl<unknown>>[0];
@@ -35,5 +35,5 @@ type ComboboxFieldProps = Parameters<typeof ComboboxFieldImpl<unknown>>[0];
 export const LazyComboboxField = loadOnDemand<ComboboxFieldProps>(() =>
   import('@/components/form/choice-fields').then((m) => ({
     default: m.ComboboxField as ComponentType<ComboboxFieldProps>,
-  })),
+  }))
 ) as typeof ComboboxFieldImpl;

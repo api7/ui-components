@@ -1,8 +1,8 @@
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 import { Trash2 } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 
 describe('Tooltip', () => {
   it('shows the popup on hover and hides it again on pointer leave', async () => {
@@ -10,7 +10,7 @@ describe('Tooltip', () => {
       <Tooltip>
         <TooltipTrigger>Delete</TooltipTrigger>
         <TooltipContent>Remove this item</TooltipContent>
-      </Tooltip>,
+      </Tooltip>
     );
     const trigger = screen.getByRole('button', { name: 'Delete' });
     await expect.element(page.getByText('Remove this item')).not.toBeInTheDocument();
@@ -25,7 +25,7 @@ describe('Tooltip', () => {
       <Tooltip>
         <TooltipTrigger>Bold</TooltipTrigger>
         <TooltipContent>Make text bold</TooltipContent>
-      </Tooltip>,
+      </Tooltip>
     );
     const trigger = screen.getByRole('button', { name: 'Bold' });
     await expect.element(page.getByText('Make text bold')).not.toBeInTheDocument();
@@ -38,7 +38,7 @@ describe('Tooltip', () => {
       <Tooltip>
         <TooltipTrigger>Bold</TooltipTrigger>
         <TooltipContent>Make text bold</TooltipContent>
-      </Tooltip>,
+      </Tooltip>
     );
     const trigger = screen.getByRole('button', { name: 'Bold' });
     trigger.element().focus();
@@ -54,7 +54,7 @@ describe('Tooltip', () => {
           <TooltipTrigger>Bold</TooltipTrigger>
           <TooltipContent>Make text bold</TooltipContent>
         </Tooltip>
-      </div>,
+      </div>
     );
     void screen;
     await expect.element(page.getByText('Make text bold')).toHaveAttribute('data-side', 'top');
@@ -67,7 +67,7 @@ describe('Tooltip', () => {
           <TooltipTrigger>Bold</TooltipTrigger>
           <TooltipContent side="right">Make text bold</TooltipContent>
         </Tooltip>
-      </div>,
+      </div>
     );
     void screen;
     await expect.element(page.getByText('Make text bold')).toHaveAttribute('data-side', 'right');
@@ -80,7 +80,7 @@ describe('Tooltip', () => {
           <Trash2 aria-hidden="true" />
         </TooltipTrigger>
         <TooltipContent>Delete this item</TooltipContent>
-      </Tooltip>,
+      </Tooltip>
     );
     const trigger = screen.getByRole('button', { name: 'Delete' });
     await userEvent.hover(trigger);
@@ -92,7 +92,7 @@ describe('Tooltip', () => {
       <Tooltip>
         <TooltipTrigger>Hover me</TooltipTrigger>
         <TooltipContent>Tooltip text</TooltipContent>
-      </Tooltip>,
+      </Tooltip>
     );
     const trigger = screen.getByRole('button', { name: 'Hover me' });
     await userEvent.hover(trigger);
@@ -110,7 +110,7 @@ describe('Tooltip', () => {
           <TooltipTrigger>Hover me</TooltipTrigger>
           <TooltipContent>Tooltip text</TooltipContent>
         </Tooltip>
-      </TooltipProvider>,
+      </TooltipProvider>
     );
     const trigger = screen.getByRole('button', { name: 'Hover me' });
     await userEvent.hover(trigger);
@@ -127,7 +127,7 @@ describe('Tooltip', () => {
           <TooltipTrigger delay={50}>Hover me</TooltipTrigger>
           <TooltipContent>Tooltip text</TooltipContent>
         </Tooltip>
-      </TooltipProvider>,
+      </TooltipProvider>
     );
     const trigger = screen.getByRole('button', { name: 'Hover me' });
     await userEvent.hover(trigger);

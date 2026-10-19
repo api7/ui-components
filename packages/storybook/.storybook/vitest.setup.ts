@@ -4,10 +4,10 @@ import { afterEach, expect } from 'vitest';
 // in src/reset.css does not reach it.
 afterEach(() => {
   const unscoped = [...document.querySelectorAll<HTMLElement>('[class*="asu:"]')].filter(
-    (element) => element.closest('[data-slot]') === null,
+    (element) => element.closest('[data-slot]') === null
   );
   expect(
     unscoped.map((element) => element.outerHTML.slice(0, 160)),
-    'styled elements outside any [data-slot]',
+    'styled elements outside any [data-slot]'
   ).toEqual([]);
 });

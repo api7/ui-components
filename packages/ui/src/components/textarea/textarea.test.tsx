@@ -1,8 +1,8 @@
+import { Textarea } from './textarea';
+import { Field, FieldLabel } from '@/components/field/field';
 import { createRef, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Field, FieldLabel } from '@/components/field/field';
-import { Textarea } from './textarea';
 
 describe('Textarea prop routing', () => {
   it('is still labelled by FieldLabel when given an explicit id', async () => {
@@ -10,7 +10,7 @@ describe('Textarea prop routing', () => {
       <Field>
         <FieldLabel>Description</FieldLabel>
         <Textarea id="description" />
-      </Field>,
+      </Field>
     );
     const textarea = screen.getByRole('textbox', { name: 'Description' });
     await expect.element(textarea).toHaveAttribute('id', 'description');
@@ -21,7 +21,7 @@ describe('Textarea prop routing', () => {
       <Field>
         <FieldLabel>Description</FieldLabel>
         <Textarea disabled />
-      </Field>,
+      </Field>
     );
     const textarea = screen.container.querySelector('textarea') as HTMLTextAreaElement;
     expect(textarea.disabled).toBe(true);

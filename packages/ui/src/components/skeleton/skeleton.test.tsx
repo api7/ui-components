@@ -1,6 +1,6 @@
+import { Skeleton } from './skeleton';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Skeleton } from './skeleton';
 
 describe('Skeleton', () => {
   it('renders a pulsing placeholder', async () => {

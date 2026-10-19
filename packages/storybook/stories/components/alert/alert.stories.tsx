@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Alert, AlertDescription, AlertTitle, type AlertProps } from '@api7/ui-components';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const VARIANTS = ['info', 'success', 'warning', 'destructive'] as const;
 

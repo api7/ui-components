@@ -1,12 +1,12 @@
-import { type VariantProps, cva } from 'class-variance-authority';
 import { cn } from '@/lib/cn';
+import { type VariantProps, cva } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 
 // The container follows the legacy console's empty card: a 3px dashed border,
 // content centered, 16px of vertical padding. The theme's border token is the
 // same #F0F0F0 the legacy card uses.
 const emptyVariants = cva(
-  'asu:flex asu:w-full asu:min-w-0 asu:flex-col asu:items-center asu:justify-center asu:gap-3 asu:rounded-sm asu:border-[3px] asu:border-dashed asu:border-border asu:px-4 asu:py-4 asu:text-center',
+  'asu:flex asu:w-full asu:min-w-0 asu:flex-col asu:items-center asu:justify-center asu:gap-3 asu:rounded-sm asu:border-[3px] asu:border-dashed asu:border-border asu:px-4 asu:py-4 asu:text-center'
 );
 
 // The default media is the legacy 76px illustration slot. The icon variant has
@@ -56,17 +56,17 @@ function EmptyMedia({ variant = 'default', className, ...props }: EmptyMediaProp
 
 function EmptyTitle({ className, ...props }: EmptyTitleProps) {
   return (
-    <div className={cn('asu:text-base asu:font-medium asu:text-foreground', className)} {...props} data-slot="empty-title" />
+    <div
+      className={cn('asu:text-base asu:font-medium asu:text-foreground', className)}
+      {...props}
+      data-slot="empty-title"
+    />
   );
 }
 
 function EmptyDescription({ className, ...props }: EmptyDescriptionProps) {
   return (
-    <div
-      className={cn('asu:text-xs asu:text-muted-foreground', className)}
-      {...props}
-      data-slot="empty-description"
-    />
+    <div className={cn('asu:text-xs asu:text-muted-foreground', className)} {...props} data-slot="empty-description" />
   );
 }
 

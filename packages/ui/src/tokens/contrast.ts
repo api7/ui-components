@@ -1,8 +1,8 @@
-import { wcagContrast } from 'culori';
 import type { Palette } from './palette';
 import { FAMILIES, palette as defaultPalette } from './palette';
 import type { SemanticMap, SemanticToken } from './semantic';
 import { resolveRef } from './semantic';
+import { wcagContrast } from 'culori';
 
 export const AA = 4.5;
 
@@ -82,9 +82,7 @@ function pair(name: string, foreground: string, background: string): ContrastPai
 }
 
 export function semanticPairs(map: SemanticMap): ContrastPair[] {
-  return SEMANTIC_PAIRS.map(([fg, bg]) =>
-    pair(`${fg} on ${bg}`, resolveRef(map[fg]), resolveRef(map[bg])),
-  );
+  return SEMANTIC_PAIRS.map(([fg, bg]) => pair(`${fg} on ${bg}`, resolveRef(map[fg]), resolveRef(map[bg])));
 }
 
 export function badgePairs(p: Palette = defaultPalette): ContrastPair[] {

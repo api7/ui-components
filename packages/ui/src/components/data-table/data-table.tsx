@@ -1,6 +1,20 @@
 'use client';
 
-import type { ColumnDef, ColumnFiltersState, PaginationState, RowData, SortingState, TableFeatures } from '@tanstack/react-table';
+import { FilterHeader, type DataTableColumnFilter } from '@/components/data-table/filter-header';
+import { SortHeader } from '@/components/data-table/sort-header';
+import { DEFAULT_PAGE_SIZE_OPTIONS, Pagination } from '@/components/pagination/pagination';
+import { Skeleton } from '@/components/skeleton/skeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/table/table';
+import { useMessages } from '@/config/config-provider';
+import { cn } from '@/lib/cn';
+import type {
+  ColumnDef,
+  ColumnFiltersState,
+  PaginationState,
+  RowData,
+  SortingState,
+  TableFeatures,
+} from '@tanstack/react-table';
 import {
   columnFilteringFeature,
   constructFilterFn,
@@ -21,13 +35,6 @@ import {
 } from '@tanstack/react-table';
 import type { ComponentProps, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { cn } from '@/lib/cn';
-import { useMessages } from '@/config/config-provider';
-import { Skeleton } from '@/components/skeleton/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/table/table';
-import { DEFAULT_PAGE_SIZE_OPTIONS, Pagination } from '@/components/pagination/pagination';
-import { FilterHeader, type DataTableColumnFilter } from '@/components/data-table/filter-header';
-import { SortHeader } from '@/components/data-table/sort-header';
 
 const LOADING_ROW_COUNT = 4;
 
@@ -143,10 +150,10 @@ function DataTable<TData extends RowData>({
   const [internalFilters, setInternalFilters] = useState<ColumnFiltersState>([]);
   const filtersState = columnFilters ?? internalFilters;
   const [internalPagination, setInternalPagination] = useState<PaginationState>(
-    defaultPagination ?? { pageIndex: 0, pageSize: pageSizeOptions[0] },
+    defaultPagination ?? { pageIndex: 0, pageSize: pageSizeOptions[0] }
   );
   const paginationState = pagination ?? internalPagination;
-  const effectiveRowCount = manualPagination ? rowCount ?? 0 : data.length;
+  const effectiveRowCount = manualPagination ? (rowCount ?? 0) : data.length;
   const pageCount = Math.ceil(effectiveRowCount / paginationState.pageSize);
   // Renders the last page while an out-of-range page waits for the correction below, so the
   // body never flashes an empty page between the row count shrinking and the callback.
@@ -196,7 +203,9 @@ function DataTable<TData extends RowData>({
 
   // A table that filters itself pages only the rows that match, so its pages are counted after the filters.
   const matchedCount =
-    filtersState.length > 0 && !manualFiltering && !manualPagination ? table.getPrePaginatedRowModel().rows.length : effectiveRowCount;
+    filtersState.length > 0 && !manualFiltering && !manualPagination
+      ? table.getPrePaginatedRowModel().rows.length
+      : effectiveRowCount;
   const matchedPageCount = Math.ceil(matchedCount / paginationState.pageSize);
 
   // Corrects the current page when the row count shrinks below it, e.g. after a server-side
@@ -208,7 +217,6 @@ function DataTable<TData extends RowData>({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchedPageCount, paginationState.pageIndex, paginationState.pageSize, hidePagination]);
-
 
   return (
     <div className={cn('asu:w-full', className)} data-slot="data-table">
@@ -246,36 +254,36 @@ function DataTable<TData extends RowData>({
           ))}
         </TableHeader>
         <TableBody>
-          {loading
-            ? Array.from({ length: LOADING_ROW_COUNT }).map((_, rowIndex) => (
-                <TableRow key={`skeleton-${rowIndex}`} className="asu:h-14">
-                  {table.getVisibleLeafColumns().map((column) => (
-                    <TableCell key={column.id}>
-                      <Skeleton className="asu:h-4 asu:w-full" />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            : table.getRowModel().rows.length === 0
-              ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={table.getVisibleLeafColumns().length}
-                      className="asu:h-[200px] asu:text-center asu:text-xl asu:font-medium asu:text-muted-foreground"
-                    >
-                      {empty ?? messages.dataTable.empty}
-                    </TableCell>
-                  </TableRow>
-                )
-              : table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    ))}
-                  </TableRow>
+          {loading ? (
+            Array.from({ length: LOADING_ROW_COUNT }).map((_, rowIndex) => (
+              <TableRow key={`skeleton-${rowIndex}`} className="asu:h-14">
+                {table.getVisibleLeafColumns().map((column) => (
+                  <TableCell key={column.id}>
+                    <Skeleton className="asu:h-4 asu:w-full" />
+                  </TableCell>
                 ))}
+              </TableRow>
+            ))
+          ) : table.getRowModel().rows.length === 0 ? (
+            <TableRow>
+              <TableCell
+                colSpan={table.getVisibleLeafColumns().length}
+                className="asu:h-[200px] asu:text-center asu:text-xl asu:font-medium asu:text-muted-foreground"
+              >
+                {empty ?? messages.dataTable.empty}
+              </TableCell>
+            </TableRow>
+          ) : (
+            table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id}>
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
       {hidePagination ? null : (

@@ -1,9 +1,9 @@
 'use client';
 
-import { Menu as MenuPrimitive } from '@base-ui/react/menu';
-import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { popupClassName } from '@/lib/popup';
+import { Menu as MenuPrimitive } from '@base-ui/react/menu';
+import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
 
@@ -30,7 +30,11 @@ function MenuContent({ className, side = 'bottom', sideOffset = 4, align = 'end'
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
-        <MenuPrimitive.Popup className={cn(popupClassName, 'asu:min-w-40 asu:py-1', className)} {...props} data-slot="menu-content" />
+        <MenuPrimitive.Popup
+          className={cn(popupClassName, 'asu:min-w-40 asu:py-1', className)}
+          {...props}
+          data-slot="menu-content"
+        />
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>
   );
@@ -54,7 +58,11 @@ export type MenuSeparatorProps = WithClassName<MenuPrimitive.Separator.Props>;
 
 function MenuSeparator({ className, ...props }: MenuSeparatorProps) {
   return (
-    <MenuPrimitive.Separator className={cn('asu:my-1 asu:h-px asu:bg-border', className)} {...props} data-slot="menu-separator" />
+    <MenuPrimitive.Separator
+      className={cn('asu:my-1 asu:h-px asu:bg-border', className)}
+      {...props}
+      data-slot="menu-separator"
+    />
   );
 }
 

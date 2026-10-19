@@ -1,9 +1,9 @@
 'use client';
 
-import { Input as InputPrimitive } from '@base-ui/react/input';
 import { cn } from '@/lib/cn';
-import type { ChangeEvent, ComponentProps } from 'react';
 import { controlFocus, controlSurface } from '@/lib/control';
+import { Input as InputPrimitive } from '@base-ui/react/input';
+import type { ChangeEvent, ComponentProps } from 'react';
 
 /**
  * Base UI's Field.Control (which Input wraps) derives `id`, `name`, `disabled`,

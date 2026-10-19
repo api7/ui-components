@@ -1,11 +1,11 @@
+import { DatePicker, DateRangePicker, type DateRangePreset } from './date-picker';
+import { Field, FieldLabel } from '@/components/field/field';
+import { ConfigProvider } from '@/config/config-provider';
 import { useState } from 'react';
+import type { DateRange } from 'react-day-picker';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import type { DateRange } from 'react-day-picker';
-import { ConfigProvider } from '@/config/config-provider';
-import { Field, FieldLabel } from '@/components/field/field';
-import { DatePicker, DateRangePicker, type DateRangePreset } from './date-picker';
 
 const SEPTEMBER_2026 = new Date(2026, 8, 1);
 
@@ -24,7 +24,9 @@ function triggerOf(container: HTMLElement): HTMLElement {
 
 async function openPopover(trigger: HTMLElement) {
   await userEvent.click(trigger);
-  await expect.poll(() => document.querySelector('[data-slot="date-picker-content"], [data-slot="date-range-picker-content"]')).toBeTruthy();
+  await expect
+    .poll(() => document.querySelector('[data-slot="date-picker-content"], [data-slot="date-range-picker-content"]'))
+    .toBeTruthy();
 }
 
 describe('DatePicker', () => {
@@ -37,7 +39,12 @@ describe('DatePicker', () => {
   it('keeps the current time when the time input is cleared', async () => {
     const onValueChange = vi.fn();
     const screen = await render(
-      <DatePicker showTime defaultValue={new Date(2026, 8, 15, 10, 30, 0)} calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />,
+      <DatePicker
+        showTime
+        defaultValue={new Date(2026, 8, 15, 10, 30, 0)}
+        calendarProps={{ defaultMonth: SEPTEMBER_2026 }}
+        onValueChange={onValueChange}
+      />
     );
     const trigger = triggerOf(screen.container);
     await openPopover(trigger);
@@ -51,7 +58,7 @@ describe('DatePicker', () => {
   it('shows the picked date on the trigger and reports it at local midnight', async () => {
     const onValueChange = vi.fn();
     const screen = await render(
-      <DatePicker calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />,
+      <DatePicker calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />
     );
     const trigger = triggerOf(screen.container);
     await openPopover(trigger);
@@ -76,7 +83,7 @@ describe('DatePicker', () => {
         defaultValue={new Date(2026, 8, 15, 10, 30, 0)}
         calendarProps={{ defaultMonth: SEPTEMBER_2026 }}
         onValueChange={onValueChange}
-      />,
+      />
     );
     const trigger = triggerOf(screen.container);
     await expect.element(trigger).toHaveTextContent('2026-09-15 10:30:00');
@@ -108,7 +115,7 @@ describe('DatePicker', () => {
         value={new Date(2026, 8, 10)}
         calendarProps={{ defaultMonth: SEPTEMBER_2026 }}
         onValueChange={onValueChange}
-      />,
+      />
     );
     const trigger = triggerOf(screen.container);
     await expect.element(trigger).toHaveTextContent('2026-09-10');
@@ -132,7 +139,7 @@ describe('DatePicker', () => {
       <Field>
         <FieldLabel>Start date</FieldLabel>
         <DatePicker calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
-      </Field>,
+      </Field>
     );
     await expect.element(screen.getByRole('button', { name: 'Start date' })).toBeInTheDocument();
   });
@@ -146,7 +153,7 @@ describe('DatePicker', () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN">
         <DatePicker calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     await expect.element(screen.getByRole('button', { name: '选择日期' })).toBeInTheDocument();
   });
@@ -177,7 +184,9 @@ describe('DatePicker', () => {
 
 describe('DateRangePicker', () => {
   it('opens on the month of the range start', async () => {
-    const screen = await render(<DateRangePicker defaultValue={{ from: new Date(2025, 0, 20), to: new Date(2025, 1, 3) }} />);
+    const screen = await render(
+      <DateRangePicker defaultValue={{ from: new Date(2025, 0, 20), to: new Date(2025, 1, 3) }} />
+    );
     await openPopover(triggerOf(screen.container));
     await expect.poll(() => document.querySelector('button[data-day="2025-01-20"]')).toBeTruthy();
   });
@@ -206,7 +215,7 @@ describe('DateRangePicker', () => {
   it('shows the picked range joined with " ~ "', async () => {
     const onValueChange = vi.fn();
     const screen = await render(
-      <DateRangePicker calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />,
+      <DateRangePicker calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />
     );
     const trigger = triggerOf(screen.container);
     await openPopover(trigger);
@@ -227,7 +236,7 @@ describe('DateRangePicker', () => {
         defaultValue={{ from: new Date(2026, 8, 10, 1, 0, 0), to: new Date(2026, 8, 20, 2, 0, 0) }}
         calendarProps={{ defaultMonth: SEPTEMBER_2026 }}
         onValueChange={onValueChange}
-      />,
+      />
     );
     const trigger = triggerOf(screen.container);
     await openPopover(trigger);
@@ -250,7 +259,7 @@ describe('DateRangePicker', () => {
       <Field>
         <FieldLabel>Window</FieldLabel>
         <DateRangePicker calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
-      </Field>,
+      </Field>
     );
     await expect.element(screen.getByRole('button', { name: 'Window' })).toBeInTheDocument();
   });
@@ -265,7 +274,7 @@ describe('DateRangePicker', () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN">
         <DateRangePicker presets calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     for (const label of ['最近 1 小时', '最近 12 小时', '最近 1 天', '最近 7 天', '最近 30 天']) {
       await expect.element(screen.getByRole('button', { name: label })).toBeInTheDocument();
@@ -275,7 +284,7 @@ describe('DateRangePicker', () => {
   it('clicking a preset sets a fresh range, marks it pressed, and clears on manual selection', async () => {
     const onValueChange = vi.fn();
     const screen = await render(
-      <DateRangePicker presets calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />,
+      <DateRangePicker presets calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />
     );
     const sevenDays = screen.getByRole('button', { name: 'Last 7 days' });
     await userEvent.click(sevenDays);
@@ -334,13 +343,15 @@ describe('DateRangePicker', () => {
     // Close the popover first, as a user would, before using the rest of the page.
     await userEvent.keyboard('{Escape}');
     await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
-    await expect.element(screen.getByRole('button', { name: /2026-09-12/ })).toHaveTextContent('2026-09-12 ~ 2026-09-14');
+    await expect
+      .element(screen.getByRole('button', { name: /2026-09-12/ }))
+      .toHaveTextContent('2026-09-12 ~ 2026-09-14');
   });
 
   it('a manual pick after the "Last 7 days" preset (no showTime) starts fresh at local midnight, never inverted', async () => {
     const onValueChange = vi.fn();
     const screen = await render(
-      <DateRangePicker presets calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />,
+      <DateRangePicker presets calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />
     );
     await userEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
     const trigger = triggerOf(screen.container);
@@ -359,11 +370,13 @@ describe('DateRangePicker', () => {
     const screen = await render(
       <Field disabled>
         <DateRangePicker presets calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
-      </Field>,
+      </Field>
     );
     await expect.element(screen.getByRole('button', { name: 'Last 1 hour' })).toBeDisabled();
     // The trigger itself picks up `data-disabled` (not the native `disabled` attribute) from the
     // enclosing Field; the presets read that back to disable themselves.
-    await expect.element(screen.getByRole('button', { name: 'Pick a date range' })).toHaveAttribute('data-disabled', '');
+    await expect
+      .element(screen.getByRole('button', { name: 'Pick a date range' }))
+      .toHaveAttribute('data-disabled', '');
   });
 });

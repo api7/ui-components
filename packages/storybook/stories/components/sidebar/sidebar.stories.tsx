@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, waitFor } from 'storybook/test';
-import { FileText, Key, Route, Server, Settings, Shield, Users } from 'lucide-react';
 import { Sidebar, SidebarGroup, SidebarItem } from '@api7/ui-components';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { FileText, Key, Route, Server, Settings, Shield, Users } from 'lucide-react';
+import { expect, fn, waitFor } from 'storybook/test';
 
 const meta = {
   title: 'Sidebar',
@@ -111,12 +111,7 @@ export const Interactions: Story = {
         <SidebarItem href="#routes" icon={<Route />} onClick={handleClick}>
           Routes
         </SidebarItem>
-        <SidebarItem
-          href="#locked"
-          icon={<Shield />}
-          disabled
-          disabledReason="You do not have access to this section."
-        >
+        <SidebarItem href="#locked" icon={<Shield />} disabled disabledReason="You do not have access to this section.">
           Locked section
         </SidebarItem>
       </SidebarGroup>
@@ -133,8 +128,8 @@ export const Interactions: Story = {
       // The reason is also a hidden description, so check the tooltip popup itself.
       await waitFor(() =>
         expect(canvasElement.ownerDocument.querySelector('[data-slot="tooltip-content"]')?.textContent).toContain(
-          'You do not have access to this section.',
-        ),
+          'You do not have access to this section.'
+        )
       );
     });
   },

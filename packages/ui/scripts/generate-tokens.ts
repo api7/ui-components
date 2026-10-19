@@ -1,9 +1,9 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { palette } from '../src/tokens/palette';
 import { renderStoryThemeCss, renderThemeCss } from '../src/tokens/render-css';
 import { themes } from '../src/tokens/semantic';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const themeTarget = fileURLToPath(new URL('../src/theme.css', import.meta.url));
 writeFileSync(themeTarget, renderThemeCss(palette, themes));

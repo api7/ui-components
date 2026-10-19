@@ -1,6 +1,6 @@
-import { type Oklch, clampChroma, formatHex, oklch, parse } from 'culori';
 import type { Anchors, Family, Palette, Step } from './types';
 import { STEPS } from './types';
+import { type Oklch, clampChroma, formatHex, oklch, parse } from 'culori';
 
 // Lightness targets for steps outside the anchored range.
 const LIGHTEST_MIN = 0.975;
@@ -34,12 +34,7 @@ function lerpHue(a: number, b: number, t: number): number {
 
 function mix(from: Oklch, to: Oklch, t: number): Oklch {
   // An achromatic endpoint has no meaningful hue, so keep the other one.
-  const h =
-    from.c === 0
-      ? to.h ?? 0
-      : to.c === 0
-      ? from.h ?? 0
-      : lerpHue(from.h ?? 0, to.h ?? 0, t);
+  const h = from.c === 0 ? (to.h ?? 0) : to.c === 0 ? (from.h ?? 0) : lerpHue(from.h ?? 0, to.h ?? 0, t);
   return {
     mode: 'oklch',
     l: lerp(from.l, to.l, t),
@@ -57,16 +52,13 @@ export function buildScale(anchors: Anchors): Record<Step, string> {
     const hex = anchors[step];
     return hex ? [{ index, color: toOklch(hex) }] : [];
   });
-  if (points.length === 0)
-    throw new Error('A scale needs at least one anchor.');
+  if (points.length === 0) throw new Error('A scale needs at least one anchor.');
 
   for (let i = 1; i < points.length; i++) {
     if (points[i].color.l >= points[i - 1].color.l) {
       const prev = STEPS[points[i - 1].index];
       const next = STEPS[points[i].index];
-      throw new Error(
-        `Anchor ${next} must be darker than anchor ${prev}, not lighter than it.`
-      );
+      throw new Error(`Anchor ${next} must be darker than anchor ${prev}, not lighter than it.`);
     }
   }
 
@@ -77,10 +69,7 @@ export function buildScale(anchors: Anchors): Record<Step, string> {
     index: 0,
     color: {
       mode: 'oklch',
-      l: Math.min(
-        LIGHTEST_MAX,
-        Math.max(LIGHTEST_MIN, first.color.l + LIGHT_STEP_DELTA * first.index)
-      ),
+      l: Math.min(LIGHTEST_MAX, Math.max(LIGHTEST_MIN, first.color.l + LIGHT_STEP_DELTA * first.index)),
       c: first.color.c * LIGHT_CHROMA_FACTOR,
       h: first.color.h,
     },
@@ -89,19 +78,12 @@ export function buildScale(anchors: Anchors): Record<Step, string> {
     index: lastIndex,
     color: {
       mode: 'oklch',
-      l: Math.min(
-        DARKEST_MAX,
-        last.color.l - DARK_STEP_DELTA * (lastIndex - last.index)
-      ),
+      l: Math.min(DARKEST_MAX, last.color.l - DARK_STEP_DELTA * (lastIndex - last.index)),
       c: last.color.c * DARK_CHROMA_FACTOR,
       h: last.color.h,
     },
   };
-  const knots = [
-    ...(first.index > 0 ? [lightEnd] : []),
-    ...points,
-    ...(last.index < lastIndex ? [darkEnd] : []),
-  ];
+  const knots = [...(first.index > 0 ? [lightEnd] : []), ...points, ...(last.index < lastIndex ? [darkEnd] : [])];
 
   const scale = {} as Record<Step, string>;
   STEPS.forEach((step, index) => {
@@ -116,15 +98,11 @@ export function buildScale(anchors: Anchors): Record<Step, string> {
     const upper = found === -1 ? knots.length - 1 : found;
     const a = knots[upper - 1];
     const b = knots[upper];
-    scale[step] = toHex(
-      mix(a.color, b.color, (index - a.index) / (b.index - a.index))
-    );
+    scale[step] = toHex(mix(a.color, b.color, (index - a.index) / (b.index - a.index)));
   });
   return scale;
 }
 
 export function buildPalette(anchors: Record<Family, Anchors>): Palette {
-  return Object.fromEntries(
-    Object.entries(anchors).map(([family, set]) => [family, buildScale(set)])
-  ) as Palette;
+  return Object.fromEntries(Object.entries(anchors).map(([family, set]) => [family, buildScale(set)])) as Palette;
 }

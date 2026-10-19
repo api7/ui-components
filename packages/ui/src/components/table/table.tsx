@@ -1,5 +1,5 @@
-import type { ComponentProps } from 'react';
 import { cn } from '@/lib/cn';
+import type { ComponentProps } from 'react';
 
 export type TableProps = Omit<ComponentProps<'table'>, 'className'> & {
   className?: string;
@@ -33,7 +33,9 @@ function TableBody({ className, ...props }: TableBodyProps) {
 export type TableRowProps = Omit<ComponentProps<'tr'>, 'className'> & { className?: string };
 
 function TableRow({ className, ...props }: TableRowProps) {
-  return <tr className={cn('asu:group/row asu:border-b asu:border-border', className)} {...props} data-slot="table-row" />;
+  return (
+    <tr className={cn('asu:group/row asu:border-b asu:border-border', className)} {...props} data-slot="table-row" />
+  );
 }
 
 export type TableHeadProps = Omit<ComponentProps<'th'>, 'className'> & { className?: string };
@@ -43,7 +45,7 @@ function TableHead({ className, ...props }: TableHeadProps) {
     <th
       className={cn(
         'asu:h-10 asu:px-4 asu:py-2 asu:text-left asu:align-middle asu:text-xs asu:font-medium asu:text-muted-foreground asu:bg-table-header',
-        className,
+        className
       )}
       scope="col"
       {...props}
@@ -67,7 +69,13 @@ function TableCell({ className, ...props }: TableCellProps) {
 export type TableCaptionProps = Omit<ComponentProps<'caption'>, 'className'> & { className?: string };
 
 function TableCaption({ className, ...props }: TableCaptionProps) {
-  return <caption className={cn('asu:mt-4 asu:text-sm asu:text-muted-foreground', className)} {...props} data-slot="table-caption" />;
+  return (
+    <caption
+      className={cn('asu:mt-4 asu:text-sm asu:text-muted-foreground', className)}
+      {...props}
+      data-slot="table-caption"
+    />
+  );
 }
 
 export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption };

@@ -1,8 +1,8 @@
 'use client';
 
+import { cn } from '@/lib/cn';
 import { Field as FieldPrimitive } from '@base-ui/react/field';
 import { Fieldset as FieldsetPrimitive } from '@base-ui/react/fieldset';
-import { cn } from '@/lib/cn';
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
 
@@ -14,7 +14,9 @@ export type FieldsetProps = WithClassName<FieldsetPrimitive.Root.Props>;
 export type FieldsetLegendProps = WithClassName<FieldsetPrimitive.Legend.Props>;
 
 function Field({ className, ...props }: FieldProps) {
-  return <FieldPrimitive.Root className={cn('asu:flex asu:flex-col asu:gap-1.5', className)} {...props} data-slot="field" />;
+  return (
+    <FieldPrimitive.Root className={cn('asu:flex asu:flex-col asu:gap-1.5', className)} {...props} data-slot="field" />
+  );
 }
 
 function FieldLabel({ className, ...props }: FieldLabelProps) {
@@ -22,7 +24,7 @@ function FieldLabel({ className, ...props }: FieldLabelProps) {
     <FieldPrimitive.Label
       className={cn(
         'asu:inline-flex asu:items-center asu:gap-2 asu:text-sm asu:leading-5 asu:font-medium asu:text-foreground asu:data-disabled:text-muted-foreground',
-        className,
+        className
       )}
       {...props}
       data-slot="field-label"
@@ -46,7 +48,11 @@ function FieldDescription({ className, ...props }: FieldDescriptionProps) {
 // native constraint validation instead of the `invalid` prop.
 function FieldError({ className, ...props }: FieldErrorProps) {
   return (
-    <FieldPrimitive.Error className={cn('asu:text-sm asu:text-destructive', className)} {...props} data-slot="field-error" />
+    <FieldPrimitive.Error
+      className={cn('asu:text-sm asu:text-destructive', className)}
+      {...props}
+      data-slot="field-error"
+    />
   );
 }
 

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FAMILIES } from '@api7/ui-components/tokens';
 import { Badge } from '@api7/ui-components';
+import { FAMILIES } from '@api7/ui-components/tokens';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const LONG_LABEL =
   'This label is intentionally long enough to exceed the five hundred pixel maximum width of a badge and demonstrate its truncation behavior';

@@ -1,6 +1,6 @@
+import { Button, toast } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { Button, toast } from '@api7/ui-components';
 
 const TOAST_TYPES = ['success', 'info', 'warning', 'error', 'loading'] as const;
 type ToastType = (typeof TOAST_TYPES)[number];
@@ -54,7 +54,11 @@ export const Variants: Story = {
   render: () => (
     <div className="flex flex-wrap gap-3">
       {TOAST_TYPES.map((type) => (
-        <Button key={type} variant="outline" onClick={() => toast[type](`${type} toast`, { description: 'Supporting description text.', duration: 60000 })}>
+        <Button
+          key={type}
+          variant="outline"
+          onClick={() => toast[type](`${type} toast`, { description: 'Supporting description text.', duration: 60000 })}
+        >
           {`Show ${type} toast`}
         </Button>
       ))}
@@ -80,9 +84,7 @@ export const Interactions: Story = {
       // Base UI keeps the close button aria-hidden until the toast region is expanded by hover or
       // focus, so hover the toast first, as a pointer user would before reaching the button.
       await userEvent.hover(toastContainer);
-      const closeButton = await waitFor(() =>
-        within(toastContainer).getByRole('button', { name: 'Close' }),
-      );
+      const closeButton = await waitFor(() => within(toastContainer).getByRole('button', { name: 'Close' }));
       await userEvent.click(closeButton);
       await waitFor(() => expect(body.queryByText('Interaction toast')).not.toBeInTheDocument());
     });

@@ -1,11 +1,11 @@
 'use client';
 
-import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
-import { cn } from '@/lib/cn';
-import { XIcon } from 'lucide-react';
-import { createContext, type ComponentProps, useContext } from 'react';
 import { Button } from '@/components/button/button';
 import { useMessages } from '@/config/config-provider';
+import { cn } from '@/lib/cn';
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
+import { XIcon } from 'lucide-react';
+import { createContext, type ComponentProps, useContext } from 'react';
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
 
@@ -66,7 +66,7 @@ function DialogContent({
         className={cn(
           'asu:fixed asu:top-1/2 asu:left-1/2 asu:flex asu:max-h-[calc(100vh-4rem)] asu:w-[calc(100vw-2rem)] asu:-translate-x-1/2 asu:-translate-y-1/2 asu:flex-col asu:rounded-md asu:bg-background asu:text-foreground asu:shadow-lg asu:outline-none asu:transition-[opacity,scale] asu:duration-150 asu:motion-reduce:transition-none asu:data-starting-style:scale-95 asu:data-starting-style:opacity-0 asu:data-ending-style:scale-95 asu:data-ending-style:opacity-0',
           dialogContentSizeClassName[size],
-          className,
+          className
         )}
         {...props}
         data-slot="dialog-content"
@@ -125,7 +125,13 @@ function DialogDescription({ className, ...props }: DialogDescriptionProps) {
 export type DialogBodyProps = ComponentProps<'div'>;
 
 function DialogBody({ className, ...props }: DialogBodyProps) {
-  return <div className={cn('asu:max-h-[596px] asu:overflow-y-auto asu:p-6', className)} {...props} data-slot="dialog-body" />;
+  return (
+    <div
+      className={cn('asu:max-h-[596px] asu:overflow-y-auto asu:p-6', className)}
+      {...props}
+      data-slot="dialog-body"
+    />
+  );
 }
 
 export type DialogFooterProps = ComponentProps<'div'>;
@@ -133,7 +139,10 @@ export type DialogFooterProps = ComponentProps<'div'>;
 function DialogFooter({ className, ...props }: DialogFooterProps) {
   return (
     <div
-      className={cn('asu:flex asu:items-center asu:justify-end asu:gap-3 asu:border-t asu:border-border asu:px-6 asu:py-4', className)}
+      className={cn(
+        'asu:flex asu:items-center asu:justify-end asu:gap-3 asu:border-t asu:border-border asu:px-6 asu:py-4',
+        className
+      )}
       {...props}
       data-slot="dialog-footer"
     />

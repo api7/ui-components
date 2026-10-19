@@ -1,6 +1,6 @@
+import { Field, FieldError, FieldLabel, Textarea } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
-import { Field, FieldError, FieldLabel, Textarea } from '@api7/ui-components';
 
 const meta = {
   title: 'Textarea',
@@ -18,7 +18,10 @@ const meta = {
     onChange: fn(),
   },
   argTypes: {
-    'aria-label': { control: 'text', description: 'Accessible name when the textarea is not paired with a FieldLabel.' },
+    'aria-label': {
+      control: 'text',
+      description: 'Accessible name when the textarea is not paired with a FieldLabel.',
+    },
     placeholder: { control: 'text', description: 'Placeholder text shown while the textarea is empty.' },
     rows: { control: 'number', description: 'Native rows attribute controlling the visible height.' },
     disabled: { control: 'boolean', description: 'Disables the textarea.' },

@@ -1,7 +1,7 @@
 'use client';
 
-import { Switch as SwitchPrimitive } from '@base-ui/react/switch';
 import { cn } from '@/lib/cn';
+import { Switch as SwitchPrimitive } from '@base-ui/react/switch';
 
 export type SwitchProps = Omit<SwitchPrimitive.Root.Props, 'className'> & {
   className?: string;
@@ -17,7 +17,7 @@ function Switch({ className, size = 'md', ...props }: SwitchProps) {
       data-base-ui-swipe-ignore
       className={cn(
         'asu:group/switch asu:peer asu:relative asu:inline-flex asu:shrink-0 asu:items-center asu:rounded-full asu:p-0.5 asu:transition-colors asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40 asu:data-checked:bg-primary asu:data-unchecked:bg-input asu:data-disabled:cursor-not-allowed asu:data-disabled:opacity-50 asu:data-[size=md]:h-5 asu:data-[size=md]:w-9 asu:data-[size=sm]:h-4 asu:data-[size=sm]:w-7',
-        className,
+        className
       )}
       {...props}
       data-slot="switch"

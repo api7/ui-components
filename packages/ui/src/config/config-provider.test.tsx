@@ -1,6 +1,6 @@
+import { ConfigProvider, useLocale, useMessages } from './config-provider';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { ConfigProvider, useLocale, useMessages } from './config-provider';
 
 function Probe() {
   const messages = useMessages();
@@ -21,7 +21,7 @@ describe('ConfigProvider', () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN" messages={{ numberField: { increment: 'Up' } }}>
         <Probe />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     await expect.element(screen.getByText('zh-CN Up')).toBeInTheDocument();
   });

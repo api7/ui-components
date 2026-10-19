@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { render } from 'vitest-browser-react';
 import { Button } from '@/components/button/button';
 import { Input } from '@/components/input/input';
+import { afterEach, describe, expect, it } from 'vitest';
+import { render } from 'vitest-browser-react';
 
 function mountPage(html: string) {
   const host = document.createElement('div');
@@ -37,7 +37,7 @@ describe('library styles', () => {
       <div>
         <Button>Save</Button>
         <Input aria-label="Name" />
-      </div>,
+      </div>
     );
     const button = screen.getByRole('button', { name: 'Save' }).element();
     const input = screen.getByRole('textbox', { name: 'Name' }).element();
@@ -55,7 +55,7 @@ describe('library styles', () => {
       const screen = await render(
         <Button>
           <span className="app-pad">Save</span>
-        </Button>,
+        </Button>
       );
       const span = screen.getByText('Save').element();
       expect(getComputedStyle(span).paddingTop).toBe('8px');

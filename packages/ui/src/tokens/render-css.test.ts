@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
 import { FAMILIES, palette, STEPS } from './palette';
 import { renderStoryThemeCss, renderThemeCss } from './render-css';
 import { SEMANTIC_TOKENS, themes } from './semantic';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
 
 const css = renderThemeCss(palette, themes);
 
@@ -43,12 +43,20 @@ describe('renderThemeCss', () => {
     expect(css).toContain('@layer base {');
     expect(css).not.toMatch(/(^|[}\s,])body\s*[,{]/);
     expect(css).toMatch(
-      /:where\(\[data-slot\], \[data-slot\] \*\), :where\(\[data-slot\], \[data-slot\] \*\)::before, :where\(\[data-slot\], \[data-slot\] \*\)::after, :where\(\[data-slot\], \[data-slot\] \*\)::backdrop, :where\(\[data-slot\], \[data-slot\] \*\)::file-selector-button \{\n {4}border-color: --theme\(--color-border\);\n {2}\}/,
+      /:where\(\[data-slot\], \[data-slot\] \*\), :where\(\[data-slot\], \[data-slot\] \*\)::before, :where\(\[data-slot\], \[data-slot\] \*\)::after, :where\(\[data-slot\], \[data-slot\] \*\)::backdrop, :where\(\[data-slot\], \[data-slot\] \*\)::file-selector-button \{\n {4}border-color: --theme\(--color-border\);\n {2}\}/
     );
-    expect(css).toMatch(/:where\(\[data-slot\]\):not\(:where\(\[data-slot\] \*\)\) \{[^}]*color: --theme\(--color-foreground\);/);
-    expect(css).toMatch(/:where\(\[data-slot\]\):not\(:where\(\[data-slot\] \*\)\) \{[^}]*font-family: --theme\(--font-sans\);/);
-    expect(css).toMatch(/:where\(\[data-slot\]\):not\(:where\(\[data-slot\] \*\)\) \{[^}]*font-size: --theme\(--text-sm\);/);
-    expect(css).toMatch(/:where\(\[data-slot\]\):not\(:where\(\[data-slot\] \*\)\) \{[^}]*line-height: --theme\(--text-sm--line-height\);/);
+    expect(css).toMatch(
+      /:where\(\[data-slot\]\):not\(:where\(\[data-slot\] \*\)\) \{[^}]*color: --theme\(--color-foreground\);/
+    );
+    expect(css).toMatch(
+      /:where\(\[data-slot\]\):not\(:where\(\[data-slot\] \*\)\) \{[^}]*font-family: --theme\(--font-sans\);/
+    );
+    expect(css).toMatch(
+      /:where\(\[data-slot\]\):not\(:where\(\[data-slot\] \*\)\) \{[^}]*font-size: --theme\(--text-sm\);/
+    );
+    expect(css).toMatch(
+      /:where\(\[data-slot\]\):not\(:where\(\[data-slot\] \*\)\) \{[^}]*line-height: --theme\(--text-sm--line-height\);/
+    );
     expect(css).not.toMatch(/background-color: --theme\(--color-background\);/);
   });
 });

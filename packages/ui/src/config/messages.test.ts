@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { enUS, resolveMessages, zhCN } from './messages';
+import { describe, expect, it } from 'vitest';
 
 describe('resolveMessages', () => {
   it('returns the dictionary of the locale', () => {
@@ -15,8 +15,7 @@ describe('resolveMessages', () => {
   });
 
   it('keeps both dictionaries structurally identical', () => {
-    const shape = (m: object) =>
-      Object.entries(m).map(([k, v]) => [k, Object.keys(v as object).sort()]);
+    const shape = (m: object) => Object.entries(m).map(([k, v]) => [k, Object.keys(v as object).sort()]);
     expect(shape(zhCN)).toEqual(shape(enUS));
   });
 

@@ -1,6 +1,6 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@api7/ui-components';
 
 const meta = {
   title: 'Tabs',
@@ -11,9 +11,17 @@ const meta = {
     onValueChange: fn(),
   },
   argTypes: {
-    defaultValue: { control: 'inline-radio', options: ['overview', 'usage', 'settings'], description: 'Initial active tab for an uncontrolled Tabs.' },
+    defaultValue: {
+      control: 'inline-radio',
+      options: ['overview', 'usage', 'settings'],
+      description: 'Initial active tab for an uncontrolled Tabs.',
+    },
     value: { control: false, description: 'Controlled active tab value; pair with onValueChange to update it.' },
-    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'], description: 'Layout flow direction of the tab list and indicator.' },
+    orientation: {
+      control: 'inline-radio',
+      options: ['horizontal', 'vertical'],
+      description: 'Layout flow direction of the tab list and indicator.',
+    },
     onValueChange: { control: false, description: 'Fired when the active tab changes.' },
     render: { control: false, description: 'Replaces the rendered element or composes with another component.' },
     className: { control: false, description: 'Additional classes merged onto the root.' },

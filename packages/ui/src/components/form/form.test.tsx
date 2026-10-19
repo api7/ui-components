@@ -1,15 +1,15 @@
+import { fieldComponents, formComponents, useAppForm } from './form';
+import { fieldContext, formContext, useFieldContext } from './form-context';
+import { FormItem } from './form-item';
+import { Input } from '@/components/input/input';
+import { SelectItem } from '@/components/select/select';
+import { ConfigProvider } from '@/config/config-provider';
 import { createFormHook } from '@tanstack/react-form';
+import type { DateRange } from 'react-day-picker';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 import { z } from 'zod';
-import { ConfigProvider } from '@/config/config-provider';
-import { Input } from '@/components/input/input';
-import { SelectItem } from '@/components/select/select';
-import type { DateRange } from 'react-day-picker';
-import { fieldComponents, formComponents, useAppForm } from './form';
-import { fieldContext, formContext, useFieldContext } from './form-context';
-import { FormItem } from './form-item';
 
 interface NameBioValues {
   name: string;
@@ -243,7 +243,7 @@ describe('form adapter', () => {
       () =>
         new Promise<void>((resolve) => {
           resolveSubmit = resolve;
-        }),
+        })
     );
     const screen = await render(<SubmittingForm onSubmit={onSubmit} />);
     const button = screen.getByRole('button', { name: 'Save' });
@@ -267,7 +267,7 @@ describe('form adapter', () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN">
         <OptionalTooltipForm />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     await expect.element(screen.getByText(/Name\s+可选/)).toBeVisible();
   });
@@ -429,7 +429,11 @@ function DescribedSelectFieldForm() {
         validators={{ onChange: z.enum(['http', 'grpc'], { error: 'Protocol is required' }) }}
       >
         {(field) => (
-          <field.SelectField label="Protocol" description="Used by the upstream." items={{ http: 'HTTP', grpc: 'gRPC' }}>
+          <field.SelectField
+            label="Protocol"
+            description="Used by the upstream."
+            items={{ http: 'HTTP', grpc: 'gRPC' }}
+          >
             <SelectItem value="http">HTTP</SelectItem>
             <SelectItem value="grpc">gRPC</SelectItem>
           </field.SelectField>
@@ -480,9 +484,7 @@ function ComboboxSingleForm({
       }}
     >
       <form.AppField name="protocol">
-        {(field) => (
-          <field.ComboboxField label="Protocol" items={['HTTP', 'gRPC', 'WebSocket']} placeholder="Search" />
-        )}
+        {(field) => <field.ComboboxField label="Protocol" items={['HTTP', 'gRPC', 'WebSocket']} placeholder="Search" />}
       </form.AppField>
       <form.AppForm>
         <form.SubmitButton>Save</form.SubmitButton>
@@ -562,12 +564,7 @@ function ComboboxMultipleForm({
     >
       <form.AppField name="protocols">
         {(field) => (
-          <field.ComboboxField
-            label="Protocols"
-            items={['HTTP', 'gRPC', 'WebSocket']}
-            multiple
-            placeholder="Search"
-          />
+          <field.ComboboxField label="Protocols" items={['HTTP', 'gRPC', 'WebSocket']} multiple placeholder="Search" />
         )}
       </form.AppField>
       <form.AppForm>
@@ -605,7 +602,7 @@ describe('choice fields', () => {
         onFormReady={(form) => {
           formApi = form;
         }}
-      />,
+      />
     );
     const input = screen.getByRole('textbox', { name: 'Port' });
     await userEvent.type(input, '3');
@@ -615,9 +612,7 @@ describe('choice fields', () => {
     await expect.poll(() => formApi?.getFieldValue('port')).toBeNull();
     await expect.element(screen.getByText('Port is required')).toBeVisible();
     await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
-    await expect
-      .element(screen.getByRole('textbox', { name: 'Port' }))
-      .toHaveAttribute('aria-invalid', 'true');
+    await expect.element(screen.getByRole('textbox', { name: 'Port' })).toHaveAttribute('aria-invalid', 'true');
     expect(onSubmit).not.toHaveBeenCalled();
     expect(formApi?.getFieldValue('port')).toBeNull();
   });
@@ -639,9 +634,7 @@ describe('choice fields', () => {
     const screen = await render(<SelectFieldForm onSubmit={onSubmit} />);
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await expect.element(screen.getByText('Protocol is required')).toBeVisible();
-    await expect
-      .element(screen.getByRole('combobox', { name: 'Protocol' }))
-      .toHaveAttribute('aria-invalid', 'true');
+    await expect.element(screen.getByRole('combobox', { name: 'Protocol' })).toHaveAttribute('aria-invalid', 'true');
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -714,9 +707,7 @@ describe('choice fields', () => {
     await expect.poll(() => options.all().length).toBe(2);
     await userEvent.click(options.nth(0));
     await userEvent.click(options.nth(1));
-    await expect
-      .poll(() => document.querySelectorAll('[data-slot="combobox-chip"]').length)
-      .toBe(2);
+    await expect.poll(() => document.querySelectorAll('[data-slot="combobox-chip"]').length).toBe(2);
     expect(consoleError.mock.calls.some((call) => String(call[0]).includes('same key'))).toBe(false);
     consoleError.mockRestore();
   });
@@ -822,7 +813,10 @@ function DescribedSwitchFieldForm() {
         void form.handleSubmit();
       }}
     >
-      <form.AppField name="notify" validators={{ onChange: z.literal(true, { error: 'You must enable notifications' }) }}>
+      <form.AppField
+        name="notify"
+        validators={{ onChange: z.literal(true, { error: 'You must enable notifications' }) }}
+      >
         {(field) => <field.SwitchField label="Notifications" description="Email me about updates." />}
       </form.AppField>
       <form.AppForm>
@@ -898,7 +892,9 @@ describe('toggle fields', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await expect.element(screen.getByText('You must accept')).toBeVisible();
-    await expect.element(screen.getByRole('checkbox', { name: 'Accept terms' })).toHaveAttribute('aria-invalid', 'true');
+    await expect
+      .element(screen.getByRole('checkbox', { name: 'Accept terms' }))
+      .toHaveAttribute('aria-invalid', 'true');
 
     await userEvent.click(screen.getByText('Accept terms'));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -1034,7 +1030,9 @@ function ScheduleForm({
         )}
       </form.AppField>
       <form.AppField name="window">
-        {(field) => <field.DateRangePickerField label="Window" calendarProps={{ defaultMonth: new Date(2026, 8, 1) }} />}
+        {(field) => (
+          <field.DateRangePickerField label="Window" calendarProps={{ defaultMonth: new Date(2026, 8, 1) }} />
+        )}
       </form.AppField>
       <form.AppForm>
         <form.SubmitButton>Save</form.SubmitButton>

@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FAMILIES, STEPS, palette } from '@api7/ui-components/tokens';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 function PaletteGrid() {
   return (

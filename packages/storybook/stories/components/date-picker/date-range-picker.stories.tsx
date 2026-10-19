@@ -1,6 +1,6 @@
+import { DateRangePicker } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
-import { DateRangePicker } from '@api7/ui-components';
 
 const meta = {
   title: 'DateRangePicker',
@@ -16,14 +16,20 @@ const meta = {
     value: { control: false, description: 'Controlled selected range.' },
     defaultValue: { control: false, description: 'Initial selected range when uncontrolled.' },
     onValueChange: { control: false, description: 'Called with the new range, or undefined when cleared.' },
-    showTime: { control: 'boolean', description: 'Adds start/end time inputs and switches the display to include HH:mm:ss.' },
+    showTime: {
+      control: 'boolean',
+      description: 'Adds start/end time inputs and switches the display to include HH:mm:ss.',
+    },
     disabled: { control: 'boolean', description: 'Disables the trigger and preset buttons.' },
     presets: {
       control: 'boolean',
       description: 'true renders the built-in legacy presets; pass an array for custom ones; omit for none.',
     },
     placeholder: { control: 'text', description: 'Overrides the messages.datePicker.rangePlaceholder text.' },
-    formatDate: { control: false, description: 'Overrides the default locale-independent YYYY-MM-DD[ HH:mm:ss] format.' },
+    formatDate: {
+      control: false,
+      description: 'Overrides the default locale-independent YYYY-MM-DD[ HH:mm:ss] format.',
+    },
     calendarProps: { control: false, description: 'Extra props forwarded to the underlying range Calendar.' },
   },
 } satisfies Meta<typeof DateRangePicker>;
@@ -77,7 +83,11 @@ const onInteractionChange = fn();
 
 export const Interactions: Story = {
   render: () => (
-    <DateRangePicker presets calendarProps={{ defaultMonth: new Date(2026, 8, 1) }} onValueChange={onInteractionChange} />
+    <DateRangePicker
+      presets
+      calendarProps={{ defaultMonth: new Date(2026, 8, 1) }}
+      onValueChange={onInteractionChange}
+    />
   ),
   play: async ({ canvas, userEvent }) => {
     const preset = canvas.getByRole('button', { name: 'Last 7 days' });

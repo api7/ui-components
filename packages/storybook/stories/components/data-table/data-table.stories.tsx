@@ -1,10 +1,15 @@
+import { Button, Input } from '@api7/ui-components';
+import {
+  DataTable,
+  DataTableRowActions,
+  type DataTableColumnDef,
+  type DataTableProps,
+} from '@api7/ui-components/data-table';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { PaginationState, SortingState } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { Button, Input } from '@api7/ui-components';
-import { DataTable, DataTableRowActions, type DataTableColumnDef, type DataTableProps } from '@api7/ui-components/data-table';
 
 interface RouteRow {
   id: string;
@@ -157,9 +162,7 @@ function ServerPaginationExample() {
   useEffect(() => {
     setLoading(true);
     const sorted = sorting.length
-      ? [...manyRoutes].sort((a, b) =>
-          sorting[0].desc ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name),
-        )
+      ? [...manyRoutes].sort((a, b) => (sorting[0].desc ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name)))
       : manyRoutes;
     const start = pagination.pageIndex * pagination.pageSize;
     // Simulates network latency; short enough to stay deterministic under the storybook test run.
@@ -199,27 +202,21 @@ export const Interactions: Story = {
       await expect(canvas.findByRole('cell', { name: 'route-25' })).resolves.toBeVisible();
       await userEvent.click(canvas.getByRole('button', { name: 'Name' }));
       await expect(canvas.findByRole('cell', { name: 'route-01' })).resolves.toBeVisible();
-      await waitFor(() =>
-        expect(args.onSortingChange).toHaveBeenCalledWith([{ id: 'name', desc: false }]),
-      );
+      await waitFor(() => expect(args.onSortingChange).toHaveBeenCalledWith([{ id: 'name', desc: false }]));
     });
 
     await step('Paging forward updates the range text and calls onPaginationChange', async () => {
       await expect(canvas.findByText('1-10 of 25')).resolves.toBeVisible();
       await userEvent.click(canvas.getByRole('button', { name: 'Next page' }));
       await expect(canvas.findByText('11-20 of 25')).resolves.toBeVisible();
-      await waitFor(() =>
-        expect(args.onPaginationChange).toHaveBeenCalledWith({ pageIndex: 1, pageSize: 10 }),
-      );
+      await waitFor(() => expect(args.onPaginationChange).toHaveBeenCalledWith({ pageIndex: 1, pageSize: 10 }));
     });
 
     await step('Changing the page size resets to page 1 and calls onPaginationChange', async () => {
       await userEvent.click(canvas.getByRole('combobox', { name: 'Rows per page' }));
       await userEvent.click(body.getByRole('option', { name: '20 / page' }));
       await expect(canvas.findByText('1-20 of 25')).resolves.toBeVisible();
-      await waitFor(() =>
-        expect(args.onPaginationChange).toHaveBeenCalledWith({ pageIndex: 0, pageSize: 20 }),
-      );
+      await waitFor(() => expect(args.onPaginationChange).toHaveBeenCalledWith({ pageIndex: 0, pageSize: 20 }));
     });
   },
 };
@@ -239,7 +236,11 @@ export const ColumnFilter: Story = {
           meta: {
             filter: {
               label: 'Upstream',
-              options: [1, 2, 3, 4, 5].map((n) => ({ value: `upstream-${n}`, label: `upstream-${n}`, count: routes.filter((route) => route.upstream === `upstream-${n}`).length })),
+              options: [1, 2, 3, 4, 5].map((n) => ({
+                value: `upstream-${n}`,
+                label: `upstream-${n}`,
+                count: routes.filter((route) => route.upstream === `upstream-${n}`).length,
+              })),
             },
           },
         },

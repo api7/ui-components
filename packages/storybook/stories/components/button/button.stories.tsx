@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
-import { Plus } from 'lucide-react';
 import { Button, buttonVariants } from '@api7/ui-components';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Plus } from 'lucide-react';
+import { expect, fn } from 'storybook/test';
 
 const VARIANTS = ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const;
 const TEXT_SIZES = ['sm', 'md', 'lg'] as const;
@@ -52,8 +52,7 @@ const meta = {
     },
     loadingLabel: {
       control: 'text',
-      description:
-        'Screen-reader label announced while loading; falls back to the localized "Loading" message.',
+      description: 'Screen-reader label announced while loading; falls back to the localized "Loading" message.',
     },
     disabled: {
       control: 'boolean',

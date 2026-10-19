@@ -1,10 +1,10 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
+import { Field, FieldError, FieldLabel } from '@/components/field/field';
+import { ConfigProvider } from '@/config/config-provider';
+import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import { useState } from 'react';
-import { ConfigProvider } from '@/config/config-provider';
-import { Field, FieldError, FieldLabel } from '@/components/field/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
 
 describe('Select', () => {
   it('is labelled by FieldLabel and shows the placeholder before a value is chosen', async () => {
@@ -20,7 +20,7 @@ describe('Select', () => {
             <SelectItem value="gRPC">gRPC</SelectItem>
           </SelectContent>
         </Select>
-      </Field>,
+      </Field>
     );
     const trigger = screen.getByRole('combobox', { name: 'Protocol' });
     await expect.element(trigger).toHaveTextContent('Choose a protocol');
@@ -37,7 +37,7 @@ describe('Select', () => {
           <SelectItem value="HTTP">HTTP</SelectItem>
           <SelectItem value="gRPC">gRPC</SelectItem>
         </SelectContent>
-      </Select>,
+      </Select>
     );
     const trigger = screen.getByRole('combobox');
     await userEvent.click(trigger);
@@ -57,7 +57,7 @@ describe('Select', () => {
           <SelectItem value="HTTP">HTTP</SelectItem>
           <SelectItem value="gRPC">gRPC</SelectItem>
         </SelectContent>
-      </Select>,
+      </Select>
     );
     const trigger = screen.getByRole('combobox');
     trigger.element().focus();
@@ -81,7 +81,7 @@ describe('Select', () => {
           </SelectContent>
         </Select>
         <FieldError match>Protocol is required.</FieldError>
-      </Field>,
+      </Field>
     );
     const trigger = screen.getByRole('combobox', { name: 'Protocol' });
     await expect.element(trigger).toHaveAttribute('aria-invalid', 'true');
@@ -99,7 +99,7 @@ describe('Select', () => {
           <SelectItem value="HTTP">HTTP</SelectItem>
           <SelectItem value="gRPC">gRPC</SelectItem>
         </SelectContent>
-      </Select>,
+      </Select>
     );
     const trigger = screen.getByRole('combobox');
     await userEvent.click(trigger);
@@ -121,7 +121,7 @@ describe('Select', () => {
           </SelectItem>
           <SelectItem value="gRPC">gRPC</SelectItem>
         </SelectContent>
-      </Select>,
+      </Select>
     );
     await userEvent.click(screen.getByRole('combobox'));
     await page.getByRole('option', { name: 'HTTP' }).click({ force: true });
@@ -138,7 +138,7 @@ describe('Select', () => {
         <SelectContent>
           <SelectItem value="http">HTTP</SelectItem>
         </SelectContent>
-      </Select>,
+      </Select>
     );
     const trigger = screen.getByRole('combobox');
     await expect.element(trigger).toHaveTextContent('HTTP');
@@ -159,7 +159,7 @@ describe('Select', () => {
           <SelectItem value="HTTP">HTTP</SelectItem>
           <SelectItem value="gRPC">gRPC</SelectItem>
         </SelectContent>
-      </Select>,
+      </Select>
     );
     const trigger = screen.getByRole('combobox', { name: 'Protocol' });
     await userEvent.click(trigger);
@@ -176,7 +176,7 @@ describe('Select', () => {
         <SelectContent>
           <SelectItem value="10">10</SelectItem>
         </SelectContent>
-      </Select>,
+      </Select>
     );
     expect(screen.getByRole('combobox', { name: 'Page size' }).element().getBoundingClientRect().height).toBe(24);
   });
@@ -194,7 +194,7 @@ describe('Select', () => {
               <SelectItem value="HTTP">HTTP</SelectItem>
             </SelectContent>
           </Select>
-        </Field>,
+        </Field>
       );
       await expect.element(screen.getByRole('combobox', { name: 'Protocol' })).toHaveAttribute('data-disabled');
       await expect.element(screen.getByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
@@ -237,7 +237,7 @@ describe('Select', () => {
           <SelectContent>
             <SelectItem value="HTTP">HTTP</SelectItem>
           </SelectContent>
-        </Select>,
+        </Select>
       );
       const trigger = screen.getByRole('combobox', { name: 'Protocol' }).element().getBoundingClientRect();
       const clear = screen.getByRole('button', { name: 'Clear' }).element().getBoundingClientRect();
@@ -255,7 +255,7 @@ describe('Select', () => {
           <SelectContent>
             <SelectItem value="HTTP">HTTP</SelectItem>
           </SelectContent>
-        </Select>,
+        </Select>
       );
       await expect.element(screen.getByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
     });
@@ -269,7 +269,7 @@ describe('Select', () => {
           <SelectContent>
             <SelectItem value="HTTP">HTTP</SelectItem>
           </SelectContent>
-        </Select>,
+        </Select>
       );
       await userEvent.click(screen.getByRole('combobox'));
       await userEvent.click(page.getByRole('option', { name: 'HTTP' }));
@@ -286,7 +286,7 @@ describe('Select', () => {
           <SelectContent>
             <SelectItem value="HTTP">HTTP</SelectItem>
           </SelectContent>
-        </Select>,
+        </Select>
       );
       const trigger = screen.getByRole('combobox');
       await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
@@ -306,7 +306,7 @@ describe('Select', () => {
           <SelectContent>
             <SelectItem value="HTTP">HTTP</SelectItem>
           </SelectContent>
-        </Select>,
+        </Select>
       );
       await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
       expect(values).toEqual([[]]);
@@ -321,7 +321,7 @@ describe('Select', () => {
           <SelectContent>
             <SelectItem value="HTTP">HTTP</SelectItem>
           </SelectContent>
-        </Select>,
+        </Select>
       );
       await expect.element(screen.getByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
     });
@@ -335,7 +335,7 @@ describe('Select', () => {
           <SelectContent>
             <SelectItem value="HTTP">HTTP</SelectItem>
           </SelectContent>
-        </Select>,
+        </Select>
       );
       await expect.element(screen.getByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
     });
@@ -349,7 +349,7 @@ describe('Select', () => {
           <SelectContent>
             <SelectItem value="HTTP">HTTP</SelectItem>
           </SelectContent>
-        </Select>,
+        </Select>
       );
       const trigger = screen.getByRole('combobox');
       await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
@@ -367,7 +367,7 @@ describe('Select', () => {
               <SelectItem value="HTTP">HTTP</SelectItem>
             </SelectContent>
           </Select>
-        </ConfigProvider>,
+        </ConfigProvider>
       );
       await expect.element(screen.getByRole('button', { name: '清除' })).toBeVisible();
     });
@@ -381,7 +381,7 @@ describe('Select', () => {
           <SelectContent>
             <SelectItem value="HTTP">HTTP</SelectItem>
           </SelectContent>
-        </Select>,
+        </Select>
       );
       await expect.element(screen.getByRole('button', { name: 'Reset' })).toBeVisible();
     });

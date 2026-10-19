@@ -1,15 +1,17 @@
 'use client';
 
+import { Separator } from '@/components/separator/separator';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip/tooltip';
 import { cn } from '@/lib/cn';
 import { cloneElement, useId } from 'react';
 import type { ComponentProps, MouseEvent, ReactElement, ReactNode } from 'react';
-import { Separator } from '@/components/separator/separator';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip/tooltip';
 
 export type SidebarProps = ComponentProps<'nav'>;
 
 function Sidebar({ className, ...props }: SidebarProps) {
-  return <nav className={cn('asu:w-[226px] asu:bg-background asu:p-2 asu:pt-5', className)} {...props} data-slot="sidebar" />;
+  return (
+    <nav className={cn('asu:w-[226px] asu:bg-background asu:p-2 asu:pt-5', className)} {...props} data-slot="sidebar" />
+  );
 }
 
 export type SidebarGroupProps = ComponentProps<'div'> & {
@@ -27,7 +29,10 @@ function SidebarGroup({ label, separator = false, className, children, ...props 
       )}
       <div className={cn('asu:mb-2', className)} {...props} data-slot="sidebar-group">
         {label && (
-          <div className="asu:px-2 asu:py-2 asu:pl-4 asu:text-xs asu:text-muted-foreground" data-slot="sidebar-group-label">
+          <div
+            className="asu:px-2 asu:py-2 asu:pl-4 asu:text-xs asu:text-muted-foreground"
+            data-slot="sidebar-group-label"
+          >
             {label}
           </div>
         )}
@@ -118,11 +123,11 @@ function SidebarItem({
         active && 'asu:bg-sidebar-accent asu:font-medium',
         disabled && 'asu:opacity-50 asu:cursor-not-allowed',
         baseProps.className,
-        className,
+        className
       ),
       'data-slot': 'sidebar-item',
     },
-    content,
+    content
   );
 
   if (showReason) {

@@ -1,6 +1,6 @@
+import { Avatar } from './avatar';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Avatar } from './avatar';
 
 const VALID_PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
@@ -75,7 +75,12 @@ describe('Avatar', () => {
     };
     expect(await colour('Ada')).toBe(await colour('Ada'));
     expect(await colour('Ada')).toBe(await colour('  ada '));
-    const colours = new Set([await colour('Ada'), await colour('Grace'), await colour('Linus'), await colour('Margaret')]);
+    const colours = new Set([
+      await colour('Ada'),
+      await colour('Grace'),
+      await colour('Linus'),
+      await colour('Margaret'),
+    ]);
     expect(colours.size).toBeGreaterThan(1);
   });
 

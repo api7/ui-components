@@ -1,7 +1,7 @@
+import { Pagination } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { Pagination } from '@api7/ui-components';
 
 interface PlaygroundArgs {
   pageIndex: number;
@@ -13,7 +13,14 @@ interface PlaygroundArgs {
 }
 
 /** Keeps its own page/size state so the story stays interactive; still reports every change to args. */
-function PaginationDemo({ pageIndex, pageSize, rowCount, pageSizeOptions, onPageIndexChange, onPageSizeChange }: PlaygroundArgs) {
+function PaginationDemo({
+  pageIndex,
+  pageSize,
+  rowCount,
+  pageSizeOptions,
+  onPageIndexChange,
+  onPageSizeChange,
+}: PlaygroundArgs) {
   const [state, setState] = useState({ pageIndex, pageSize });
   return (
     <Pagination
@@ -68,23 +75,58 @@ export const Variants: Story = {
     <div className="flex flex-col gap-6 p-6">
       <div>
         <p className="mb-1 text-sm font-medium text-muted-foreground">First page</p>
-        <Pagination label="First page pagination" pageIndex={0} pageSize={10} rowCount={200} onPageIndexChange={fn()} onPageSizeChange={fn()} />
+        <Pagination
+          label="First page pagination"
+          pageIndex={0}
+          pageSize={10}
+          rowCount={200}
+          onPageIndexChange={fn()}
+          onPageSizeChange={fn()}
+        />
       </div>
       <div>
         <p className="mb-1 text-sm font-medium text-muted-foreground">Middle page</p>
-        <Pagination label="Middle page pagination" pageIndex={9} pageSize={10} rowCount={200} onPageIndexChange={fn()} onPageSizeChange={fn()} />
+        <Pagination
+          label="Middle page pagination"
+          pageIndex={9}
+          pageSize={10}
+          rowCount={200}
+          onPageIndexChange={fn()}
+          onPageSizeChange={fn()}
+        />
       </div>
       <div>
         <p className="mb-1 text-sm font-medium text-muted-foreground">Last page</p>
-        <Pagination label="Last page pagination" pageIndex={19} pageSize={10} rowCount={200} onPageIndexChange={fn()} onPageSizeChange={fn()} />
+        <Pagination
+          label="Last page pagination"
+          pageIndex={19}
+          pageSize={10}
+          rowCount={200}
+          onPageIndexChange={fn()}
+          onPageSizeChange={fn()}
+        />
       </div>
       <div>
         <p className="mb-1 text-sm font-medium text-muted-foreground">Large page count</p>
-        <Pagination label="Large page count pagination" pageIndex={499} pageSize={10} rowCount={10000} onPageIndexChange={fn()} onPageSizeChange={fn()} />
+        <Pagination
+          label="Large page count pagination"
+          pageIndex={499}
+          pageSize={10}
+          rowCount={10000}
+          onPageIndexChange={fn()}
+          onPageSizeChange={fn()}
+        />
       </div>
       <div>
         <p className="mb-1 text-sm font-medium text-muted-foreground">Non-default page size</p>
-        <Pagination label="Non-default page size pagination" pageIndex={0} pageSize={50} rowCount={200} onPageIndexChange={fn()} onPageSizeChange={fn()} />
+        <Pagination
+          label="Non-default page size pagination"
+          pageIndex={0}
+          pageSize={50}
+          rowCount={200}
+          onPageIndexChange={fn()}
+          onPageSizeChange={fn()}
+        />
       </div>
     </div>
   ),

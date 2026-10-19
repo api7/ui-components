@@ -1,10 +1,10 @@
+import { createDataTableColumnHelper, DataTable, DataTableRowActions, type DataTableColumnDef } from './data-table';
+import { ConfigProvider } from '@/config/config-provider';
 import type { ColumnFiltersState, PaginationState, SortingState } from '@tanstack/react-table';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import { ConfigProvider } from '@/config/config-provider';
-import { createDataTableColumnHelper, DataTable, DataTableRowActions, type DataTableColumnDef } from './data-table';
 
 interface Row {
   id: string;
@@ -33,9 +33,7 @@ function required<T>(value: T | null | undefined): T {
 
 describe('DataTable', () => {
   it('renders columns and rows using getRowId', async () => {
-    const screen = await render(
-      <DataTable columns={columns} data={rows} getRowId={(row) => row.id} />,
-    );
+    const screen = await render(<DataTable columns={columns} data={rows} getRowId={(row) => row.id} />);
     await expect.element(screen.getByRole('columnheader', { name: 'Name' })).toBeVisible();
     await expect.element(screen.getByRole('columnheader', { name: 'Age' })).toBeVisible();
     await expect.element(screen.getByRole('columnheader', { name: 'Actions' })).toBeVisible();
@@ -90,10 +88,16 @@ describe('DataTable', () => {
     ];
     const routeColumns: DataTableColumnDef<Route>[] = [
       { id: 'name', accessorKey: 'name', header: 'Name' },
-      { id: 'updatedAt', accessorKey: 'updatedAt', header: 'Updated', cell: ({ getValue }) => getValue<Date>().getFullYear() },
+      {
+        id: 'updatedAt',
+        accessorKey: 'updatedAt',
+        header: 'Updated',
+        cell: ({ getValue }) => getValue<Date>().getFullYear(),
+      },
     ];
     const screen = await render(<DataTable columns={routeColumns} data={routes} getRowId={(row) => row.id} />);
-    const firstCells = () => [...screen.container.querySelectorAll('tbody tr')].map((row) => row.children[0]?.textContent);
+    const firstCells = () =>
+      [...screen.container.querySelectorAll('tbody tr')].map((row) => row.children[0]?.textContent);
     await userEvent.click(screen.getByRole('button', { name: 'Name', exact: true }));
     await expect.poll(firstCells).toEqual(['route-1', 'route-2', 'route-10']);
     await userEvent.click(screen.getByRole('button', { name: 'Updated', exact: true }));
@@ -103,7 +107,7 @@ describe('DataTable', () => {
   it('manualSorting only calls onSortingChange without reordering rows', async () => {
     const onSortingChange = vi.fn();
     const screen = await render(
-      <DataTable columns={columns} data={rows} manualSorting onSortingChange={onSortingChange} />,
+      <DataTable columns={columns} data={rows} manualSorting onSortingChange={onSortingChange} />
     );
     const sortButton = screen.getByRole('button', { name: 'Name' });
     await userEvent.click(sortButton);
@@ -127,7 +131,7 @@ describe('DataTable', () => {
     const sorting: SortingState = [{ id: 'name', desc: false }];
     const onSortingChange = vi.fn();
     const screen = await render(
-      <DataTable columns={columns} data={rows} sorting={sorting} onSortingChange={onSortingChange} />,
+      <DataTable columns={columns} data={rows} sorting={sorting} onSortingChange={onSortingChange} />
     );
     const nameHeader = screen.getByRole('columnheader', { name: 'Name' });
     await expect.element(nameHeader).toHaveAttribute('aria-sort', 'ascending');
@@ -185,9 +189,7 @@ describe('DataTable', () => {
   });
 
   it('renders the toolbar above the table', async () => {
-    const screen = await render(
-      <DataTable columns={columns} data={rows} toolbar={<input placeholder="Search" />} />,
-    );
+    const screen = await render(<DataTable columns={columns} data={rows} toolbar={<input placeholder="Search" />} />);
     const toolbar = screen.getByPlaceholder('Search').element();
     const table = required(screen.container.querySelector('[data-slot="table"]'));
     expect(toolbar.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -215,7 +217,7 @@ describe('DataTable pagination', () => {
   it('changes page size, resets to page 1, and reports the new pagination', async () => {
     const onPaginationChange = vi.fn();
     const screen = await render(
-      <DataTable columns={columns} data={makeRows(25)} onPaginationChange={onPaginationChange} />,
+      <DataTable columns={columns} data={makeRows(25)} onPaginationChange={onPaginationChange} />
     );
     await userEvent.click(screen.getByRole('combobox', { name: 'Rows per page' }));
     await expect.element(page.getByRole('listbox')).toBeVisible();
@@ -235,7 +237,7 @@ describe('DataTable pagination', () => {
         rowCount={100}
         pagination={{ pageIndex: 4, pageSize: 10 }}
         onPaginationChange={onPaginationChange}
-      />,
+      />
     );
     for (const row of pageRows) {
       await expect.element(screen.getByRole('cell', { name: row.name })).toBeVisible();
@@ -252,7 +254,7 @@ describe('DataTable pagination', () => {
         rowCount={20}
         pagination={{ pageIndex: 4, pageSize: 10 }}
         onPaginationChange={onPaginationChange}
-      />,
+      />
     );
     await expect.poll(() => onPaginationChange.mock.calls.at(-1)).toEqual([{ pageIndex: 1, pageSize: 10 }]);
     expect(onPaginationChange).toHaveBeenCalledTimes(1);
@@ -281,13 +283,15 @@ describe('DataTable pagination', () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN">
         <DataTable columns={columns} data={makeRows(25)} />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     await expect.element(screen.getByRole('navigation', { name: '分页' })).toBeInTheDocument();
   });
 
   it('passes paginationLabel to the pagination navigation', async () => {
-    const screen = await render(<DataTable columns={columns} data={makeRows(25)} paginationLabel="Routes pagination" />);
+    const screen = await render(
+      <DataTable columns={columns} data={makeRows(25)} paginationLabel="Routes pagination" />
+    );
     await expect.element(screen.getByRole('navigation', { name: 'Routes pagination' })).toBeInTheDocument();
   });
 
@@ -307,7 +311,7 @@ describe('DataTable pagination', () => {
           pagination={{ pageIndex: 0, pageSize: 10 }}
           onPaginationChange={vi.fn()}
         />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     expect(screen.container.textContent).toContain('1-10，共 1,000 条');
     await expect.element(screen.getByRole('combobox', { name: '每页条数' })).toHaveTextContent('10 条/页');
@@ -321,7 +325,7 @@ describe('DataTable pagination', () => {
 
   it('shows a pageSize outside pageSizeOptions in the page-size select', async () => {
     const screen = await render(
-      <DataTable columns={columns} data={makeRows(25)} defaultPagination={{ pageIndex: 0, pageSize: 15 }} />,
+      <DataTable columns={columns} data={makeRows(25)} defaultPagination={{ pageIndex: 0, pageSize: 15 }} />
     );
     await expect.element(screen.getByRole('combobox', { name: 'Rows per page' })).toHaveTextContent('15 / page');
   });
@@ -334,7 +338,7 @@ describe('DataTable pagination', () => {
         data={makeRows(25)}
         pagination={{ pageIndex: 1, pageSize: 10 }}
         onPaginationChange={onPaginationChange}
-      />,
+      />
     );
     await userEvent.click(screen.getByRole('button', { name: 'Name' }));
     expect(onPaginationChange).toHaveBeenCalledTimes(1);
@@ -349,7 +353,7 @@ describe('DataTable pagination', () => {
         data={makeRows(25)}
         pagination={{ pageIndex: 0, pageSize: 10 }}
         onPaginationChange={onPaginationChange}
-      />,
+      />
     );
     await userEvent.click(screen.getByRole('button', { name: 'Name' }));
     await expect.element(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'ascending');
@@ -359,7 +363,7 @@ describe('DataTable pagination', () => {
   it('does not call onPaginationChange when the current page button is clicked', async () => {
     const onPaginationChange = vi.fn();
     const screen = await render(
-      <DataTable columns={columns} data={makeRows(25)} onPaginationChange={onPaginationChange} />,
+      <DataTable columns={columns} data={makeRows(25)} onPaginationChange={onPaginationChange} />
     );
     await userEvent.click(screen.getByRole('button', { name: 'Page 1', exact: true }));
     await userEvent.click(screen.getByRole('button', { name: 'Page 2', exact: true }));
@@ -375,7 +379,12 @@ describe('DataTable pagination', () => {
       return <span>Nothing</span>;
     }
     const table = (data: Row[]) => (
-      <DataTable columns={columns} data={data} defaultPagination={{ pageIndex: 2, pageSize: 10 }} empty={<EmptyProbe />} />
+      <DataTable
+        columns={columns}
+        data={data}
+        defaultPagination={{ pageIndex: 2, pageSize: 10 }}
+        empty={<EmptyProbe />}
+      />
     );
     const screen = await render(table(makeRows(25)));
     await expect.element(screen.getByText('21-25 of 25')).toBeVisible();
@@ -393,7 +402,7 @@ describe('DataTable pagination', () => {
         data={makeRows(25)}
         pagination={{ pageIndex: 0, pageSize: 10 }}
         onPaginationChange={onPaginationChange}
-      />,
+      />
     );
     await screen.rerender(
       <DataTable
@@ -401,7 +410,7 @@ describe('DataTable pagination', () => {
         data={makeRows(25)}
         pagination={{ pageIndex: 0, pageSize: 10 }}
         onPaginationChange={onPaginationChange}
-      />,
+      />
     );
     expect(onPaginationChange).not.toHaveBeenCalled();
   });
@@ -475,13 +484,23 @@ describe('DataTable column filter', () => {
     it('has every default value checked and every row shown before anything is chosen', async () => {
       const screen = await render(<DataTable columns={withDefault} data={rows} getRowId={(row) => row.id} />);
       await userEvent.click(screen.getByRole('button', { name: 'Filter Name' }));
-      for (const name of ['Alice', 'Bob', 'Eve']) await expect.element(screen.getByRole('menuitemcheckbox', { name: new RegExp(name) })).toBeChecked();
+      for (const name of ['Alice', 'Bob', 'Eve'])
+        await expect.element(screen.getByRole('menuitemcheckbox', { name: new RegExp(name) })).toBeChecked();
       await expect.element(screen.getByRole('button', { name: 'Filter Name' })).toBeVisible();
     });
 
     it('filters when a value is unchecked', async () => {
       const onColumnFiltersChange = vi.fn();
-      const screen = await render(<DataTable columns={withDefault} data={rows} getRowId={(row) => row.id} manualFiltering columnFilters={[]} onColumnFiltersChange={onColumnFiltersChange} />);
+      const screen = await render(
+        <DataTable
+          columns={withDefault}
+          data={rows}
+          getRowId={(row) => row.id}
+          manualFiltering
+          columnFilters={[]}
+          onColumnFiltersChange={onColumnFiltersChange}
+        />
+      );
       await userEvent.click(screen.getByRole('button', { name: 'Filter Name' }));
       await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /Eve/ }));
       expect(onColumnFiltersChange).toHaveBeenLastCalledWith([{ id: 'name', value: ['Alice', 'Bob'] }]);
@@ -489,10 +508,18 @@ describe('DataTable column filter', () => {
 
     it('never lets the last checked value be unchecked', async () => {
       const screen = await render(
-        <DataTable columns={withDefault} data={rows} getRowId={(row) => row.id} columnFilters={[{ id: 'name', value: ['Bob'] }]} onColumnFiltersChange={() => undefined} />,
+        <DataTable
+          columns={withDefault}
+          data={rows}
+          getRowId={(row) => row.id}
+          columnFilters={[{ id: 'name', value: ['Bob'] }]}
+          onColumnFiltersChange={() => undefined}
+        />
       );
       await userEvent.click(screen.getByRole('button', { name: 'Filter Name, 1 selected' }));
-      await expect.element(screen.getByRole('menuitemcheckbox', { name: /Bob/ })).toHaveAttribute('aria-disabled', 'true');
+      await expect
+        .element(screen.getByRole('menuitemcheckbox', { name: /Bob/ }))
+        .toHaveAttribute('aria-disabled', 'true');
     });
 
     it('checks the default values again on Reset', async () => {
@@ -506,7 +533,14 @@ describe('DataTable column filter', () => {
   });
 
   it('counts only the rows that match for the pages of a table that filters itself', async () => {
-    const screen = await render(<DataTable columns={filterColumns} data={rows} getRowId={(row) => row.id} defaultPagination={{ pageIndex: 0, pageSize: 2 }} />);
+    const screen = await render(
+      <DataTable
+        columns={filterColumns}
+        data={rows}
+        getRowId={(row) => row.id}
+        defaultPagination={{ pageIndex: 0, pageSize: 2 }}
+      />
+    );
     await expect.element(screen.getByRole('button', { name: 'Page 3' })).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Filter Name' }));
     await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /Alice/ }));
@@ -525,7 +559,14 @@ describe('DataTable column filter', () => {
   it('with manualFiltering only reports the filters, and shows the page it is given', async () => {
     const onColumnFiltersChange = vi.fn();
     const screen = await render(
-      <DataTable columns={filterColumns} data={rows} getRowId={(row) => row.id} manualFiltering columnFilters={[]} onColumnFiltersChange={onColumnFiltersChange} />,
+      <DataTable
+        columns={filterColumns}
+        data={rows}
+        getRowId={(row) => row.id}
+        manualFiltering
+        columnFilters={[]}
+        onColumnFiltersChange={onColumnFiltersChange}
+      />
     );
     await userEvent.click(screen.getByRole('button', { name: 'Filter Name' }));
     await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /Eve/ }));
@@ -547,7 +588,7 @@ describe('DataTable column filter', () => {
         onPaginationChange={onPaginationChange}
         columnFilters={[]}
         onColumnFiltersChange={() => undefined}
-      />,
+      />
     );
     await userEvent.click(screen.getByRole('button', { name: 'Filter Name' }));
     await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /Eve/ }));
@@ -556,7 +597,13 @@ describe('DataTable column filter', () => {
 
   it('is controlled by the filters it is given', async () => {
     const screen = await render(
-      <DataTable columns={filterColumns} data={rows} getRowId={(row) => row.id} columnFilters={[{ id: 'name', value: ['Eve'] } as ColumnFiltersState[number]]} onColumnFiltersChange={() => undefined} />,
+      <DataTable
+        columns={filterColumns}
+        data={rows}
+        getRowId={(row) => row.id}
+        columnFilters={[{ id: 'name', value: ['Eve'] } as ColumnFiltersState[number]]}
+        onColumnFiltersChange={() => undefined}
+      />
     );
     await expect.element(screen.getByRole('button', { name: 'Filter Name, 1 selected' })).toBeVisible();
     expect(screen.getByRole('row').elements()).toHaveLength(2);
@@ -566,7 +613,7 @@ describe('DataTable column filter', () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN">
         <DataTable columns={filterColumns} data={rows} getRowId={(row) => row.id} />
-      </ConfigProvider>,
+      </ConfigProvider>
     );
     await expect.element(screen.getByRole('button', { name: '筛选Name' })).toBeVisible();
   });

@@ -1,8 +1,8 @@
+import { Checkbox } from './checkbox';
+import { Field, FieldLabel } from '@/components/field/field';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
-import { Field, FieldLabel } from '@/components/field/field';
-import { Checkbox } from './checkbox';
 
 describe('Checkbox', () => {
   it('toggles a labelled checkbox', async () => {
@@ -11,7 +11,7 @@ describe('Checkbox', () => {
         <FieldLabel>
           <Checkbox /> Enable plugin
         </FieldLabel>
-      </Field>,
+      </Field>
     );
     const checkbox = screen.getByRole('checkbox', { name: 'Enable plugin' });
     await expect.element(checkbox).not.toBeChecked();
@@ -25,7 +25,7 @@ describe('Checkbox', () => {
       <div>
         <Checkbox indeterminate readOnly aria-label="Select all" />
         <div data-testid="reference" className="asu:bg-primary" />
-      </div>,
+      </div>
     );
     const checkbox = screen.getByRole('checkbox', { name: 'Select all' });
     await expect.element(checkbox).toHaveAttribute('aria-checked', 'mixed');
@@ -44,7 +44,7 @@ describe('Checkbox', () => {
         <FieldLabel>
           <Checkbox disabled /> Enable plugin
         </FieldLabel>
-      </Field>,
+      </Field>
     );
     const checkboxEl = screen.getByRole('checkbox', { name: 'Enable plugin' }).element() as HTMLElement;
     let opacity = 1;

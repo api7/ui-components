@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Skeleton, type SkeletonProps } from '@api7/ui-components';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const PRESETS = ['text-line', 'avatar', 'card'] as const;
 type SkeletonPreset = (typeof PRESETS)[number];

@@ -1,8 +1,8 @@
+import { ANCHORS, FAMILIES, STEPS, palette } from './palette';
+import { buildScale } from './scale';
 import type { Color } from 'culori';
 import { oklch, parse, rgb } from 'culori';
 import { describe, expect, it } from 'vitest';
-import { ANCHORS, FAMILIES, STEPS, palette } from './palette';
-import { buildScale } from './scale';
 
 function parseColor(hex: string): Color {
   const color = parse(hex);
@@ -16,8 +16,7 @@ describe('buildScale', () => {
   it('returns all 11 steps as uppercase hex', () => {
     const scale = buildScale({ 500: '#808080' });
     expect(Object.keys(scale).map(Number)).toEqual([...STEPS]);
-    for (const hex of Object.values(scale))
-      expect(hex).toMatch(/^#[0-9A-F]{6}$/);
+    for (const hex of Object.values(scale)) expect(hex).toMatch(/^#[0-9A-F]{6}$/);
   });
 
   it('keeps anchors exactly', () => {
@@ -43,18 +42,14 @@ describe('buildScale', () => {
   });
 
   it('throws when anchors are not ordered from light to dark', () => {
-    expect(() => buildScale({ 100: '#111111', 700: '#EEEEEE' })).toThrow(
-      /lighter than/
-    );
+    expect(() => buildScale({ 100: '#111111', 700: '#EEEEEE' })).toThrow(/lighter than/);
   });
 });
 
 describe('palette', () => {
   it.each(FAMILIES)('%s keeps every legacy anchor', (family) => {
     for (const [step, hex] of Object.entries(ANCHORS[family])) {
-      expect(
-        palette[family][Number(step) as keyof (typeof palette)[typeof family]]
-      ).toBe(hex.toUpperCase());
+      expect(palette[family][Number(step) as keyof (typeof palette)[typeof family]]).toBe(hex.toUpperCase());
     }
   });
 

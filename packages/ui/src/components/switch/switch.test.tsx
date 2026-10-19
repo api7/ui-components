@@ -1,8 +1,8 @@
+import { Switch } from './switch';
+import { Field, FieldLabel } from '@/components/field/field';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
-import { Field, FieldLabel } from '@/components/field/field';
-import { Switch } from './switch';
 
 describe('Switch', () => {
   it('switches on and off', async () => {
@@ -11,7 +11,7 @@ describe('Switch', () => {
         <FieldLabel>
           <Switch size="sm" /> Enabled
         </FieldLabel>
-      </Field>,
+      </Field>
     );
     const toggle = screen.getByRole('switch', { name: 'Enabled' });
     await userEvent.click(toggle);
@@ -39,7 +39,7 @@ describe('Switch', () => {
           <FieldLabel>
             <Switch size={size} /> Enabled
           </FieldLabel>
-        </Field>,
+        </Field>
       );
       const toggle = screen.getByRole('switch', { name: 'Enabled' });
       const track = toggle.element() as HTMLElement;

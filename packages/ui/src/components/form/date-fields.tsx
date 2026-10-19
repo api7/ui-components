@@ -1,17 +1,17 @@
 'use client';
 
-import { lazy, Suspense, useRef } from 'react';
-import type { DateRange } from 'react-day-picker';
 import type { DatePickerProps, DateRangePickerProps } from '@/components/date-picker/date-picker';
 import { useFieldContext } from '@/components/form/form-context';
 import { FormItem, type FormItemProps } from '@/components/form/form-item';
 import { Skeleton } from '@/components/skeleton/skeleton';
+import { lazy, Suspense, useRef } from 'react';
+import type { DateRange } from 'react-day-picker';
 
 // The pickers pull in react-day-picker and date-fns, which most forms never render. Loading them
 // on demand keeps them out of the module graph a page needs to hydrate a form without date fields.
 const DatePicker = lazy(() => import('@/components/date-picker/date-picker').then((m) => ({ default: m.DatePicker })));
 const DateRangePicker = lazy(() =>
-  import('@/components/date-picker/date-picker').then((m) => ({ default: m.DateRangePicker })),
+  import('@/components/date-picker/date-picker').then((m) => ({ default: m.DateRangePicker }))
 );
 
 function PickerFallback() {

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { formatFieldErrors } from './errors';
+import { describe, expect, it } from 'vitest';
 
 describe('formatFieldErrors', () => {
   it('keeps strings and Standard Schema issue messages in order', () => {
@@ -9,8 +9,8 @@ describe('formatFieldErrors', () => {
     ]);
   });
   it('drops duplicates, empty values and unknown shapes', () => {
-    expect(
-      formatFieldErrors(['Required', undefined, '', null, 42, { code: 'x' }, { message: 3 }, 'Required']),
-    ).toEqual(['Required']);
+    expect(formatFieldErrors(['Required', undefined, '', null, 42, { code: 'x' }, { message: 3 }, 'Required'])).toEqual(
+      ['Required']
+    );
   });
 });
