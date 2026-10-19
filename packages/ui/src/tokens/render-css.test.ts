@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { FAMILIES, palette, STEPS } from './palette';
@@ -93,7 +93,7 @@ describe('renderStoryThemeCss', () => {
 
 const storyThemeFile = fileURLToPath(new URL('../../../storybook/.storybook/story-theme.css', import.meta.url));
 
-describe.skipIf(!existsSync(storyThemeFile))('packages/storybook/.storybook/story-theme.css', () => {
+describe('packages/storybook/.storybook/story-theme.css', () => {
   it('is up to date with the token data', () => {
     const file = storyThemeFile;
     expect(readFileSync(file, 'utf8')).toBe(renderStoryThemeCss(palette, themes));
