@@ -1,0 +1,29 @@
+# @api7/ui-components-storybook
+
+Storybook for `@api7/ui-components`. The package is private and is never published.
+
+## Stories use the public exports only
+
+A story imports the library the way an application does: from `@api7/ui-components`, `@api7/ui-components/form`, `@api7/ui-components/data-table`, `@api7/ui-components/tokens` and `@api7/ui-components/styles.css`. It never uses a source path or the `@/` alias. A story that needs something the library does not export is a signal that the export is missing, so fix the library instead of reaching into it. `test/public-imports.test.ts` fails when a story or a file in `.storybook` imports anything else.
+
+## Running
+
+The stories load the built library from `packages/ui/dist`, so build it first. `pnpm --filter @api7/ui-components-storybook dev` builds the library and starts Storybook on port 6006. To see library changes without restarting, run `pnpm --filter @api7/ui-components exec tsdown --watch` in a second terminal.
+
+`pnpm --filter @api7/ui-components-storybook build-storybook` writes the static site to `storybook-static`. CI runs it to prove the site builds. The site is not deployed.
+
+## Tests
+
+`vitest.config.ts` has two projects. `unit` runs `test/public-imports.test.ts`. `storybook` runs every story in headless Chromium as a test, including the `play` functions and the axe accessibility check (`a11y: { test: 'error' }`). Install the browser once with `pnpm --filter @api7/ui-components exec playwright install chromium`, and build the library before running the project.
+
+All stories in one Chromium process need more than 4 GB of memory. On a memory limited machine run the project in shards, for example `vitest run --project storybook --maxWorkers=1 --shard=1/6` for each of the six shards.
+
+## Adding a story
+
+Put it in `stories/components/<component>/<component>.stories.tsx`. Foundation pages (palette, semantic colors, radius, typography) live in `stories/foundations`. `.storybook/main.ts` lists the folders that make up each sidebar section, so a new folder under `stories/components` that should be a composite needs an entry there.
+
+`.storybook/story-theme.css` is generated from the token data by `pnpm --filter @api7/ui-components tokens`. Do not edit it by hand.
+
+## Pinned axe-core
+
+`pnpm-workspace.yaml` pins `axe-core` to 4.13.0. Version 4.14.0 reports `label-content-name-mismatch` on the Calendar day buttons, because their `aria-label` ("Tuesday, September 1st, 2026") does not contain the visible text. Remove the pin after the Calendar labels are fixed.
