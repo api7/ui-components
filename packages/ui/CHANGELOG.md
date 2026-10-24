@@ -1,5 +1,11 @@
 # @api7/ui-components
 
+## 0.2.1
+
+### Patch Changes
+
+- d66ac53: fix(ui): keep the focus of a Button inside InputGroup the same as when it stands alone
+
 ## 0.2.0
 
 ### Minor Changes
