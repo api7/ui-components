@@ -21,7 +21,7 @@ export const WithButton: Story = {
       <Input
         aria-label="Token"
         readOnly
-        defaultValue="a7pat-BoJNZU4MrIlrk04ncNsTdbVkMUP2PnFlQBOhuCbu4rQ"
+        defaultValue="a7pat-example-token-0000000000000000000000"
         className="font-mono"
       />
       <Button variant="outline">Copy</Button>
@@ -47,7 +47,7 @@ export const WithButtonInAddon: Story = {
       <Input
         aria-label="Token"
         readOnly
-        defaultValue="a7pat-BoJNZU4MrIlrk04ncNsTdbVkMUP2PnFlQBOhuCbu4rQ"
+        defaultValue="a7pat-example-token-0000000000000000000000"
         className="font-mono"
       />
       <InputGroupAddon>
