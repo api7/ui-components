@@ -1,5 +1,11 @@
 # @api7/ui-components
 
+## 0.2.0
+
+### Minor Changes
+
+- ede293e: feat(ui): add InputGroup and InputGroupAddon to join an input with a button or an addon, and a data-variant attribute on Button
+
 ## 0.1.1
 
 ### Patch Changes
