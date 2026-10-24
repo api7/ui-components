@@ -1,35 +1,36 @@
 'use client';
 
 import { cn } from '@/lib/cn';
-import { controlFocusWithin, controlSurface } from '@/lib/control';
 import type { ComponentProps } from 'react';
 
-// The group draws the one border, the one corner radius and the one focus ring, so the `Input` and the `Button` inside lose
-// their own. The rules select the children by `data-slot`, which keeps `Input` and `Button` unchanged when they stand alone.
-// A child has no height of its own and stretches over the inside of the border, so it never overflows it.
-const groupChildren = [
-  'asu:[&>[data-slot=input]]:h-auto asu:[&>[data-slot=input]]:flex-1 asu:[&>[data-slot=input]]:rounded-none asu:[&>[data-slot=input]]:border-0 asu:[&>[data-slot=input]]:bg-transparent asu:[&>[data-slot=input]]:focus-visible:ring-0',
-  // A button is separated from what is before it by one divider that has the colour of the border of the group.
-  'asu:[&>[data-slot=button]]:h-auto asu:[&>[data-slot=button]]:rounded-none asu:[&>[data-slot=button]]:border-input asu:[&>[data-slot=button]]:[border-width:0_0_0_1px]',
+// The parts keep their own border, hover and focus, so what answers the pointer or the keyboard is the part itself and not the
+// group. This is how Chakra joins an input and its addons. The input is positioned and its neighbours are not, so the input is
+// always painted over them and its whole border and ring show. A neighbour is pulled one pixel under the input and its border on
+// that side is transparent, so the border of the input is the divider. Only a part that has focus is raised, and the group is a
+// stacking context of its own, so the raise never reaches what is outside it. Only the outer corners of the group are round. The
+// rules select the parts by `data-slot`, which keeps `Input` and `Button` unchanged when they stand alone.
+// A button with a fill of its own is its own edge. At rest the border of the field toward it is transparent and the button is not
+// pulled under the field (the class names are written out, because Tailwind reads them from the source text), so no grey line crosses the fill. A field that has focus or is invalid keeps the whole border.
+const groupParts = [
+  'asu:isolate',
+  'asu:[&>[data-slot]]:h-auto asu:[&>[data-slot]]:rounded-none',
+  'asu:[&>[data-slot]:first-child]:rounded-l-sm asu:[&>[data-slot]:last-child]:rounded-r-sm asu:[&>[data-slot]:not(:first-child)]:-ml-px',
+  'asu:[&>[data-slot=input]]:relative asu:[&>[data-slot=input]]:flex-1 asu:[&>[data-slot=input]]:focus-visible:z-10',
+  'asu:[&>[data-slot=button]]:focus-visible:relative asu:[&>[data-slot=button]]:focus-visible:z-10',
+  'asu:[&>[data-slot=input]+[data-slot][data-slot]]:border-l-transparent asu:[&>[data-slot][data-slot]:has(+[data-slot=input])]:border-r-transparent',
+  'asu:[&>[data-slot=input]:not(:focus-visible):not([aria-invalid=true]):has(+[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive]))]:border-r-transparent asu:[&>[data-slot=input]+[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])]:ml-0',
+  // An outline button has the border colour and the focus of an input, so it reads as a part of the same control. A button with a
+  // fill of its own keeps its own border.
+  'asu:[&>[data-slot=button][data-variant=outline]]:border-input asu:[&>[data-slot=button][data-variant=outline]]:focus-visible:border-ring asu:[&>[data-slot=button][data-variant=outline]]:focus-visible:ring-ring/30',
 ].join(' ');
 
 export type InputGroupProps = ComponentProps<'div'>;
 
-/** Joins an `Input` and a `Button` or an `InputGroupAddon` into one control: one border, one focus ring, one divider. */
+/** Joins an `Input` and a `Button` or an `InputGroupAddon` into one control: they touch, share one divider, and each keeps its own hover and focus. */
 function InputGroup({ className, ...props }: InputGroupProps) {
   return (
     <div
-      className={cn(
-        controlSurface,
-        controlFocusWithin,
-        'asu:flex asu:h-8 asu:items-stretch asu:overflow-hidden',
-        // What the field inside is, the group shows: the invalid colour of the border and the ring, and the disabled background.
-        'asu:has-[[data-slot=input][aria-invalid=true]]:border-destructive asu:has-[[data-slot=input][data-invalid]]:border-destructive',
-        'asu:has-[[data-slot=input][aria-invalid=true]]:focus-within:ring-destructive/30 asu:has-[[data-slot=input][data-invalid]]:focus-within:ring-destructive/30',
-        'asu:has-[[data-slot=input]:disabled]:bg-muted',
-        groupChildren,
-        className
-      )}
+      className={cn('asu:flex asu:h-8 asu:w-full asu:items-stretch', groupParts, className)}
       {...props}
       data-slot="input-group"
     />
@@ -46,9 +47,9 @@ function InputGroupAddon({ className, ...props }: InputGroupAddonProps) {
   return (
     <div
       className={cn(
-        'asu:flex asu:shrink-0 asu:items-center asu:border-input asu:bg-muted asu:px-3 asu:text-sm asu:text-muted-foreground',
-        'asu:first:border-r asu:not-first:border-l',
-        'asu:[&_[data-slot=button]]:-mx-3 asu:[&_[data-slot=button]]:h-full asu:[&_[data-slot=button]]:rounded-none asu:[&_[data-slot=button]]:border-0 asu:[&_[data-slot=button]]:bg-transparent asu:[&_[data-slot=button]]:text-foreground asu:[&_[data-slot=button]]:hover:bg-accent',
+        'asu:flex asu:shrink-0 asu:items-center asu:border asu:border-input asu:bg-muted asu:px-3 asu:text-sm asu:text-muted-foreground',
+        // A button inside fills the block and loses its own surface. Its ring is drawn inside, because the block clips it.
+        'asu:overflow-hidden asu:[&_[data-slot=button]]:-mx-3 asu:[&_[data-slot=button]]:h-full asu:[&_[data-slot=button]]:rounded-none asu:[&_[data-slot=button]]:border-0 asu:[&_[data-slot=button]]:focus-visible:ring-inset asu:[&_[data-slot=button]]:focus-visible:ring-ring asu:[&_[data-slot=button]]:bg-transparent asu:[&_[data-slot=button]]:text-foreground asu:[&_[data-slot=button]]:hover:bg-accent',
         className
       )}
       {...props}

@@ -146,7 +146,7 @@ Validators are the ones of TanStack Form, so a function or a Standard Schema suc
 
 ## Joining a field and a button
 
-`InputGroup` joins an `Input` with a `Button` or an `InputGroupAddon` into one control. The group draws the single border, the corner radius and the focus ring, and a divider separates the parts, so the field and the button read as one. An `Input` and a `Button` that stand alone are not changed.
+`InputGroup` joins an `Input` with a `Button` or an `InputGroupAddon` into one control. The group draws the single border and the corner radius, and a divider separates the parts, so the field and the button read as one. The focus ring is not the group's: it frames only the part that has focus, the field or the button. An `Input` and a `Button` that stand alone are not changed.
 
 ```tsx
 import { Button, Input, InputGroup, InputGroupAddon } from '@api7/ui-components';
