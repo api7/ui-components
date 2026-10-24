@@ -144,6 +144,37 @@ export function NameForm({ onSave }: { onSave: (name: string) => void }) {
 
 Validators are the ones of TanStack Form, so a function or a Standard Schema such as a zod schema both work. A string returned by a validator is shown under the field.
 
+## Joining a field and a button
+
+`InputGroup` joins an `Input` with a `Button` or an `InputGroupAddon` into one control. The group draws the single border, the corner radius and the focus ring, and a divider separates the parts, so the field and the button read as one. An `Input` and a `Button` that stand alone are not changed.
+
+```tsx
+import { Button, Input, InputGroup, InputGroupAddon } from '@api7/ui-components';
+
+export function TokenField({ token, onCopy }: { token: string; onCopy: () => void }) {
+  return (
+    <InputGroup>
+      <Input aria-label="Token" readOnly value={token} />
+      <Button variant="outline" onClick={onCopy}>
+        Copy
+      </Button>
+    </InputGroup>
+  );
+}
+
+export function HostField() {
+  return (
+    <InputGroup>
+      <InputGroupAddon>https://</InputGroupAddon>
+      <Input aria-label="Host" />
+      <InputGroupAddon>.example.com</InputGroupAddon>
+    </InputGroup>
+  );
+}
+```
+
+The parts are the direct children of the group, in any order. An `InputGroupAddon` is a block with the muted background of the legacy console for text, an icon or a button, and a `Button` inside it loses its own surface. The group follows the field inside it: an invalid field (`aria-invalid`, or a `Field` that is invalid) gives the group the invalid border and ring, and a disabled field gives it the disabled background. The group is 32px high like an `Input`, and the children stretch over the inside of its border, so they take no height of their own. Put the group inside a `Field` and a `FieldLabel` labels the field in it as it does any `Input`.
+
 ## Theming
 
 Theme colors, radii and the font are CSS variables with the `--asu-` prefix, for example `--asu-primary`. Override them on `:root` to change the palette. Only a light theme ships. The stylesheet also reads `[data-theme=dark]`, so a dark palette can be supplied by an application that sets those variables on that selector.
