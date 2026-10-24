@@ -144,6 +144,37 @@ export function NameForm({ onSave }: { onSave: (name: string) => void }) {
 
 Validators are the ones of TanStack Form, so a function or a Standard Schema such as a zod schema both work. A string returned by a validator is shown under the field.
 
+## Joining a field and a button
+
+`InputGroup` joins an `Input` with a `Button` or an `InputGroupAddon` into one control. The group draws no border, ring or state of its own. Each part keeps its own border, hover, focus, invalid and disabled styling, and they touch with one divider between them, so the field and the button read as one. Only the outer corners of the group are round. An `Input` and a `Button` that stand alone are not changed.
+
+```tsx
+import { Button, Input, InputGroup, InputGroupAddon } from '@api7/ui-components';
+
+export function TokenField({ token, onCopy }: { token: string; onCopy: () => void }) {
+  return (
+    <InputGroup>
+      <Input aria-label="Token" readOnly value={token} />
+      <Button variant="outline" onClick={onCopy}>
+        Copy
+      </Button>
+    </InputGroup>
+  );
+}
+
+export function HostField() {
+  return (
+    <InputGroup>
+      <InputGroupAddon>https://</InputGroupAddon>
+      <Input aria-label="Host" />
+      <InputGroupAddon>.example.com</InputGroupAddon>
+    </InputGroup>
+  );
+}
+```
+
+The parts are the direct children of the group, in any order. An `InputGroupAddon` is a block with the muted background of the legacy console for text, an icon or a button, and a `Button` inside it loses its own surface. The state belongs to the part that has it: a focused field or button is framed alone, and an invalid field (`aria-invalid`, or a `Field` that is invalid) has the invalid border on the field only, as a disabled field has the disabled background on the field only. An outline button has the border colour and the focus of an input. A button with a fill (`primary`, `secondary` or `destructive`) keeps its own edge: at rest the border of the field toward it is transparent, so no line crosses the fill. The group is 32px high like an `Input`, and the parts stretch to that height, so they take no height of their own. Put the group inside a `Field` and a `FieldLabel` labels the field in it as it does any `Input`.
+
 ## Theming
 
 Theme colors, radii and the font are CSS variables with the `--asu-` prefix, for example `--asu-primary`. Override them on `:root` to change the palette. Only a light theme ships. The stylesheet also reads `[data-theme=dark]`, so a dark palette can be supplied by an application that sets those variables on that selector.

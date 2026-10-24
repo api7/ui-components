@@ -117,6 +117,12 @@ export {
 } from '@/components/drawer/drawer';
 export { Input, type InputProps } from '@/components/input/input';
 export {
+  InputGroup,
+  InputGroupAddon,
+  type InputGroupAddonProps,
+  type InputGroupProps,
+} from '@/components/input-group/input-group';
+export {
   Menu,
   MenuCheckboxItem,
   MenuContent,

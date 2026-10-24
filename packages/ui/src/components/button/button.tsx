@@ -64,6 +64,7 @@ function Button({
       aria-busy={loading || undefined}
       {...props}
       data-slot="button"
+      data-variant={variant === null ? undefined : (variant ?? 'primary')}
     >
       {loading && <LoaderCircle aria-hidden="true" className="asu:animate-spin" />}
       {loading && <span className="asu:sr-only">{`${loadingLabel ?? messages.button.loading} `}</span>}

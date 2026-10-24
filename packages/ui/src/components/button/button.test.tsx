@@ -11,6 +11,22 @@ describe('Button', () => {
     await expect.element(button).toHaveClass('asu:bg-primary', 'asu:h-8', 'asu:w-40');
   });
 
+  it('tells its variant in data-variant, primary when none is given', async () => {
+    const screen = await render(
+      <>
+        <Button>Save</Button>
+        <Button variant="outline">Cancel</Button>
+      </>
+    );
+    await expect.element(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('data-variant', 'primary');
+    await expect.element(screen.getByRole('button', { name: 'Cancel' })).toHaveAttribute('data-variant', 'outline');
+  });
+
+  it('leaves data-variant out when the variant is null, as the classes of the variant are', async () => {
+    const screen = await render(<Button variant={null}>Plain</Button>);
+    await expect.element(screen.getByRole('button', { name: 'Plain' })).not.toHaveAttribute('data-variant');
+  });
+
   it('applies variant and size', async () => {
     const screen = await render(
       <Button variant="destructive" size="lg">
