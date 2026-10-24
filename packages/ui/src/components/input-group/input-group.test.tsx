@@ -213,19 +213,64 @@ describe('InputGroup', () => {
     expect(style(group).isolation).toBe('isolate');
   });
 
-  it('frames the button alone when the button has focus', async () => {
+  it('shows no ring on a button that is clicked, as a button that stands alone does not', async () => {
+    const { button } = await renderGroup();
+    await userEvent.click(button);
+    expect(button.matches(':focus-visible')).toBe(false);
+    expect(ringWidth(button)).toBe(0);
+  });
+
+  it('rings a button that has keyboard focus on all four sides, over the field', async () => {
     const { group, input, button } = await renderGroup(
       <InputGroup>
         <Input aria-label="Search" />
         <Button variant="outline">Go</Button>
       </InputGroup>
     );
+    const rest = style(button).borderTopColor;
     await userEvent.click(input);
     await userEvent.tab();
+    expect(button.matches(':focus-visible')).toBe(true);
     expect(ringWidth(button)).toBe(2);
     expect(ringWidth(input)).toBe(0);
     expect(ringWidth(group)).toBe(0);
-    expect(style(button).borderTopColor).not.toBe(style(input).borderTopColor);
+    // The button is raised over the field, so the ring is whole on the side toward the field. The border of that side is an
+    // ordinary one while the button has focus, so the border of the field does not show through, and the border colour is the
+    // one of the button at rest.
+    expect(style(button).position).toBe('relative');
+    expect(Number(style(button).zIndex)).toBeGreaterThan(0);
+    await vi.waitFor(() => expect(style(button).borderLeftColor).toBe(rest));
+    expect(style(button).borderTopColor).toBe(rest);
+  });
+
+  it('rings a button with a fill that has keyboard focus over the field too', async () => {
+    const { input, button } = await renderGroup(
+      <InputGroup>
+        <Input aria-label="Search" />
+        <Button>Go</Button>
+      </InputGroup>
+    );
+    await userEvent.click(input);
+    await userEvent.tab();
+    expect(ringWidth(button)).toBe(2);
+    expect(style(button).position).toBe('relative');
+    expect(Number(style(button).zIndex)).toBeGreaterThan(0);
+  });
+
+  it('rings a button that comes first on all four sides as well', async () => {
+    const { input, button } = await renderGroup(
+      <InputGroup>
+        <Button variant="outline">Go</Button>
+        <Input aria-label="Search" />
+      </InputGroup>
+    );
+    const rest = style(button).borderTopColor;
+    await userEvent.click(input);
+    await userEvent.tab({ shift: true });
+    expect(button.matches(':focus-visible')).toBe(true);
+    expect(ringWidth(button)).toBe(2);
+    await vi.waitFor(() => expect(style(button).borderRightColor).toBe(rest));
+    expect(Number(style(button).zIndex)).toBeGreaterThan(0);
   });
 
   it('shows an invalid field with the invalid border on the field only', async () => {
