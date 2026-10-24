@@ -220,7 +220,7 @@ describe('InputGroup', () => {
     expect(ringWidth(button)).toBe(0);
   });
 
-  it('gives a button that has keyboard focus the focus it has when it stands alone, and nothing else changes', async () => {
+  it('rings a button that has keyboard focus on all four sides, over the field', async () => {
     const { group, input, button } = await renderGroup(
       <InputGroup>
         <Input aria-label="Search" />
@@ -234,11 +234,43 @@ describe('InputGroup', () => {
     expect(ringWidth(button)).toBe(2);
     expect(ringWidth(input)).toBe(0);
     expect(ringWidth(group)).toBe(0);
-    // The border of the button does not change, it is not raised over the field, and the border toward the field stays the
-    // transparent one, so the border of the field is still the divider.
+    // The button is raised over the field, so the ring is whole on the side toward the field. The border of that side is an
+    // ordinary one while the button has focus, so the border of the field does not show through, and the border colour is the
+    // one of the button at rest.
+    expect(style(button).position).toBe('relative');
+    expect(Number(style(button).zIndex)).toBeGreaterThan(0);
+    await vi.waitFor(() => expect(style(button).borderLeftColor).toBe(rest));
     expect(style(button).borderTopColor).toBe(rest);
-    expect(style(button).position).toBe('static');
-    expect(style(button).borderLeftColor).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('rings a button with a fill that has keyboard focus over the field too', async () => {
+    const { input, button } = await renderGroup(
+      <InputGroup>
+        <Input aria-label="Search" />
+        <Button>Go</Button>
+      </InputGroup>
+    );
+    await userEvent.click(input);
+    await userEvent.tab();
+    expect(ringWidth(button)).toBe(2);
+    expect(style(button).position).toBe('relative');
+    expect(Number(style(button).zIndex)).toBeGreaterThan(0);
+  });
+
+  it('rings a button that comes first on all four sides as well', async () => {
+    const { input, button } = await renderGroup(
+      <InputGroup>
+        <Button variant="outline">Go</Button>
+        <Input aria-label="Search" />
+      </InputGroup>
+    );
+    const rest = style(button).borderTopColor;
+    await userEvent.click(input);
+    await userEvent.tab({ shift: true });
+    expect(button.matches(':focus-visible')).toBe(true);
+    expect(ringWidth(button)).toBe(2);
+    await vi.waitFor(() => expect(style(button).borderRightColor).toBe(rest));
+    expect(Number(style(button).zIndex)).toBeGreaterThan(0);
   });
 
   it('shows an invalid field with the invalid border on the field only', async () => {
