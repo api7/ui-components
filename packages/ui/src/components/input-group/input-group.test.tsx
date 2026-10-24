@@ -213,19 +213,32 @@ describe('InputGroup', () => {
     expect(style(group).isolation).toBe('isolate');
   });
 
-  it('frames the button alone when the button has focus', async () => {
+  it('shows no ring on a button that is clicked, as a button that stands alone does not', async () => {
+    const { button } = await renderGroup();
+    await userEvent.click(button);
+    expect(button.matches(':focus-visible')).toBe(false);
+    expect(ringWidth(button)).toBe(0);
+  });
+
+  it('gives a button that has keyboard focus the focus it has when it stands alone, and nothing else changes', async () => {
     const { group, input, button } = await renderGroup(
       <InputGroup>
         <Input aria-label="Search" />
         <Button variant="outline">Go</Button>
       </InputGroup>
     );
+    const rest = style(button).borderTopColor;
     await userEvent.click(input);
     await userEvent.tab();
+    expect(button.matches(':focus-visible')).toBe(true);
     expect(ringWidth(button)).toBe(2);
     expect(ringWidth(input)).toBe(0);
     expect(ringWidth(group)).toBe(0);
-    expect(style(button).borderTopColor).not.toBe(style(input).borderTopColor);
+    // The border of the button does not change, it is not raised over the field, and the border toward the field stays the
+    // transparent one, so the border of the field is still the divider.
+    expect(style(button).borderTopColor).toBe(rest);
+    expect(style(button).position).toBe('static');
+    expect(style(button).borderLeftColor).toBe('rgba(0, 0, 0, 0)');
   });
 
   it('shows an invalid field with the invalid border on the field only', async () => {
