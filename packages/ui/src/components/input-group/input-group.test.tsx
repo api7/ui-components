@@ -78,6 +78,27 @@ describe('InputGroup', () => {
     expect(input.getBoundingClientRect().right).toBe(button.getBoundingClientRect().left);
   });
 
+  it('lets a button with a fill that comes first end where the field starts, with no border of the field across the fill', async () => {
+    const { input, button } = await renderGroup(
+      <InputGroup>
+        <Button>Search</Button>
+        <Input aria-label="Search" />
+      </InputGroup>
+    );
+    expect(style(input).borderLeftColor).toBe('rgba(0, 0, 0, 0)');
+    expect(button.getBoundingClientRect().right).toBe(input.getBoundingClientRect().left);
+  });
+
+  it('keeps the border of a button without a fill when it comes first', async () => {
+    const { input } = await renderGroup(
+      <InputGroup>
+        <Button variant={null}>Search</Button>
+        <Input aria-label="Search" />
+      </InputGroup>
+    );
+    expect(style(input).borderLeftColor).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
   it('keeps the whole border of a field that has focus next to a button with a fill', async () => {
     const { input } = await renderGroup(
       <InputGroup>

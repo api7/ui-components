@@ -146,7 +146,7 @@ Validators are the ones of TanStack Form, so a function or a Standard Schema suc
 
 ## Joining a field and a button
 
-`InputGroup` joins an `Input` with a `Button` or an `InputGroupAddon` into one control. The group draws the single border and the corner radius, and a divider separates the parts, so the field and the button read as one. The focus ring is not the group's: it frames only the part that has focus, the field or the button. An `Input` and a `Button` that stand alone are not changed.
+`InputGroup` joins an `Input` with a `Button` or an `InputGroupAddon` into one control. The group draws no border, ring or state of its own. Each part keeps its own border, hover, focus, invalid and disabled styling, and they touch with one divider between them, so the field and the button read as one. Only the outer corners of the group are round. An `Input` and a `Button` that stand alone are not changed.
 
 ```tsx
 import { Button, Input, InputGroup, InputGroupAddon } from '@api7/ui-components';
@@ -173,7 +173,7 @@ export function HostField() {
 }
 ```
 
-The parts are the direct children of the group, in any order. An `InputGroupAddon` is a block with the muted background of the legacy console for text, an icon or a button, and a `Button` inside it loses its own surface. The group follows the field inside it: an invalid field (`aria-invalid`, or a `Field` that is invalid) gives the group the invalid border and ring, and a disabled field gives it the disabled background. The group is 32px high like an `Input`, and the children stretch over the inside of its border, so they take no height of their own. Put the group inside a `Field` and a `FieldLabel` labels the field in it as it does any `Input`.
+The parts are the direct children of the group, in any order. An `InputGroupAddon` is a block with the muted background of the legacy console for text, an icon or a button, and a `Button` inside it loses its own surface. The state belongs to the part that has it: a focused field or button is framed alone, and an invalid field (`aria-invalid`, or a `Field` that is invalid) has the invalid border on the field only, as a disabled field has the disabled background on the field only. An outline button has the border colour and the focus of an input. A button with a fill (`primary`, `secondary` or `destructive`) keeps its own edge: at rest the border of the field toward it is transparent, so no line crosses the fill. The group is 32px high like an `Input`, and the parts stretch to that height, so they take no height of their own. Put the group inside a `Field` and a `FieldLabel` labels the field in it as it does any `Input`.
 
 ## Theming
 

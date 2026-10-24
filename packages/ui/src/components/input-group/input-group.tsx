@@ -9,8 +9,8 @@ import type { ComponentProps } from 'react';
 // that side is transparent, so the border of the input is the divider. Only a part that has focus is raised, and the group is a
 // stacking context of its own, so the raise never reaches what is outside it. Only the outer corners of the group are round. The
 // rules select the parts by `data-slot`, which keeps `Input` and `Button` unchanged when they stand alone.
-// A button with a fill of its own is its own edge. At rest the border of the field toward it is transparent and the button is not
-// pulled under the field (the class names are written out, because Tailwind reads them from the source text), so no grey line crosses the fill. A field that has focus or is invalid keeps the whole border.
+// A button with a fill of its own is its own edge. At rest the border of the field toward it is transparent, on either side, and the button
+// is not pulled under the field (the class names are written out, because Tailwind reads them from the source text), so no grey line crosses the fill. A field that has focus or is invalid keeps the whole border.
 const groupParts = [
   'asu:isolate',
   'asu:[&>[data-slot]]:h-auto asu:[&>[data-slot]]:rounded-none',
@@ -19,6 +19,7 @@ const groupParts = [
   'asu:[&>[data-slot=button]]:focus-visible:relative asu:[&>[data-slot=button]]:focus-visible:z-10',
   'asu:[&>[data-slot=input]+[data-slot][data-slot]]:border-l-transparent asu:[&>[data-slot][data-slot]:has(+[data-slot=input])]:border-r-transparent',
   'asu:[&>[data-slot=input]:not(:focus-visible):not([aria-invalid=true]):has(+[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive]))]:border-r-transparent asu:[&>[data-slot=input]+[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])]:ml-0',
+  'asu:[&>[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])+[data-slot=input]:not(:focus-visible):not([aria-invalid=true])]:border-l-transparent asu:[&>[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])+[data-slot=input]]:ml-0',
   // An outline button has the border colour and the focus of an input, so it reads as a part of the same control. A button with a
   // fill of its own keeps its own border.
   'asu:[&>[data-slot=button][data-variant=outline]]:border-input asu:[&>[data-slot=button][data-variant=outline]]:focus-visible:border-ring asu:[&>[data-slot=button][data-variant=outline]]:focus-visible:ring-ring/30',

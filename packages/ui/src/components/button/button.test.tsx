@@ -22,6 +22,11 @@ describe('Button', () => {
     await expect.element(screen.getByRole('button', { name: 'Cancel' })).toHaveAttribute('data-variant', 'outline');
   });
 
+  it('leaves data-variant out when the variant is null, as the classes of the variant are', async () => {
+    const screen = await render(<Button variant={null}>Plain</Button>);
+    await expect.element(screen.getByRole('button', { name: 'Plain' })).not.toHaveAttribute('data-variant');
+  });
+
   it('applies variant and size', async () => {
     const screen = await render(
       <Button variant="destructive" size="lg">
