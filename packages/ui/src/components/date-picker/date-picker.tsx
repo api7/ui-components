@@ -192,8 +192,8 @@ export interface DateRangePickerProps {
   formatDate?: (date: Date) => string;
   /** Extra props forwarded to the underlying range Calendar (e.g. `disabled` dates, `captionLayout`). */
   calendarProps?: Omit<CalendarProps, 'mode' | 'selected' | 'onSelect' | 'numberOfMonths'>;
-  /** `true` renders the built-in legacy console presets; an array renders custom ones. Omit to render none. */
-  presets?: boolean | DateRangePreset[];
+  /** Ranges listed beside the calendar. Omit to render none. */
+  presets?: DateRangePreset[];
   /** Applied to the trigger, like `DatePicker`. */
   className?: string;
 }
