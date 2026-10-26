@@ -224,7 +224,7 @@ export const Interactions: Story = {
       await userEvent.type(canvas.getByRole('textbox', { name: 'Port' }), '8080');
 
       await userEvent.click(canvas.getByRole('combobox', { name: 'Protocol' }));
-      await userEvent.click(body.getByRole('option', { name: 'HTTP' }));
+      await userEvent.click(await body.findByRole('option', { name: 'HTTP' }));
 
       await userEvent.click(canvas.getByRole('checkbox', { name: 'I have reviewed the configuration' }));
       await userEvent.click(canvas.getByRole('radio', { name: 'HTTP' }));
