@@ -1,8 +1,7 @@
 name: Deploy Storybook
 
-# Temporary: pull requests deploy too, to test the whole flow. Restore the push-only trigger afterwards.
+# Pull requests already build Storybook in ci.yml, so this workflow only runs once a change lands.
 on:
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
