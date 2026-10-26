@@ -42,7 +42,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 - `axe-core` is pinned to 4.13.0 in `pnpm-workspace.yaml`. Newer axe reports a real Calendar accessibility problem. Remove the pin only together with the fix.
 - `changeset init` is interactive and hangs without a TTY. Write `.changeset/*.md` by hand when needed.
 - The first Vite run after a lockfile change re-optimizes dependencies and can stall a browser test run once. Run it again.
-- The Version Packages pull request gets no automatic CI, because events caused by `GITHUB_TOKEN` do not start workflows. `release.yml` runs the tests before publishing, so do not add a personal access token for this.
+- The CI run of the Version Packages pull request waits for a manual approval on the pull request page, because the pull request is created with `GITHUB_TOKEN`. `release.yml` does not run the tests, `ci.yml` does on pull requests and on pushes to `main`, so do not add a personal access token for this.
 - npm publishing uses Trusted Publishing (OIDC). There is no `NPM_TOKEN`, and `setup-node` is deliberately used without `registry-url`.
 
 ## Writing
