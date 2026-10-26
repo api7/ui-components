@@ -113,7 +113,7 @@ describe('Button', () => {
       </a>
     );
     const link = screen.getByRole('link', { name: 'Docs' });
-    await expect.element(link).toHaveClass('asu:border-border');
+    await expect.element(link).toHaveClass('asu:border-input');
     await expect.element(screen.getByRole('button', { name: 'Docs' })).not.toBeInTheDocument();
   });
 

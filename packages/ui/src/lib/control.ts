@@ -8,10 +8,10 @@ export const controlSurface =
 
 // Focus ring for a control whose own element receives focus, such as Input or Textarea.
 export const controlFocus =
-  'asu:focus-visible:border-ring asu:focus-visible:ring-2 asu:focus-visible:ring-ring/30 asu:aria-invalid:focus-visible:ring-destructive/30 asu:data-invalid:focus-visible:ring-destructive/30';
+  'asu:focus-visible:border-ring asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40 asu:aria-invalid:focus-visible:ring-destructive/40 asu:data-invalid:focus-visible:ring-destructive/40';
 
 // Focus ring for a compound control whose focus lands on a nested element, so the ring is
 // drawn by the wrapper reacting to :focus-within instead, such as NumberField's group
 // wrapping its input and stepper buttons.
 export const controlFocusWithin =
-  'asu:focus-within:border-ring asu:focus-within:ring-2 asu:focus-within:ring-ring/30 asu:aria-invalid:focus-within:ring-destructive/30 asu:data-invalid:focus-within:ring-destructive/30';
+  'asu:focus-within:border-ring asu:focus-within:ring-2 asu:focus-within:ring-ring/40 asu:aria-invalid:focus-within:ring-destructive/40 asu:data-invalid:focus-within:ring-destructive/40';
