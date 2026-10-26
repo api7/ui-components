@@ -30,7 +30,7 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @api7/ui-components exec playwright install --with-deps chromium
+      - run: pnpm --filter @api7/ui-components exec playwright install --with-deps chromium firefox
 
       - run: pnpm format
       - run: pnpm lint

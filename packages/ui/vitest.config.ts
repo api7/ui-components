@@ -40,7 +40,8 @@ export default defineConfig({
             // strictPort left at its default (false, scan on conflict) is used instead.
             api: { port: 15000, strictPort: false },
             provider: playwright(),
-            instances: [{ browser: 'chromium' }],
+            // Firefox runs only on CI, so a machine without it installed can still run the suite.
+            instances: process.env.CI ? [{ browser: 'chromium' }, { browser: 'firefox' }] : [{ browser: 'chromium' }],
           },
         },
       },
