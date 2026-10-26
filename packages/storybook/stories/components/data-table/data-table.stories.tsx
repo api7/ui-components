@@ -156,19 +156,20 @@ export const Variants: Story = {
 function ServerPaginationExample() {
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [loading, setLoading] = useState(false);
-  const [rows, setRows] = useState<RouteRow[]>(() => manyRoutes.slice(0, 10));
+  // The rows come with the pagination and sorting they were fetched for, so the table is loading
+  // exactly while those differ from the current ones.
+  const [loaded, setLoaded] = useState({ pagination, sorting, rows: manyRoutes.slice(0, 10) });
+  const loading = loaded.pagination !== pagination || loaded.sorting !== sorting;
+  const rows = loaded.rows;
 
   useEffect(() => {
-    setLoading(true);
     const sorted = sorting.length
       ? [...manyRoutes].sort((a, b) => (sorting[0].desc ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name)))
       : manyRoutes;
     const start = pagination.pageIndex * pagination.pageSize;
     // Simulates network latency; short enough to stay deterministic under the storybook test run.
     const timer = setTimeout(() => {
-      setRows(sorted.slice(start, start + pagination.pageSize));
-      setLoading(false);
+      setLoaded({ pagination, sorting, rows: sorted.slice(start, start + pagination.pageSize) });
     }, 50);
     return () => clearTimeout(timer);
   }, [pagination, sorting]);

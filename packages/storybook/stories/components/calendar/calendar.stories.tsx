@@ -1,6 +1,6 @@
 import { Calendar, type CalendarProps } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { expect, fn } from 'storybook/test';
 
 type DateArg = Date | number | undefined;
@@ -20,8 +20,6 @@ function PlaygroundCalendar(args: CalendarProps) {
     onSelect?: (value: unknown) => void;
   };
   const [selected, setSelected] = useState<unknown>();
-  // Reset the selection when the mode changes, since each mode expects a different value shape.
-  useEffect(() => setSelected(undefined), [rest.mode]);
   const calendarProps = {
     ...rest,
     selected,
@@ -41,7 +39,9 @@ function PlaygroundCalendar(args: CalendarProps) {
 const meta = {
   title: 'Calendar',
   component: Calendar,
-  render: (args) => <PlaygroundCalendar {...args} />,
+  // The key remounts the calendar when the mode changes, which resets the selection, since each mode
+  // expects a different value shape.
+  render: (args) => <PlaygroundCalendar key={args.mode} {...args} />,
   args: {
     mode: 'single',
     required: false,

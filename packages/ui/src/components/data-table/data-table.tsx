@@ -213,6 +213,9 @@ function DataTable<TData extends RowData>({
   useEffect(() => {
     if (hidePagination) return;
     if (matchedPageCount > 0 && paginationState.pageIndex >= matchedPageCount) {
+      // The row count comes from props, so no event handler can make this correction, and a controlled
+      // table must report it to its owner through `onPaginationChange`.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       handlePaginationChange({ ...paginationState, pageIndex: matchedPageCount - 1 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
