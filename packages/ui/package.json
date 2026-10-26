@@ -94,7 +94,7 @@
     "build": "tsdown && tailwindcss -i src/styles.css -o dist/styles.css --minify",
     "check-package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./styles.css",
     "typecheck": "tsc -b tsconfig.json",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "test": "vitest run --project unit --maxWorkers=2 && vitest run --project browser --maxWorkers=2",
     "tokens": "jiti scripts/generate-tokens.ts"
   }
