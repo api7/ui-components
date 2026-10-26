@@ -41,7 +41,6 @@ const FORBIDDEN = [
   new RegExp(`(?<![\\w-])asu:rounded-(?:${SIDES.join('|')})-(?:xs|lg|xl|[2-4]xl)(?![\\w-])`),
   new RegExp(`(?<![\\w-])asu:rounded-(?:${SIDES.join('|')})(?![\\w-])`),
   /(?<![\w-])asu:rounded-\[/,
-  /(?<![\w-])asu:dark:/,
   // shadcn's sidebar and chart tokens are not part of this theme; only the two sidebar tokens the
   // theme defines (sidebar-accent, sidebar-indicator) are allowed.
   /(?<![\w-])asu:(?:bg|text|border|ring)-(?:sidebar(?!-(?:accent|indicator)(?![\w-]))|chart)(?:-|\b)/,
@@ -51,6 +50,10 @@ const FORBIDDEN = [
 const RAW_PALETTE =
   /(?<![\w-])asu:(?:bg|text|border|ring|fill|stroke|outline)-(?:gray|slate|blue|green|red|yellow|orange|cyan|indigo|purple|pink)-\d/;
 
+// A dark variant may combine with semantic tokens anywhere, but a raw palette step behind it is Badge's alone.
+const RAW_PALETTE_DARK =
+  /(?<![\w-])asu:dark:(?:bg|text|border|ring|fill|stroke|outline)-(?:gray|slate|blue|green|red|yellow|orange|cyan|indigo|purple|pink)-\d/;
+
 describe('component class names', () => {
   it('scans a non-empty file list', () => {
     expect(scanned.length).toBeGreaterThan(0);
@@ -59,7 +62,10 @@ describe('component class names', () => {
   it.each(scanned.map(({ dir, file }) => [dir, file]))('%s/%s only uses classes defined by the theme', (dir, file) => {
     const source = readFileSync(join(dir, file), 'utf8');
     for (const pattern of FORBIDDEN) expect(source).not.toMatch(pattern);
-    if (file !== 'badge.tsx') expect(source).not.toMatch(RAW_PALETTE);
+    if (file !== 'badge.tsx') {
+      expect(source).not.toMatch(RAW_PALETTE);
+      expect(source).not.toMatch(RAW_PALETTE_DARK);
+    }
   });
 
   it('flags a forbidden bare rounded class', () => {
@@ -96,5 +102,16 @@ describe('component class names', () => {
     expect('asu:bg-blue-100').toMatch(RAW_PALETTE);
     expect('asu:text-red-700').toMatch(RAW_PALETTE);
     expect('asu:bg-primary').not.toMatch(RAW_PALETTE);
+  });
+
+  it('flags a raw palette class behind the dark variant outside Badge', () => {
+    expect('asu:dark:bg-blue-900').toMatch(RAW_PALETTE_DARK);
+    expect('asu:dark:text-red-300').toMatch(RAW_PALETTE_DARK);
+    expect('asu:dark:bg-input/30').not.toMatch(RAW_PALETTE_DARK);
+    expect('asu:dark:hover:bg-muted/50').not.toMatch(RAW_PALETTE_DARK);
+  });
+
+  it('allows the dark variant on semantic tokens', () => {
+    for (const rule of FORBIDDEN) expect('asu:dark:bg-input/30').not.toMatch(rule);
   });
 });
