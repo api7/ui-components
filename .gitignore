@@ -9,3 +9,5 @@ npm-debug.log*
 .vitest-attachments/
 __screenshots__/
 shadcn-scratch.css
+
+.superpowers/
