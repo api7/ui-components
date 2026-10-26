@@ -112,7 +112,7 @@ export function Pagination({
           disabled={currentPage <= 0}
           onClick={() => onPageIndexChange(currentPage - 1)}
           className={cn(
-            'asu:flex asu:size-6 asu:items-center asu:justify-center asu:rounded-sm asu:border asu:border-border asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
+            'asu:flex asu:size-6 asu:items-center asu:justify-center asu:rounded-sm asu:border asu:border-input asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
             currentPage <= 0 && 'asu:cursor-not-allowed asu:opacity-50'
           )}
           data-slot="pagination-previous"
@@ -152,7 +152,7 @@ export function Pagination({
           disabled={currentPage >= pageCount - 1}
           onClick={() => onPageIndexChange(currentPage + 1)}
           className={cn(
-            'asu:flex asu:size-6 asu:items-center asu:justify-center asu:rounded-sm asu:border asu:border-border asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
+            'asu:flex asu:size-6 asu:items-center asu:justify-center asu:rounded-sm asu:border asu:border-input asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
             currentPage >= pageCount - 1 && 'asu:cursor-not-allowed asu:opacity-50'
           )}
           data-slot="pagination-next"

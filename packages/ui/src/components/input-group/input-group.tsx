@@ -24,9 +24,8 @@ const groupParts = [
   'asu:[&>[data-slot=input]+[data-slot][data-slot]]:border-l-transparent asu:[&>[data-slot][data-slot]:has(+[data-slot=input])]:border-r-transparent',
   'asu:[&>[data-slot=input]:not(:focus-visible):not([aria-invalid=true]):has(+[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive]))]:border-r-transparent asu:[&>[data-slot=input]+[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])]:ml-0',
   'asu:[&>[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])+[data-slot=input]:not(:focus-visible):not([aria-invalid=true])]:border-l-transparent asu:[&>[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])+[data-slot=input]]:ml-0',
-  // An outline button has the border colour of an input, so it reads as a part of the same control, and it keeps that colour on the
-  // side toward the field while it has focus. A button with a fill keeps its own border.
-  'asu:[&>[data-slot=button][data-variant=outline]]:border-input',
+  // An outline button already has the border colour of an input, and it keeps that colour on the side toward the field while it has
+  // focus. A button with a fill keeps its own border.
   'asu:[&>[data-slot=input]+[data-slot=button][data-variant=outline]:focus-visible]:border-l-input asu:[&>[data-slot=button][data-variant=outline]:focus-visible:has(+[data-slot=input])]:border-r-input',
 ].join(' ');
 
