@@ -1,5 +1,11 @@
 # @api7/ui-components
 
+## 0.3.0
+
+### Minor Changes
+
+- 38ed88c: Move DateRangePicker presets into the popover
+
 ## 0.2.1
 
 ### Patch Changes
