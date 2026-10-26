@@ -78,7 +78,7 @@ describe('Menu', () => {
       </Menu>
     );
     void screen;
-    await expect.element(page.getByRole('menuitem', { name: 'Delete' })).toHaveClass(/asu:text-destructive/);
+    await expect.element(page.getByRole('menuitem', { name: 'Delete' })).toHaveClass(/asu:text-destructive-text/);
   });
 
   it('toggles a checkbox item and reports the change', async () => {

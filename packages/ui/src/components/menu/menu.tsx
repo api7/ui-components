@@ -10,7 +10,7 @@ type WithClassName<P> = Omit<P, 'className'> & { className?: string };
 const menuItemClassName =
   'asu:flex asu:h-13 asu:cursor-default asu:items-center asu:gap-2 asu:px-3 asu:text-sm asu:outline-none asu:select-none asu:data-highlighted:bg-accent asu:data-disabled:pointer-events-none asu:data-disabled:opacity-50 asu:[&_svg]:size-4 asu:[&_svg]:shrink-0';
 
-const destructiveItemClassName = 'asu:text-destructive asu:data-highlighted:bg-destructive-subtle';
+const destructiveItemClassName = 'asu:text-destructive-text asu:data-highlighted:bg-destructive-subtle';
 
 const Menu = MenuPrimitive.Root;
 

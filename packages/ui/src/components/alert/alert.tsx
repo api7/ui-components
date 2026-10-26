@@ -11,7 +11,7 @@ const alertVariants = cva(
         info: 'asu:bg-info-subtle asu:[&>svg]:text-info',
         success: 'asu:bg-success-subtle asu:[&>svg]:text-success',
         warning: 'asu:bg-warning-subtle asu:[&>svg]:text-warning',
-        destructive: 'asu:bg-destructive-subtle asu:[&>svg]:text-destructive',
+        destructive: 'asu:bg-destructive-subtle asu:[&>svg]:text-destructive-text',
       },
     },
     defaultVariants: { variant: 'info' },

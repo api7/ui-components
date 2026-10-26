@@ -30,7 +30,7 @@ export const TOAST_ICON_CLASSNAME: Record<ToastType, string> = {
   success: 'asu:text-success',
   info: 'asu:text-info',
   warning: 'asu:text-warning',
-  error: 'asu:text-destructive',
+  error: 'asu:text-destructive-text',
   loading: 'asu:text-info',
 };
 

@@ -67,7 +67,7 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
       >
         <Funnel
           aria-hidden="true"
-          className={active ? 'asu:text-primary asu:fill-current' : 'asu:text-muted-foreground'}
+          className={active ? 'asu:text-primary-text asu:fill-current' : 'asu:text-muted-foreground'}
         />
       </MenuTrigger>
       <MenuContent align="start" className="asu:min-w-48">

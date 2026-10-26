@@ -134,6 +134,7 @@
   --color-primary: var(--asu-primary);
   --color-primary-hover: var(--asu-primary-hover);
   --color-primary-foreground: var(--asu-primary-foreground);
+  --color-primary-text: var(--asu-primary-text);
   --color-secondary: var(--asu-secondary);
   --color-secondary-foreground: var(--asu-secondary-foreground);
   --color-muted: var(--asu-muted);
@@ -143,6 +144,7 @@
   --color-destructive: var(--asu-destructive);
   --color-destructive-hover: var(--asu-destructive-hover);
   --color-destructive-foreground: var(--asu-destructive-foreground);
+  --color-destructive-text: var(--asu-destructive-text);
   --color-destructive-subtle: var(--asu-destructive-subtle);
   --color-success: var(--asu-success);
   --color-success-foreground: var(--asu-success-foreground);

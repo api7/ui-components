@@ -91,4 +91,43 @@ describe('badge steps', () => {
   it('keeps the light steps the component has always used', () => {
     expect(BADGE_STEPS.light).toEqual({ background: 100, foreground: 700 });
   });
+
+  it('mirrors the light steps in dark so the fill is bright and the text pale', () => {
+    expect(BADGE_STEPS.dark).toEqual({ background: 700, foreground: 100 });
+  });
+});
+
+// `primary` and `destructive` are fills with their own foreground. Text and icons in those colors use
+// the `-text` tokens, which can differ from the fill when a dark surface needs a lighter color.
+describe('fill and text roles', () => {
+  it('checks the text tokens against every surface, not the fills', () => {
+    expect(TEXT_TOKENS).toContain('primary-text');
+    expect(TEXT_TOKENS).toContain('destructive-text');
+    expect(TEXT_TOKENS).not.toContain('primary');
+    expect(TEXT_TOKENS).not.toContain('destructive');
+  });
+
+  it('keeps the light text colors equal to the light fills', () => {
+    expect(themes.light['primary-text']).toBe(themes.light.primary);
+    expect(themes.light['destructive-text']).toBe(themes.light.destructive);
+  });
+
+  it('keeps the brand fills with white text in dark', () => {
+    expect(themes.dark.primary).toBe('blue-600');
+    expect(themes.dark['primary-foreground']).toBe('white');
+    expect(themes.dark.destructive).toBe('red-600');
+    expect(themes.dark['destructive-foreground']).toBe('white');
+  });
+
+  it('lightens the dark text colors until they read on a dark surface', () => {
+    expect(themes.dark['primary-text']).toBe('blue-400');
+    expect(themes.dark['destructive-text']).toBe('red-300');
+  });
+});
+
+describe('dark status fills', () => {
+  it.each(['info', 'success', 'warning', 'destructive'] as const)('%s-subtle uses the 800 step', (name) => {
+    const family = { info: 'blue', success: 'green', warning: 'orange', destructive: 'red' }[name];
+    expect(themes.dark[`${name}-subtle`]).toBe(`${family}-800`);
+  });
 });
