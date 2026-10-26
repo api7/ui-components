@@ -24,6 +24,12 @@ describe('storybook test projects', () => {
     expect(scripts.test).toContain('--project storybook-dark');
   });
 
+  it('themes the docs pages with the toolbar', () => {
+    const preview = read('../.storybook/preview.ts');
+    expect(preview).toContain('docs: { container: ThemedDocsContainer }');
+    expect(preview).toContain('themes.dark');
+  });
+
   it('gives the preview a theme toolbar that writes the attribute on <html>', () => {
     const preview = read('../.storybook/preview.ts');
     expect(preview).toContain('globalTypes');
