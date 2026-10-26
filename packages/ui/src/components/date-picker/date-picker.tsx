@@ -218,7 +218,9 @@ function DateRangePicker(props: DateRangePickerProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState<DateRange | undefined>(defaultValue);
   // The preset stays pressed only while the value is still the range it produced, so any other
   // change (a manual pick, a time edit or a new value from the parent) releases it.
-  const [presetSelection, setPresetSelection] = useState<{ index: number; range: DateRange } | undefined>(undefined);
+  const [presetSelection, setPresetSelection] = useState<
+    { index: number; label: string; range: DateRange } | undefined
+  >(undefined);
   // Controlled means the `value` prop is present at all, not merely non-undefined: a parent that
   // passes value={undefined} is still controlling the field (to the empty state), not opting out.
   const isControlled = 'value' in props;
@@ -270,7 +272,7 @@ function DateRangePicker(props: DateRangePickerProps) {
   const handlePresetClick = useCallback(
     (preset: DateRangePreset, index: number) => {
       const range = preset.getRange();
-      setPresetSelection({ index, range });
+      setPresetSelection({ index, label: preset.label, range });
       setValue(range);
       // A preset is a complete range, so choosing one applies it and leaves nothing more to pick.
       setOpen(false);
@@ -324,7 +326,10 @@ function DateRangePicker(props: DateRangePickerProps) {
               data-slot="date-range-picker-presets"
             >
               {presets.map((preset, index) => {
-                const isSelected = presetSelection?.index === index && isSameRange(presetSelection.range, currentValue);
+                const isSelected =
+                  presetSelection?.index === index &&
+                  presetSelection.label === preset.label &&
+                  isSameRange(presetSelection.range, currentValue);
                 return (
                   <button
                     key={index}

@@ -428,4 +428,35 @@ describe('DateRangePicker', () => {
     await expect.element(page.getByRole('button', { name: 'Same' }).nth(0)).toHaveAttribute('aria-pressed', 'false');
     await expect.element(page.getByRole('button', { name: 'Same' }).nth(1)).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('presses no preset after the parent reorders the presets, never a different one', async () => {
+    const A: DateRangePreset = {
+      label: 'Alpha',
+      getRange: () => ({ from: new Date(2026, 8, 1), to: new Date(2026, 8, 2) }),
+    };
+    const B: DateRangePreset = {
+      label: 'Beta',
+      getRange: () => ({ from: new Date(2026, 8, 3), to: new Date(2026, 8, 4) }),
+    };
+    function Reorderable() {
+      const [list, setList] = useState([A, B]);
+      return (
+        <>
+          <DateRangePicker presets={list} calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
+          <button type="button" onClick={() => setList([B, A])}>
+            Reverse
+          </button>
+        </>
+      );
+    }
+    const screen = await render(<Reorderable />);
+    const trigger = triggerOf(screen.container);
+    await openPopover(trigger);
+    await userEvent.click(page.getByRole('button', { name: 'Alpha' }));
+    await closedPopover();
+    await userEvent.click(screen.getByRole('button', { name: 'Reverse' }));
+    await openPopover(trigger);
+    await expect.element(page.getByRole('button', { name: 'Alpha' })).toHaveAttribute('aria-pressed', 'false');
+    await expect.element(page.getByRole('button', { name: 'Beta' })).toHaveAttribute('aria-pressed', 'false');
+  });
 });
