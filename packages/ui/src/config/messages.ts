@@ -44,13 +44,6 @@ export interface Messages {
     readonly endTime: string;
     /** Accessible name of DateRangePicker's preset button group. */
     readonly presetsLabel: string;
-    readonly presets: {
-      readonly lastHour: string;
-      readonly last12Hours: string;
-      readonly lastDay: string;
-      readonly last7Days: string;
-      readonly last30Days: string;
-    };
   };
 }
 
@@ -97,13 +90,6 @@ export const enUS: Messages = deepFreeze({
     startTime: 'Start time',
     endTime: 'End time',
     presetsLabel: 'Quick ranges',
-    presets: {
-      lastHour: 'Last 1 hour',
-      last12Hours: 'Last 12 hours',
-      lastDay: 'Last 1 day',
-      last7Days: 'Last 7 days',
-      last30Days: 'Last 30 days',
-    },
   },
 });
 
@@ -139,13 +125,6 @@ export const zhCN: Messages = deepFreeze({
     startTime: '开始时间',
     endTime: '结束时间',
     presetsLabel: '快捷区间',
-    presets: {
-      lastHour: '最近 1 小时',
-      last12Hours: '最近 12 小时',
-      lastDay: '最近 1 天',
-      last7Days: '最近 7 天',
-      last30Days: '最近 30 天',
-    },
   },
 });
 
