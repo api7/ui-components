@@ -104,9 +104,56 @@ const light: SemanticMap = {
   'sidebar-indicator': 'red-400',
 };
 
-// Dark values are not defined yet; the renderer emits a dark block only when
-// this key is present.
-export const themes: { light: SemanticMap; dark?: SemanticMap } = { light };
+// Dark surfaces step through the near-black end of gray, one step lighter per elevation. Accent
+// colors move to lighter palette steps so they stay readable on those surfaces, and their
+// foregrounds flip to the darkest gray. Borders and control outlines are translucent white so they
+// adapt to whichever surface they sit on.
+const dark: SemanticMap = {
+  background: 'gray-950',
+  foreground: 'gray-100',
+  card: 'gray-900',
+  'card-foreground': 'gray-100',
+  popover: 'gray-900',
+  'popover-foreground': 'gray-100',
+  primary: 'blue-400',
+  'primary-hover': 'blue-300',
+  'primary-foreground': 'gray-950',
+  secondary: 'gray-900',
+  'secondary-foreground': 'gray-100',
+  muted: 'gray-900',
+  'muted-foreground': 'gray-400',
+  accent: 'gray-900',
+  'accent-foreground': 'gray-100',
+  destructive: 'red-300',
+  'destructive-hover': 'red-200',
+  'destructive-foreground': 'gray-950',
+  'destructive-subtle': 'red-950',
+  success: 'green-500',
+  'success-foreground': 'green-300',
+  'success-subtle': 'green-950',
+  warning: 'orange-500',
+  'warning-foreground': 'orange-300',
+  'warning-subtle': 'orange-950',
+  info: 'blue-400',
+  'info-foreground': 'blue-300',
+  'info-subtle': 'blue-950',
+  border: 'white/10',
+  input: 'white/15',
+  ring: 'blue-400',
+  // Inverted against the page so the tooltip stays distinguishable from a dark surface.
+  tooltip: 'slate-100',
+  'tooltip-foreground': 'slate-950',
+  'table-header': 'slate-900',
+  'secondary-hover': 'gray-800',
+  'accent-hover': 'gray-800',
+  // Only carries foreground text, same as in the light theme.
+  'accent-selected': 'gray-700',
+  overlay: 'black/60',
+  'sidebar-accent': 'gray-800',
+  'sidebar-indicator': 'red-400',
+};
+
+export const themes: { light: SemanticMap; dark: SemanticMap } = { light, dark };
 
 export function resolveRef(ref: ColorRef, p: Palette = defaultPalette): string {
   const slash = ref.indexOf('/');

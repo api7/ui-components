@@ -1,4 +1,4 @@
-import type { Palette } from './palette';
+import type { Palette, Step } from './palette';
 import { FAMILIES, palette as defaultPalette } from './palette';
 import type { SemanticMap, SemanticToken } from './semantic';
 import { resolveRef } from './semantic';
@@ -85,6 +85,14 @@ export function semanticPairs(map: SemanticMap): ContrastPair[] {
   return SEMANTIC_PAIRS.map(([fg, bg]) => pair(`${fg} on ${bg}`, resolveRef(map[fg]), resolveRef(map[bg])));
 }
 
-export function badgePairs(p: Palette = defaultPalette): ContrastPair[] {
-  return FAMILIES.map((family) => pair(`badge ${family}`, p[family][700], p[family][100]));
+// Palette steps a Badge uses for its background and text. badge.tsx writes the matching classes in
+// full so Tailwind can see them, and badge.test.tsx checks the rendered colors against these steps.
+export const BADGE_STEPS: Record<'light' | 'dark', { background: Step; foreground: Step }> = {
+  light: { background: 100, foreground: 700 },
+  dark: { background: 900, foreground: 300 },
+};
+
+export function badgePairs(theme: 'light' | 'dark' = 'light', p: Palette = defaultPalette): ContrastPair[] {
+  const { background, foreground } = BADGE_STEPS[theme];
+  return FAMILIES.map((family) => pair(`badge ${family}`, p[family][foreground], p[family][background]));
 }
