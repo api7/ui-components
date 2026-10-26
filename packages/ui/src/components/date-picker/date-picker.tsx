@@ -3,12 +3,11 @@
 import { Calendar, type CalendarProps } from '@/components/calendar/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/popover/popover';
 import { useMessages } from '@/config/config-provider';
-import type { Messages } from '@/config/messages';
 import { cn } from '@/lib/cn';
 import { controlFocus, controlSurface } from '@/lib/control';
 import { Field as FieldPrimitive } from '@base-ui/react/field';
 import { CalendarIcon } from 'lucide-react';
-import { type FocusEventHandler, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type FocusEventHandler, useCallback, useState } from 'react';
 import type { DateRange } from 'react-day-picker';
 
 export type { DateRange } from 'react-day-picker';
@@ -176,23 +175,6 @@ export interface DateRangePreset {
   getRange: () => DateRange;
 }
 
-function hoursAgo(hours: number): DateRange {
-  const to = new Date();
-  const from = new Date(to.getTime() - hours * 60 * 60 * 1000);
-  return { from, to };
-}
-
-/** Legacy console presets; `getRange` is called at click time so each click reflects the current "now". */
-function builtinPresets(messages: Messages): DateRangePreset[] {
-  return [
-    { label: messages.datePicker.presets.lastHour, getRange: () => hoursAgo(1) },
-    { label: messages.datePicker.presets.last12Hours, getRange: () => hoursAgo(12) },
-    { label: messages.datePicker.presets.lastDay, getRange: () => hoursAgo(24) },
-    { label: messages.datePicker.presets.last7Days, getRange: () => hoursAgo(24 * 7) },
-    { label: messages.datePicker.presets.last30Days, getRange: () => hoursAgo(24 * 30) },
-  ];
-}
-
 export interface DateRangePickerProps {
   /** Controlled value. Passing the `value` key at all makes the picker controlled, so `value={undefined}` clears it. */
   value?: DateRange;
@@ -212,10 +194,11 @@ export interface DateRangePickerProps {
   calendarProps?: Omit<CalendarProps, 'mode' | 'selected' | 'onSelect' | 'numberOfMonths'>;
   /** `true` renders the built-in legacy console presets; an array renders custom ones. Omit to render none. */
   presets?: boolean | DateRangePreset[];
+  /** Applied to the trigger, like `DatePicker`. */
   className?: string;
 }
 
-/** Popover trigger + two-month range Calendar, with an optional connected preset button group. */
+/** Popover trigger + two-month range Calendar, with optional preset ranges listed beside the calendar. */
 function DateRangePicker(props: DateRangePickerProps) {
   const {
     value,
@@ -242,24 +225,7 @@ function DateRangePicker(props: DateRangePickerProps) {
   const currentValue = isControlled ? value : uncontrolledValue;
   const format = formatDate ?? ((date: Date) => defaultFormatDate(date, showTime));
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [triggerFieldDisabled, setTriggerFieldDisabled] = useState(false);
-  // The trigger picks up `data-disabled` from an enclosing `<Field disabled>` through
-  // FieldPrimitive.Control, and Base UI does not export the field context, so the presets read it
-  // back off the rendered trigger after every render. That is why this effect has no dependency
-  // list; a Field toggling `disabled` re-renders this component and the presets follow.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => {
-    const trigger = containerRef.current?.querySelector<HTMLElement>('[data-slot="popover-trigger"]');
-    setTriggerFieldDisabled(trigger?.hasAttribute('data-disabled') ?? false);
-  });
-  const presetsDisabled = disabled || triggerFieldDisabled;
-
-  const presetList = useMemo(() => {
-    if (presets === true) return builtinPresets(messages);
-    if (Array.isArray(presets)) return presets;
-    return undefined;
-  }, [presets, messages]);
+  const [open, setOpen] = useState(false);
 
   const setValue = useCallback(
     (next: DateRange | undefined) => {
@@ -306,6 +272,8 @@ function DateRangePicker(props: DateRangePickerProps) {
       const range = preset.getRange();
       setPresetSelection({ label: preset.label, range });
       setValue(range);
+      // A preset is a complete range, so choosing one applies it and leaves nothing more to pick.
+      setOpen(false);
     },
     [setValue]
   );
@@ -318,64 +286,64 @@ function DateRangePicker(props: DateRangePickerProps) {
     : undefined;
 
   return (
-    <div
-      ref={containerRef}
-      className={cn('asu:flex asu:items-center asu:gap-2', className)}
-      data-slot="date-range-picker"
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        onOpenChange?.(next);
+      }}
     >
-      {presetList && (
-        <div
-          role="group"
-          aria-label={messages.datePicker.presetsLabel}
-          className="asu:flex"
-          data-slot="date-range-picker-presets"
-        >
-          {presetList.map((preset, index) => {
-            const isSelected =
-              presetSelection?.label === preset.label && isSameRange(presetSelection.range, currentValue);
-            return (
-              <button
-                key={preset.label}
-                type="button"
-                aria-pressed={isSelected}
-                disabled={presetsDisabled}
-                onClick={() => handlePresetClick(preset)}
-                className={cn(
-                  'asu:h-8 asu:min-w-[75px] asu:border asu:border-border asu:px-3 asu:text-sm asu:text-foreground asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40 asu:disabled:cursor-not-allowed asu:disabled:opacity-50',
-                  index === 0 ? 'asu:rounded-l-sm' : 'asu:-ml-px',
-                  index === presetList.length - 1 && 'asu:rounded-r-sm',
-                  isSelected && 'asu:relative asu:z-10 asu:border-primary asu:text-primary'
-                )}
-                data-slot="date-range-picker-preset"
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      <Popover onOpenChange={(open) => onOpenChange?.(open)}>
-        <FieldPrimitive.Control
-          disabled={disabled}
-          render={
-            <PopoverTrigger
-              disabled={disabled}
-              onBlur={onBlur}
-              className={cn(
-                controlSurface,
-                controlFocus,
-                'asu:flex asu:h-8 asu:items-center asu:gap-2 asu:px-3 asu:text-left'
-              )}
+      <FieldPrimitive.Control
+        disabled={disabled}
+        render={
+          <PopoverTrigger
+            disabled={disabled}
+            onBlur={onBlur}
+            className={cn(
+              controlSurface,
+              controlFocus,
+              'asu:flex asu:h-8 asu:items-center asu:gap-2 asu:px-3 asu:text-left',
+              className
+            )}
+          >
+            <CalendarIcon className="asu:size-4 asu:shrink-0 asu:text-muted-foreground" />
+            <span className={cn('asu:min-w-0 asu:flex-1 asu:truncate', !displayText && 'asu:text-muted-foreground')}>
+              {displayText ?? resolvedPlaceholder}
+            </span>
+          </PopoverTrigger>
+        }
+      />
+      <PopoverContent aria-label={resolvedPlaceholder} className="asu:w-auto">
+        <div className="asu:flex asu:gap-3" data-slot="date-range-picker-content">
+          {presets && presets.length > 0 && (
+            <div
+              role="group"
+              aria-label={messages.datePicker.presetsLabel}
+              className="asu:flex asu:shrink-0 asu:flex-col asu:gap-1 asu:border-r asu:border-border asu:pr-3"
+              data-slot="date-range-picker-presets"
             >
-              <CalendarIcon className="asu:size-4 asu:shrink-0 asu:text-muted-foreground" />
-              <span className={cn('asu:min-w-0 asu:flex-1 asu:truncate', !displayText && 'asu:text-muted-foreground')}>
-                {displayText ?? resolvedPlaceholder}
-              </span>
-            </PopoverTrigger>
-          }
-        />
-        <PopoverContent aria-label={resolvedPlaceholder} className="asu:w-auto">
-          <div data-slot="date-range-picker-content">
+              {presets.map((preset) => {
+                const isSelected =
+                  presetSelection?.label === preset.label && isSameRange(presetSelection.range, currentValue);
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handlePresetClick(preset)}
+                    className={cn(
+                      'asu:h-8 asu:whitespace-nowrap asu:rounded-sm asu:px-3 asu:text-left asu:text-sm asu:text-foreground asu:outline-none asu:hover:bg-accent asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
+                      isSelected && 'asu:bg-accent asu:font-medium asu:text-primary'
+                    )}
+                    data-slot="date-range-picker-preset"
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div>
             {/* Opens on the month of the range start; calendarProps.defaultMonth still wins. */}
             <Calendar
               defaultMonth={currentValue?.from}
@@ -410,9 +378,9 @@ function DateRangePicker(props: DateRangePickerProps) {
               </div>
             )}
           </div>
-        </PopoverContent>
-      </Popover>
-    </div>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
 

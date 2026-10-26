@@ -9,6 +9,17 @@ import { page, userEvent } from 'vitest/browser';
 
 const SEPTEMBER_2026 = new Date(2026, 8, 1);
 
+function hoursAgo(hours: number): DateRange {
+  const to = new Date();
+  return { from: new Date(to.getTime() - hours * 60 * 60 * 1000), to };
+}
+
+const PRESETS: DateRangePreset[] = [
+  { label: 'Last 1 hour', getRange: () => hoursAgo(1) },
+  { label: 'Last 12 hours', getRange: () => hoursAgo(12) },
+  { label: 'Last 7 days', getRange: () => hoursAgo(24 * 7) },
+];
+
 function dayButton(isoDate: string): HTMLElement {
   const element = document.querySelector(`button[data-day="${isoDate}"]`);
   if (!element) throw new Error(`Expected a day button for ${isoDate}`);
@@ -27,6 +38,12 @@ async function openPopover(trigger: HTMLElement) {
   await expect
     .poll(() => document.querySelector('[data-slot="date-picker-content"], [data-slot="date-range-picker-content"]'))
     .toBeTruthy();
+}
+
+async function closedPopover() {
+  await expect
+    .poll(() => document.querySelector('[data-slot="date-picker-content"], [data-slot="date-range-picker-content"]'))
+    .toBeNull();
 }
 
 describe('DatePicker', () => {
@@ -196,7 +213,7 @@ describe('DateRangePicker', () => {
       const [value, setValue] = useState<DateRange | undefined>();
       return (
         <>
-          <DateRangePicker presets value={value} onValueChange={setValue} />
+          <DateRangePicker presets={PRESETS} value={value} onValueChange={setValue} />
           <button type="button" onClick={() => setValue({ from: new Date(2026, 0, 1), to: new Date(2026, 0, 2) })}>
             Reset to January
           </button>
@@ -204,12 +221,30 @@ describe('DateRangePicker', () => {
       );
     }
     const screen = await render(<ParentControlled />);
-    await expect.element(screen.getByRole('group', { name: 'Quick ranges' })).toBeInTheDocument();
-    const sevenDays = screen.getByRole('button', { name: 'Last 7 days' });
-    await userEvent.click(sevenDays);
-    await expect.element(sevenDays).toHaveAttribute('aria-pressed', 'true');
+    const trigger = triggerOf(screen.container);
+    await openPopover(trigger);
+    await expect.element(page.getByRole('group', { name: 'Quick ranges' })).toBeInTheDocument();
+    await userEvent.click(page.getByRole('button', { name: 'Last 7 days' }));
+    await closedPopover();
+    await openPopover(trigger);
+    await expect.element(page.getByRole('button', { name: 'Last 7 days' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.keyboard('{Escape}');
+    await closedPopover();
     await userEvent.click(screen.getByRole('button', { name: 'Reset to January' }));
-    await expect.element(sevenDays).toHaveAttribute('aria-pressed', 'false');
+    await openPopover(trigger);
+    await expect.element(page.getByRole('button', { name: 'Last 7 days' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('keeps the presets inside the popover, listed before the calendar', async () => {
+    const screen = await render(<DateRangePicker presets={PRESETS} calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />);
+    expect(screen.container.querySelector('[data-slot="date-range-picker-presets"]')).toBeNull();
+    await openPopover(triggerOf(screen.container));
+    const content = document.querySelector('[data-slot="date-range-picker-content"]') as HTMLElement;
+    const presets = content.querySelector('[data-slot="date-range-picker-presets"]') as HTMLElement;
+    expect(presets).toBeTruthy();
+    expect(presets.compareDocumentPosition(content.querySelector('[data-slot="calendar"]') as HTMLElement)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
   });
 
   it('shows the picked range joined with " ~ "', async () => {
@@ -264,50 +299,45 @@ describe('DateRangePicker', () => {
     await expect.element(screen.getByRole('button', { name: 'Window' })).toBeInTheDocument();
   });
 
-  it('disabled blocks the trigger and the preset buttons', async () => {
-    const screen = await render(<DateRangePicker presets disabled calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />);
-    await expect.element(screen.getByRole('button', { name: 'Last 1 hour' })).toBeDisabled();
-    await expect.element(screen.getByRole('button', { name: 'Pick a date range' })).toBeDisabled();
-  });
-
-  it('renders the five built-in presets from messages, with zh-CN text', async () => {
+  it('disabled blocks the trigger, so the presets cannot be reached', async () => {
     const screen = await render(
-      <ConfigProvider locale="zh-CN">
-        <DateRangePicker presets calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
-      </ConfigProvider>
+      <DateRangePicker presets={PRESETS} disabled calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
     );
-    for (const label of ['最近 1 小时', '最近 12 小时', '最近 1 天', '最近 7 天', '最近 30 天']) {
-      await expect.element(screen.getByRole('button', { name: label })).toBeInTheDocument();
-    }
+    await expect.element(screen.getByRole('button', { name: 'Pick a date range' })).toBeDisabled();
+    expect(document.querySelector('[data-slot="date-range-picker-presets"]')).toBeNull();
   });
 
-  it('clicking a preset sets a fresh range, marks it pressed, and clears on manual selection', async () => {
+  it('clicking a preset sets a fresh range, closes the popover, marks it pressed, and clears on manual selection', async () => {
     const onValueChange = vi.fn();
     const screen = await render(
-      <DateRangePicker presets calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />
+      <DateRangePicker
+        presets={PRESETS}
+        calendarProps={{ defaultMonth: SEPTEMBER_2026 }}
+        onValueChange={onValueChange}
+      />
     );
-    const sevenDays = screen.getByRole('button', { name: 'Last 7 days' });
-    await userEvent.click(sevenDays);
+    const trigger = triggerOf(screen.container);
+    await openPopover(trigger);
+    await userEvent.click(page.getByRole('button', { name: 'Last 7 days' }));
+    await closedPopover();
 
-    await expect.element(sevenDays).toHaveAttribute('aria-pressed', 'true');
     const firstRange = onValueChange.mock.calls.at(-1)?.[0] as DateRange;
     const diffMs = (firstRange.to as Date).getTime() - (firstRange.from as Date).getTime();
     expect(Math.abs(diffMs - 7 * 24 * 60 * 60 * 1000)).toBeLessThan(5000);
     expect(Math.abs(Date.now() - (firstRange.to as Date).getTime())).toBeLessThan(5000);
 
-    // Clicking the same preset again later recomputes "now" rather than replaying the first click's range.
-    await userEvent.click(sevenDays);
+    // Choosing the same preset again later recomputes "now" rather than replaying the first click's range.
+    await openPopover(trigger);
+    await expect.element(page.getByRole('button', { name: 'Last 7 days' })).toHaveAttribute('aria-pressed', 'true');
+    await expect.element(page.getByRole('button', { name: 'Last 1 hour' })).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(page.getByRole('button', { name: 'Last 7 days' }));
+    await closedPopover();
     const secondRange = onValueChange.mock.calls.at(-1)?.[0] as DateRange;
     expect((secondRange.to as Date).getTime()).toBeGreaterThan((firstRange.to as Date).getTime());
 
-    const other = screen.getByRole('button', { name: 'Last 1 hour' });
-    await expect.element(other).toHaveAttribute('aria-pressed', 'false');
-
-    const trigger = triggerOf(screen.container);
     await openPopover(trigger);
     await userEvent.click(dayButton('2026-09-10'));
-
-    await expect.element(sevenDays).toHaveAttribute('aria-pressed', 'false');
+    await expect.element(page.getByRole('button', { name: 'Last 7 days' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('accepts custom presets in place of the built-in list', async () => {
@@ -315,8 +345,9 @@ describe('DateRangePicker', () => {
       { label: 'Today only', getRange: () => ({ from: new Date(2026, 8, 27), to: new Date(2026, 8, 27) }) },
     ];
     const screen = await render(<DateRangePicker presets={custom} calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />);
-    await expect.element(screen.getByRole('button', { name: 'Today only' })).toBeInTheDocument();
-    await expect.element(screen.getByRole('button', { name: 'Last 1 hour' })).not.toBeInTheDocument();
+    await openPopover(triggerOf(screen.container));
+    await expect.element(page.getByRole('button', { name: 'Today only' })).toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Last 1 hour' })).not.toBeInTheDocument();
   });
 
   it('is controlled: internal range picks are ignored until the parent passes a new value', async () => {
@@ -351,10 +382,16 @@ describe('DateRangePicker', () => {
   it('a manual pick after the "Last 7 days" preset (no showTime) starts fresh at local midnight, never inverted', async () => {
     const onValueChange = vi.fn();
     const screen = await render(
-      <DateRangePicker presets calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onValueChange={onValueChange} />
+      <DateRangePicker
+        presets={PRESETS}
+        calendarProps={{ defaultMonth: SEPTEMBER_2026 }}
+        onValueChange={onValueChange}
+      />
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
     const trigger = triggerOf(screen.container);
+    await openPopover(trigger);
+    await userEvent.click(page.getByRole('button', { name: 'Last 7 days' }));
+    await closedPopover();
     await openPopover(trigger);
     await userEvent.click(dayButton('2026-09-15'));
     await userEvent.click(dayButton('2026-09-15'));
@@ -364,19 +401,5 @@ describe('DateRangePicker', () => {
     expect((range.to as Date).getHours()).toBe(0);
     expect((range.to as Date).getMinutes()).toBe(0);
     expect((range.from as Date).getTime()).toBeLessThanOrEqual((range.to as Date).getTime());
-  });
-
-  it('disables the preset buttons when the trigger is disabled by an enclosing <Field disabled>', async () => {
-    const screen = await render(
-      <Field disabled>
-        <DateRangePicker presets calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
-      </Field>
-    );
-    await expect.element(screen.getByRole('button', { name: 'Last 1 hour' })).toBeDisabled();
-    // The trigger itself picks up `data-disabled` (not the native `disabled` attribute) from the
-    // enclosing Field; the presets read that back to disable themselves.
-    await expect
-      .element(screen.getByRole('button', { name: 'Pick a date range' }))
-      .toHaveAttribute('data-disabled', '');
   });
 });
