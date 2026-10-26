@@ -38,6 +38,7 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
+    "wrangler": "4.152.0",
     "zod": "^4.6.5"
   }
 }

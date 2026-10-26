@@ -1,0 +1,8 @@
+{
+  "name": "ui",
+  "compatibility_date": "2026-10-26",
+  // The built Storybook is plain static files, so the Worker has no script of its own.
+  "assets": {
+    "directory": "./storybook-static",
+  },
+}

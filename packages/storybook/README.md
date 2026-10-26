@@ -10,7 +10,15 @@ A story imports the library the way an application does: from `@api7/ui-componen
 
 The stories load the built library from `packages/ui/dist`, so build it first. `pnpm --filter @api7/ui-components-storybook dev` builds the library and starts Storybook on port 6006. To see library changes without restarting, run `pnpm --filter @api7/ui-components exec tsdown --watch` in a second terminal.
 
-`pnpm --filter @api7/ui-components-storybook build-storybook` writes the static site to `storybook-static`. CI runs it to prove the site builds. The site is not deployed.
+`pnpm --filter @api7/ui-components-storybook build-storybook` writes the static site to `storybook-static`. CI runs it to prove the site builds.
+
+## Deploying
+
+The `Deploy Storybook` workflow (`.github/workflows/deploy-storybook.yml`) publishes `storybook-static` to the Cloudflare Worker `ui` on every push to `main`. It builds the library, builds Storybook, then runs `wrangler deploy` through `cloudflare/wrangler-action`. Pull requests do not run it, because `ci.yml` already builds Storybook for them.
+
+`wrangler.jsonc` holds the Worker name and points `assets.directory` at `storybook-static`, so the Worker has no script of its own. `wrangler` is a pinned devDependency of this package, which makes the action use that copy instead of installing one; the action cannot find `pnpm-lock.yaml` from this directory, so the workflow names `pnpm` as the package manager. The workflow reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the repository secrets.
+
+To check the configuration without uploading, build the library and Storybook, then run `pnpm exec wrangler deploy --dry-run` in this directory.
 
 ## Tests
 
