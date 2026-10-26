@@ -18,6 +18,8 @@ jobs:
   release:
     runs-on: ubicloud-standard-2
     timeout-minutes: 30
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +49,48 @@ jobs:
       # With pending changesets this opens or updates the Version Packages pull request. Without them
       # (the Version Packages pull request was just merged) it publishes to npm, pushes the tag and
       # creates the GitHub Release.
-      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+      - id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           publish-script: pnpm release
+
+  # The changesets step fails the release job unless the whole publish succeeded, so a published output
+  # of true means npm and the git tag are done. It is false while the Version Packages pull request is
+  # only being opened or updated, so the site always matches the latest npm version.
+  deploy-storybook:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubicloud-standard-2
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-storybook
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The pnpm version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The stories import the library from its build output, so the library is built first.
+      - run: pnpm --filter @api7/ui-components build
+      - run: pnpm --filter @api7/ui-components-storybook build-storybook
+
+      # wrangler is a devDependency of the storybook package, so the action uses that copy instead of
+      # installing one. The lock file is not in the working directory, hence the explicit package manager.
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: packages/storybook
+          packageManager: pnpm

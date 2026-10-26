@@ -14,7 +14,7 @@ The stories load the built library from `packages/ui/dist`, so build it first. `
 
 ## Deploying
 
-The `Deploy Storybook` workflow (`.github/workflows/deploy-storybook.yml`) publishes `storybook-static` to the Cloudflare Worker `ui` on every push to `main`. It builds the library, builds Storybook, then runs `wrangler deploy` through `cloudflare/wrangler-action`. Pull requests do not run it, because `ci.yml` already builds Storybook for them.
+The `deploy-storybook` job in the `Release` workflow (`.github/workflows/release.yml`) publishes `storybook-static` to the Cloudflare Worker `ui`. It needs the `release` job and runs only when that job's `published` output is `true`, which `changesets/action` sets only on the push that merges the Version Packages pull request and publishes to npm. Merging an ordinary change, or opening the Version Packages pull request, does not deploy. The job deploys the commit that was released, so the site matches the latest npm version. It builds the library, builds Storybook, then runs `wrangler deploy` through `cloudflare/wrangler-action`. There is no manual trigger, so to redeploy a version, re-run the failed `Release` run.
 
 `wrangler.jsonc` holds the Worker name and points `assets.directory` at `storybook-static`, so the Worker has no script of its own. `wrangler` is a pinned devDependency of this package, which makes the action use that copy instead of installing one; the action cannot find `pnpm-lock.yaml` from this directory, so the workflow names `pnpm` as the package manager. The workflow reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the repository secrets.
 
