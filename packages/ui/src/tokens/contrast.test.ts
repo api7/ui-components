@@ -1,6 +1,6 @@
 import { AA, BADGE_STEPS, SURFACE_TOKENS, TEXT_TOKENS, badgePairs, semanticPairs } from './contrast';
 import { FAMILIES } from './palette';
-import { SEMANTIC_TOKENS, resolveRef, themes } from './semantic';
+import { SEMANTIC_TOKENS, type SemanticToken, resolveRef, themes } from './semantic';
 import { describe, expect, it } from 'vitest';
 
 const THEMES = ['light', 'dark'] as const;
@@ -61,6 +61,29 @@ describe.each(THEMES)('%s theme contrast', (theme) => {
 
   it.each(badgePairs(theme).map((p) => [p.name, p] as const))('%s meets WCAG AA', (_name, pair) => {
     expect(pair.ratio).toBeGreaterThanOrEqual(AA);
+  });
+});
+
+// A state or a nested surface only reads when it differs from the surface it sits on. The text
+// contrast matrix cannot see this, so each pair that must differ is listed here.
+const MUST_DIFFER: ReadonlyArray<readonly [SemanticToken, SemanticToken]> = [
+  ['accent', 'popover'],
+  ['accent', 'card'],
+  ['accent', 'background'],
+  ['secondary', 'card'],
+  ['secondary', 'popover'],
+  ['muted', 'card'],
+  ['muted', 'popover'],
+  ['secondary-hover', 'secondary'],
+  ['accent-hover', 'accent'],
+  ['accent-hover', 'muted'],
+  ['accent-selected', 'accent-hover'],
+  ['sidebar-accent', 'background'],
+];
+
+describe.each(THEMES)('%s theme surfaces', (theme) => {
+  it.each(MUST_DIFFER)('%s differs from %s', (a, b) => {
+    expect(resolveRef(themes[theme][a])).not.toBe(resolveRef(themes[theme][b]));
   });
 });
 

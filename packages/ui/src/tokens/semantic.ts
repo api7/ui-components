@@ -104,16 +104,18 @@ const light: SemanticMap = {
   'sidebar-indicator': 'red-400',
 };
 
-// Dark surfaces step through the near-black end of gray, one step lighter per elevation. Accent
+// Dark mirrors the structure of light: the page, cards and popups share one surface, and the
+// secondary, muted and accent fills sit one step above it, so a highlighted menu item or a
+// secondary button still reads against the surface under it. Hovers go one step higher. Accent
 // colors move to lighter palette steps so they stay readable on those surfaces, and their
-// foregrounds flip to the darkest gray. Borders and control outlines are translucent white so they
-// adapt to whichever surface they sit on.
+// foregrounds flip to the darkest gray. Borders and control outlines are translucent white so
+// they adapt to whichever surface they sit on.
 const dark: SemanticMap = {
   background: 'gray-950',
   foreground: 'gray-100',
-  card: 'gray-900',
+  card: 'gray-950',
   'card-foreground': 'gray-100',
-  popover: 'gray-900',
+  popover: 'gray-950',
   'popover-foreground': 'gray-100',
   primary: 'blue-400',
   'primary-hover': 'blue-300',

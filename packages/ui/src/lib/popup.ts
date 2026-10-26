@@ -8,7 +8,7 @@ export const popupClassName =
 // Dropdown panel for Select and Combobox. Scrolls once its options exceed the legacy
 // console's 300px cap.
 export const listboxClassName =
-  'asu:max-h-[300px] asu:overflow-y-auto asu:rounded-sm asu:bg-muted asu:text-sm asu:shadow-md';
+  'asu:max-h-[300px] asu:overflow-y-auto asu:rounded-sm asu:bg-muted asu:text-sm asu:shadow-md asu:dark:ring-1 asu:dark:ring-border';
 
 // A single option row inside listboxClassName.
 export const listItemClassName =

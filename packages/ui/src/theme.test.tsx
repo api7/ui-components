@@ -204,7 +204,117 @@ describe('popups render in the theme of the document', () => {
   });
 });
 
+describe('state and layering cues in dark', () => {
+  it('shows the highlighted Menu item against the popup', async () => {
+    setRootTheme('dark');
+    await render(
+      <Menu>
+        <MenuTrigger>Open</MenuTrigger>
+        <MenuContent>
+          <MenuItem>Rename</MenuItem>
+          <MenuItem>Delete</MenuItem>
+        </MenuContent>
+      </Menu>
+    );
+    await userEvent.click(page.getByRole('button', { name: 'Open' }));
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => background('[data-slot=menu-content] [data-highlighted]')).not.toBeNull();
+    expect(background('[data-slot=menu-content] [data-highlighted]')).not.toBe(background('[data-slot=menu-content]'));
+  });
+
+  function ring(selector: string): string {
+    const element = document.querySelector(selector);
+    return element ? getComputedStyle(element).boxShadow : '';
+  }
+  const RING = '0px 0px 0px 1px';
+
+  it.each([
+    ['dialog', '[data-slot=dialog-content]'],
+    ['drawer', '[data-slot=drawer-content]'],
+  ])('rings the %s in dark and not in light', async (name, selector) => {
+    const tree =
+      name === 'dialog' ? (
+        <Dialog>
+          <DialogTrigger>Open</DialogTrigger>
+          <DialogContent>Body</DialogContent>
+        </Dialog>
+      ) : (
+        <Drawer>
+          <DrawerTrigger>Open</DrawerTrigger>
+          <DrawerContent>Body</DrawerContent>
+        </Drawer>
+      );
+    setRootTheme('dark');
+    await render(tree);
+    await userEvent.click(page.getByRole('button', { name: 'Open' }));
+    await expect.poll(() => ring(selector)).toContain(RING);
+    await userEvent.keyboard('{Escape}');
+    setRootTheme(null);
+    await userEvent.click(page.getByRole('button', { name: 'Open' }));
+    await expect.poll(() => document.querySelector(selector) !== null).toBe(true);
+    expect(ring(selector)).not.toContain(RING);
+  });
+
+  it('rings a Toast in dark and not in light', async () => {
+    setRootTheme('dark');
+    await render(<Toaster />);
+    toast.error('Failed');
+    await expect.poll(() => ring('[data-slot=toast]')).toContain(RING);
+    toast.dismiss();
+    setRootTheme(null);
+    toast.error('Failed again');
+    await expect.poll(() => document.querySelectorAll('[data-slot=toast]').length).toBeGreaterThan(0);
+    expect(ring('[data-slot=toast]')).not.toContain(RING);
+  });
+
+  it('rings a Select list in dark and not in light', async () => {
+    const tree = (
+      <Select>
+        <SelectTrigger>
+          <SelectValue placeholder="Choose" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+        </SelectContent>
+      </Select>
+    );
+    setRootTheme('dark');
+    await render(tree);
+    await userEvent.click(page.getByRole('combobox'));
+    await expect.poll(() => ring('[data-slot=select-content]')).toContain(RING);
+    await userEvent.keyboard('{Escape}');
+    setRootTheme(null);
+    await userEvent.click(page.getByRole('combobox'));
+    await expect.poll(() => document.querySelector('[data-slot=select-content]') !== null).toBe(true);
+    expect(ring('[data-slot=select-content]')).not.toContain(RING);
+  });
+});
+
 describe('a popup can carry its own theme', () => {
+  it('lets a Dialog override a dark document', async () => {
+    setRootTheme('dark');
+    await render(
+      <Dialog>
+        <DialogTrigger>Open</DialogTrigger>
+        <DialogContent data-theme="light">Body</DialogContent>
+      </Dialog>
+    );
+    await userEvent.click(page.getByRole('button', { name: 'Open' }));
+    await expect.poll(() => background('[data-slot=dialog-content]')).toBe(expected('light', 'background'));
+  });
+
+  it('lets a Drawer override a dark document', async () => {
+    setRootTheme('dark');
+    await render(
+      <Drawer>
+        <DrawerTrigger>Open</DrawerTrigger>
+        <DrawerContent data-theme="light">Body</DrawerContent>
+      </Drawer>
+    );
+    await userEvent.click(page.getByRole('button', { name: 'Open' }));
+    await expect.poll(() => background('[data-slot=drawer-content]')).toBe(expected('light', 'background'));
+  });
+
   it('lets a Popover override a dark document', async () => {
     setRootTheme('dark');
     await render(
