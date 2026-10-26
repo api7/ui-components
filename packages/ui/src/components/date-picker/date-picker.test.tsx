@@ -402,4 +402,30 @@ describe('DateRangePicker', () => {
     expect((range.to as Date).getMinutes()).toBe(0);
     expect((range.from as Date).getTime()).toBeLessThanOrEqual((range.to as Date).getTime());
   });
+
+  it('reports the close to onOpenChange when choosing a preset closes the popover', async () => {
+    const onOpenChange = vi.fn();
+    const screen = await render(
+      <DateRangePicker presets={PRESETS} calendarProps={{ defaultMonth: SEPTEMBER_2026 }} onOpenChange={onOpenChange} />
+    );
+    await openPopover(triggerOf(screen.container));
+    await userEvent.click(page.getByRole('button', { name: 'Last 7 days' }));
+    await closedPopover();
+    expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true, false]);
+  });
+
+  it('presses only the chosen preset when two presets share a label', async () => {
+    const twins: DateRangePreset[] = [
+      { label: 'Same', getRange: () => ({ from: new Date(2026, 8, 1), to: new Date(2026, 8, 2) }) },
+      { label: 'Same', getRange: () => ({ from: new Date(2026, 8, 1), to: new Date(2026, 8, 2) }) },
+    ];
+    const screen = await render(<DateRangePicker presets={twins} calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />);
+    const trigger = triggerOf(screen.container);
+    await openPopover(trigger);
+    await userEvent.click(page.getByRole('button', { name: 'Same' }).nth(1));
+    await closedPopover();
+    await openPopover(trigger);
+    await expect.element(page.getByRole('button', { name: 'Same' }).nth(0)).toHaveAttribute('aria-pressed', 'false');
+    await expect.element(page.getByRole('button', { name: 'Same' }).nth(1)).toHaveAttribute('aria-pressed', 'true');
+  });
 });

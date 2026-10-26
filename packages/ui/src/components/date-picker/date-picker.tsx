@@ -218,7 +218,7 @@ function DateRangePicker(props: DateRangePickerProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState<DateRange | undefined>(defaultValue);
   // The preset stays pressed only while the value is still the range it produced, so any other
   // change (a manual pick, a time edit or a new value from the parent) releases it.
-  const [presetSelection, setPresetSelection] = useState<{ label: string; range: DateRange } | undefined>(undefined);
+  const [presetSelection, setPresetSelection] = useState<{ index: number; range: DateRange } | undefined>(undefined);
   // Controlled means the `value` prop is present at all, not merely non-undefined: a parent that
   // passes value={undefined} is still controlling the field (to the empty state), not opting out.
   const isControlled = 'value' in props;
@@ -268,14 +268,15 @@ function DateRangePicker(props: DateRangePickerProps) {
   );
 
   const handlePresetClick = useCallback(
-    (preset: DateRangePreset) => {
+    (preset: DateRangePreset, index: number) => {
       const range = preset.getRange();
-      setPresetSelection({ label: preset.label, range });
+      setPresetSelection({ index, range });
       setValue(range);
       // A preset is a complete range, so choosing one applies it and leaves nothing more to pick.
       setOpen(false);
+      onOpenChange?.(false);
     },
-    [setValue]
+    [onOpenChange, setValue]
   );
 
   const resolvedPlaceholder = placeholder ?? messages.datePicker.rangePlaceholder;
@@ -322,15 +323,14 @@ function DateRangePicker(props: DateRangePickerProps) {
               className="asu:flex asu:shrink-0 asu:flex-col asu:gap-1 asu:border-r asu:border-border asu:pr-3"
               data-slot="date-range-picker-presets"
             >
-              {presets.map((preset) => {
-                const isSelected =
-                  presetSelection?.label === preset.label && isSameRange(presetSelection.range, currentValue);
+              {presets.map((preset, index) => {
+                const isSelected = presetSelection?.index === index && isSameRange(presetSelection.range, currentValue);
                 return (
                   <button
-                    key={preset.label}
+                    key={index}
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() => handlePresetClick(preset)}
+                    onClick={() => handlePresetClick(preset, index)}
                     className={cn(
                       'asu:h-8 asu:whitespace-nowrap asu:rounded-sm asu:px-3 asu:text-left asu:text-sm asu:text-foreground asu:outline-none asu:hover:bg-accent asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
                       isSelected && 'asu:bg-accent asu:font-medium asu:text-primary'
