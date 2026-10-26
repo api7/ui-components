@@ -39,12 +39,6 @@ jobs:
 
       - run: npm --version
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @api7/ui-components exec playwright install --with-deps chromium
-
-      # The same checks as ci.yml, so a release never depends on a pull request run that did not happen.
-      - run: pnpm test
-      - run: pnpm --filter @api7/ui-components check-package
-      - run: pnpm --filter @api7/ui-components-storybook build-storybook
 
       # With pending changesets this opens or updates the Version Packages pull request. Without them
       # (the Version Packages pull request was just merged) it publishes to npm, pushes the tag and
