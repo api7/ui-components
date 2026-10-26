@@ -338,7 +338,7 @@ function DateRangePicker(props: DateRangePickerProps) {
                     onClick={() => handlePresetClick(preset, index)}
                     className={cn(
                       'asu:h-8 asu:whitespace-nowrap asu:rounded-sm asu:px-3 asu:text-left asu:text-sm asu:text-foreground asu:outline-none asu:hover:bg-accent asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
-                      isSelected && 'asu:bg-accent asu:font-medium asu:text-primary'
+                      isSelected && 'asu:bg-accent asu:font-medium asu:text-primary-text'
                     )}
                     data-slot="date-range-picker-preset"
                   >

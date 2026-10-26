@@ -30,7 +30,7 @@ export const TOAST_ICON_CLASSNAME: Record<ToastType, string> = {
   success: 'asu:text-success',
   info: 'asu:text-info',
   warning: 'asu:text-warning',
-  error: 'asu:text-destructive',
+  error: 'asu:text-destructive-text',
   loading: 'asu:text-info',
 };
 
@@ -133,7 +133,7 @@ function ToastItem({ toast: toastObject }: { toast: ToastObject<object> }) {
     <ToastPrimitive.Root
       toast={toastObject}
       className={cn(
-        'asu:relative asu:flex asu:gap-2 asu:rounded-md asu:p-2 asu:pr-8 asu:text-sm asu:text-foreground asu:shadow-lg asu:data-limited:hidden',
+        'asu:relative asu:flex asu:gap-2 asu:rounded-md asu:p-2 asu:pr-8 asu:text-sm asu:text-foreground asu:shadow-lg asu:dark:ring-1 asu:dark:ring-border asu:data-limited:hidden',
         TOAST_BACKGROUND_CLASSNAME[type]
       )}
       data-slot="toast"

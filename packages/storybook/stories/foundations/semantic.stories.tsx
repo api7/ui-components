@@ -44,6 +44,14 @@ export const Semantic: StoryObj<typeof meta> = {
   args: { pairs: semanticPairs(themes.light) },
 };
 
+export const SemanticDark: StoryObj<typeof meta> = {
+  args: { pairs: semanticPairs(themes.dark) },
+};
+
 export const Badges: StoryObj<typeof meta> = {
-  args: { pairs: badgePairs() },
+  args: { pairs: badgePairs('light') },
+};
+
+export const BadgesDark: StoryObj<typeof meta> = {
+  args: { pairs: badgePairs('dark') },
 };

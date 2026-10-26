@@ -22,9 +22,13 @@ To check the configuration without uploading, build the library and Storybook, t
 
 ## Tests
 
-`vitest.config.ts` has two projects. `unit` runs `test/public-imports.test.ts`. `storybook` runs every story in headless Chromium as a test, including the `play` functions and the axe accessibility check (`a11y: { test: 'error' }`). Install the browser once with `pnpm --filter @api7/ui-components exec playwright install chromium`, and build the library before running the project.
+`vitest.config.ts` has three projects. `unit` runs the files in `test/`. `storybook-light` and `storybook-dark` run every story in headless Chromium as a test, including the `play` functions and the axe accessibility check (`a11y: { test: 'error' }`), once per theme. The two differ only in the `VITE_STORYBOOK_THEME` they set, which the preview uses as the initial value of its `theme` global, and the preview writes it to `data-theme` on `<html>`, the signal an application sets. `.storybook/vitest.setup.ts` fails a story whose page does not carry the theme of its project, so the dark project cannot test light by accident. `pnpm test` in this package runs all three. Install the browser once with `pnpm --filter @api7/ui-components exec playwright install chromium`, and build the library before running the projects.
 
-All stories in one Chromium process need more than 4 GB of memory. On a memory limited machine run the project in shards, for example `vitest run --project storybook --maxWorkers=1 --shard=1/6` for each of the six shards.
+All stories in one Chromium process need more than 4 GB of memory. On a memory limited machine run each storybook project in shards, for example `vitest run --project storybook-dark --maxWorkers=1 --shard=1/6` for each of the six shards, and the same for `storybook-light`. A story file name after the project runs only that file, for example `vitest run --project storybook-dark theme`.
+
+## Switching the theme
+
+The toolbar has a `Theme` item that switches the preview between light and dark, and the stories read their colors from the library's variables, so they follow it. `foundations/theme.stories.tsx` shows a dark page with a light region and a popup that carries its own theme.
 
 ## Adding a story
 

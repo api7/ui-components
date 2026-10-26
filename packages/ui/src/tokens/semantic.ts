@@ -16,6 +16,7 @@ export const SEMANTIC_TOKENS = [
   'primary',
   'primary-hover',
   'primary-foreground',
+  'primary-text',
   'secondary',
   'secondary-foreground',
   'muted',
@@ -25,6 +26,7 @@ export const SEMANTIC_TOKENS = [
   'destructive',
   'destructive-hover',
   'destructive-foreground',
+  'destructive-text',
   'destructive-subtle',
   'success',
   'success-foreground',
@@ -62,6 +64,8 @@ const light: SemanticMap = {
   primary: 'blue-600',
   'primary-hover': 'blue-700',
   'primary-foreground': 'white',
+  // Text and icons in the brand color. Equal to the fill in light, lighter than it in dark.
+  'primary-text': 'blue-600',
   secondary: 'gray-100',
   'secondary-foreground': 'gray-800',
   muted: 'gray-100',
@@ -71,6 +75,7 @@ const light: SemanticMap = {
   destructive: 'red-600',
   'destructive-hover': 'red-700',
   'destructive-foreground': 'white',
+  'destructive-text': 'red-600',
   'destructive-subtle': 'red-50',
   success: 'green-600',
   'success-foreground': 'green-700',
@@ -104,9 +109,60 @@ const light: SemanticMap = {
   'sidebar-indicator': 'red-400',
 };
 
-// Dark values are not defined yet; the renderer emits a dark block only when
-// this key is present.
-export const themes: { light: SemanticMap; dark?: SemanticMap } = { light };
+// Dark mirrors the structure of light: the page, cards and popups share one surface, and the
+// secondary, muted and accent fills sit one step above it, so a highlighted menu item or a
+// secondary button still reads against the surface under it. Hovers go one step higher. Accent
+// colors move to lighter palette steps so they stay readable on those surfaces, and their
+// foregrounds flip to the darkest gray. Borders and control outlines are translucent white so
+// they adapt to whichever surface they sit on.
+const dark: SemanticMap = {
+  background: 'gray-950',
+  foreground: 'gray-100',
+  card: 'gray-950',
+  'card-foreground': 'gray-100',
+  popover: 'gray-950',
+  'popover-foreground': 'gray-100',
+  primary: 'blue-600',
+  'primary-hover': 'blue-700',
+  'primary-foreground': 'white',
+  'primary-text': 'blue-400',
+  secondary: 'gray-900',
+  'secondary-foreground': 'gray-100',
+  muted: 'gray-900',
+  'muted-foreground': 'gray-400',
+  accent: 'gray-900',
+  'accent-foreground': 'gray-100',
+  destructive: 'red-600',
+  'destructive-hover': 'red-700',
+  'destructive-foreground': 'white',
+  'destructive-text': 'red-300',
+  'destructive-subtle': 'red-800',
+  success: 'green-500',
+  'success-foreground': 'green-300',
+  'success-subtle': 'green-800',
+  warning: 'orange-500',
+  'warning-foreground': 'orange-300',
+  'warning-subtle': 'orange-800',
+  info: 'blue-400',
+  'info-foreground': 'blue-300',
+  'info-subtle': 'blue-800',
+  border: 'white/10',
+  input: 'white/15',
+  ring: 'blue-400',
+  // Inverted against the page so the tooltip stays distinguishable from a dark surface.
+  tooltip: 'slate-100',
+  'tooltip-foreground': 'slate-950',
+  'table-header': 'slate-900',
+  'secondary-hover': 'gray-800',
+  'accent-hover': 'gray-800',
+  // Only carries foreground text, same as in the light theme.
+  'accent-selected': 'gray-700',
+  overlay: 'black/60',
+  'sidebar-accent': 'gray-800',
+  'sidebar-indicator': 'red-400',
+};
+
+export const themes: { light: SemanticMap; dark: SemanticMap } = { light, dark };
 
 export function resolveRef(ref: ColorRef, p: Palette = defaultPalette): string {
   const slash = ref.indexOf('/');

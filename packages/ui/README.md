@@ -177,7 +177,25 @@ The parts are the direct children of the group, in any order. An `InputGroupAddo
 
 ## Theming
 
-Theme colors, radii and the font are CSS variables with the `--asu-` prefix, for example `--asu-primary`. Override them on `:root` to change the palette. Only a light theme ships. The stylesheet also reads `[data-theme=dark]`, so a dark palette can be supplied by an application that sets those variables on that selector.
+Theme colors, radii and the font are CSS variables with the `--asu-` prefix, for example `--asu-primary`. The light values are defined on `:root, [data-theme=light]` and the dark values on `[data-theme=dark]`. To change the palette, override the variables on those selectors in a stylesheet that comes after the library stylesheet, because the selectors have the same specificity and the later rule wins.
+
+### Dark mode
+
+Set `data-theme="dark"` on `<html>` and every component renders dark, including popups, dialogs, drawers and toasts, because they are rendered into `<body>` and inherit from `<html>`. Without the attribute, or with any value other than `dark`, the light theme applies. Removing the attribute or changing its value restyles the page at once, there is no library state to keep in step.
+
+The library only reads the attribute. It never follows `prefers-color-scheme`, never stores anything and never writes to `document`, so an application without a dark design does not turn dark because a visitor's browser prefers it. Choosing the theme, remembering it and following the system, if the application wants that, are the application's job. With [next-themes](https://github.com/pacocoursey/next-themes) it is `<ThemeProvider attribute="data-theme" defaultTheme="light" enableSystem={false}>`, and the same works with any code that sets the attribute.
+
+`color-scheme` follows the theme as well, so scrollbars and native form controls match.
+
+#### A region with another theme
+
+`data-theme="light"` or `data-theme="dark"` on any element sets the color variables and the `color-scheme` of everything inside it, and the nearest ancestor wins, so a dark page can hold a light region and the other way round. This works for the color variables and for the `dark:` styles of components alike. The one case plain CSS cannot express is a dark element inside a light element inside a dark element: the innermost dark element is read as light in the `dark:` styles, though its variables are right.
+
+The attribute does not paint a background or a text color, so a region that should look like a page of its own needs `bg-background text-foreground` (or your own rules) on it. A popup is rendered into `<body>`, so it follows `<html>`, not the region that opened it. To theme a popup, put the attribute on the popup element itself (`<PopoverContent data-theme="light">`, which works for the content of Popover, Menu, Select, Combobox, Tooltip, Dialog and Drawer, because each passes its props to the popup element), or on an element inside the popup's content, which then applies to what it wraps.
+
+#### Writing dark styles in a component
+
+A component styles itself with semantic tokens, and each token has a light and a dark value, so most components need nothing for dark mode. When a dark theme needs a different treatment than a token swap, a component may add an `asu:dark:` class, and only together with semantic tokens (`asu:dark:bg-input/30`). A raw palette step behind `asu:dark:` is allowed only in `badge.tsx`, which is the one component that uses palette steps, and each Badge color has its steps for both themes in `BADGE_STEPS` in `src/tokens/contrast.ts`. A brand color has two tokens because a fill and a text color need different lightness in dark: `primary` and `destructive` are fills (with `primary-foreground` on top), while `primary-text` and `destructive-text` are for text and icons on a surface, such as the Button link variant, a selected Tab, error text or the destructive menu item. They equal the fill in light. Prefer a token to `asu:dark:` wherever the token can carry the difference. `src/theme-classes.test.ts` enforces these rules. The values of the dark tokens are in `src/tokens/semantic.ts`, and every text and surface pair of both themes is tested for WCAG AA in `src/tokens/contrast.test.ts`.
 
 `className` on a component is passed to its element for your own classes. The library's component rules are not placed in a cascade layer, so styles of yours that are in a layer, such as the utilities of Tailwind CSS, cannot override what a component already sets. Your own rules that are not in a layer compete by specificity and source order as usual, so import the library stylesheet first, as the quick start says, and use a selector that is specific enough.
 

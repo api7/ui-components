@@ -49,7 +49,7 @@ function FieldDescription({ className, ...props }: FieldDescriptionProps) {
 function FieldError({ className, ...props }: FieldErrorProps) {
   return (
     <FieldPrimitive.Error
-      className={cn('asu:text-sm asu:text-destructive', className)}
+      className={cn('asu:text-sm asu:text-destructive-text', className)}
       {...props}
       data-slot="field-error"
     />

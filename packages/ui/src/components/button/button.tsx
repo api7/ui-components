@@ -17,7 +17,7 @@ const buttonVariants = cva(
           'asu:border-input asu:bg-background asu:text-foreground asu:hover:bg-accent asu:hover:text-accent-foreground',
         ghost: 'asu:text-foreground asu:hover:bg-accent asu:hover:text-accent-foreground',
         destructive: 'asu:bg-destructive asu:text-destructive-foreground asu:hover:bg-destructive-hover',
-        link: 'asu:text-primary asu:underline-offset-4 asu:hover:underline',
+        link: 'asu:text-primary-text asu:underline-offset-4 asu:hover:underline',
       },
       size: {
         sm: 'asu:h-6 asu:px-2 asu:text-xs',

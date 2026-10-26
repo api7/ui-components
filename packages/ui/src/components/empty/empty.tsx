@@ -3,8 +3,8 @@ import { type VariantProps, cva } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 
 // The container follows the legacy console's empty card: a 3px dashed border,
-// content centered, 16px of vertical padding. The theme's border token is the
-// same #F0F0F0 the legacy card uses.
+// content centered, 16px of vertical padding. In the light theme the border token is
+// the same #F0F0F0 the legacy card uses.
 const emptyVariants = cva(
   'asu:flex asu:w-full asu:min-w-0 asu:flex-col asu:items-center asu:justify-center asu:gap-3 asu:rounded-sm asu:border-[3px] asu:border-dashed asu:border-border asu:px-4 asu:py-4 asu:text-center'
 );

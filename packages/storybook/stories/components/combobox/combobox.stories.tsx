@@ -229,12 +229,12 @@ export const Interactions: Story = {
       await userEvent.click(input);
       await userEvent.type(input, 'gR');
       await expect(body.findByRole('listbox')).resolves.toBeVisible();
-      await expect(body.getByRole('option', { name: 'gRPC' })).toBeVisible();
+      await expect(await body.findByRole('option', { name: 'gRPC' })).toBeVisible();
       await expect(body.queryByRole('option', { name: 'HTTP' })).not.toBeInTheDocument();
     });
 
     await step('Selecting the option fills the input and closes the popup', async () => {
-      await userEvent.click(body.getByRole('option', { name: 'gRPC' }));
+      await userEvent.click(await body.findByRole('option', { name: 'gRPC' }));
       await waitFor(() => expect(input).toHaveValue('gRPC'));
     });
 

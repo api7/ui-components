@@ -1,7 +1,22 @@
+import { AA, BADGE_STEPS } from '../../tokens/contrast';
+import { palette } from '../../tokens/palette';
 import { FAMILIES } from '../../tokens/types';
 import { Badge, badgeVariants } from './badge';
-import { describe, expect, it } from 'vitest';
+import { wcagContrast } from 'culori';
+import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
+
+function rgb(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function setRootTheme(value: string | null) {
+  if (value === null) document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', value);
+}
+
+afterEach(() => setRootTheme(null));
 
 describe('Badge', () => {
   it.each(FAMILIES)('maps %s to its 100/700 pair', async (family) => {
@@ -10,6 +25,52 @@ describe('Badge', () => {
     const badge = screen.container.querySelector('[data-slot="badge"]');
     expect(badge?.className).toContain(`asu:bg-${family}-100`);
     expect(badge?.className).toContain(`asu:text-${family}-700`);
+    expect(badge?.className).toContain(`asu:dark:bg-${family}-${BADGE_STEPS.dark.background}`);
+    expect(badge?.className).toContain(`asu:dark:text-${family}-${BADGE_STEPS.dark.foreground}`);
+  });
+
+  describe.each(['light', 'dark'] as const)('in the %s theme', (theme) => {
+    it.each(FAMILIES)('renders %s with its palette steps at WCAG AA', async (family) => {
+      setRootTheme(theme);
+      const screen = await render(<Badge color={family}>{family}</Badge>);
+      const style = getComputedStyle(screen.container.querySelector('[data-slot="badge"]')!);
+      expect(style.backgroundColor).toBe(rgb(palette[family][BADGE_STEPS[theme].background]));
+      expect(style.color).toBe(rgb(palette[family][BADGE_STEPS[theme].foreground]));
+      expect(wcagContrast(style.color, style.backgroundColor)).toBeGreaterThanOrEqual(AA);
+    });
+  });
+
+  describe('dark variant with nested themes', () => {
+    async function backgroundIn(root: string | null, wrap: (children: React.ReactNode) => React.ReactNode) {
+      setRootTheme(root);
+      const screen = await render(wrap(<Badge color="blue">blue</Badge>));
+      return getComputedStyle(screen.container.querySelector('[data-slot="badge"]')!).backgroundColor;
+    }
+    const light = rgb(palette.blue[BADGE_STEPS.light.background]);
+    const dark = rgb(palette.blue[BADGE_STEPS.dark.background]);
+
+    it('applies on a dark root', async () => {
+      expect(await backgroundIn('dark', (c) => c)).toBe(dark);
+    });
+
+    it('does not apply in a light region inside a dark page', async () => {
+      expect(await backgroundIn('dark', (c) => <div data-theme="light">{c}</div>)).toBe(light);
+    });
+
+    it('applies in a dark region inside a light page', async () => {
+      expect(await backgroundIn(null, (c) => <div data-theme="dark">{c}</div>)).toBe(dark);
+      expect(await backgroundIn('light', (c) => <div data-theme="dark">{c}</div>)).toBe(dark);
+    });
+
+    it('resolves a light region inside a dark region inside a light page', async () => {
+      expect(
+        await backgroundIn('light', (c) => (
+          <div data-theme="dark">
+            <div data-theme="light">{c}</div>
+          </div>
+        ))
+      ).toBe(light);
+    });
   });
 
   it('exposes badgeVariants as the same classes Badge renders internally', () => {

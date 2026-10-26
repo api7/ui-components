@@ -146,7 +146,7 @@ export const Interactions: Story = {
 
     await step('Changing the page size resets to page 1 and calls onPageSizeChange', async () => {
       await userEvent.click(canvas.getByRole('combobox', { name: 'Rows per page' }));
-      await userEvent.click(body.getByRole('option', { name: '20 / page' }));
+      await userEvent.click(await body.findByRole('option', { name: '20 / page' }));
       await expect(canvas.findByText('1-20 of 25')).resolves.toBeVisible();
       await waitFor(() => expect(args.onPageSizeChange).toHaveBeenCalledWith(20));
     });

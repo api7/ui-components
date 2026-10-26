@@ -20,7 +20,7 @@ describe('renderThemeCss', () => {
 
   it('maps semantic utilities to the asu-prefixed runtime variables', () => {
     expect(css).toContain('--color-primary: var(--asu-primary);');
-    expect(css).toMatch(/:root \{[^}]*--asu-primary: #065FD4;/);
+    expect(css).toMatch(/:root, \[data-theme=light\] \{[^}]*--asu-primary: #065FD4;/);
   });
 
   it('overrides the radius scale', () => {
@@ -29,14 +29,34 @@ describe('renderThemeCss', () => {
     expect(css).toContain('--radius-md: 4px;');
   });
 
-  it('registers the dark variant but emits no dark values yet', () => {
-    expect(css).toContain('@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));');
-    expect(css).not.toMatch(/\[data-theme=dark\] \{/);
+  it('registers a nearest-ancestor dark variant', () => {
+    expect(css).toContain(
+      '@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *):not(:where([data-theme=dark] [data-theme=light], [data-theme=dark] [data-theme=light] *)));'
+    );
   });
 
-  it('emits a dark block once dark values exist', () => {
-    const withDark = renderThemeCss(palette, { light: themes.light, dark: themes.light });
-    expect(withDark).toMatch(/\[data-theme=dark\] \{[^}]*--asu-primary: #065FD4;/);
+  it('emits the light block for the root and for [data-theme=light]', () => {
+    expect(css).toMatch(/:root, \[data-theme=light\] \{\n {2}color-scheme: light;\n {2}--asu-background: #FFFFFF;/);
+  });
+
+  it('emits the dark block with its color scheme', () => {
+    expect(css).toMatch(/\[data-theme=dark\] \{\n {2}color-scheme: dark;\n {2}--asu-background: #[0-9A-F]{6};/);
+    expect(css).toMatch(/\[data-theme=dark\] \{[^}]*--asu-border: #FFFFFF1A;/);
+    expect(css).toMatch(/\[data-theme=dark\] \{[^}]*--asu-input: #FFFFFF26;/);
+  });
+
+  it('emits the dark block after the light block, since both match <html data-theme=dark> with equal specificity', () => {
+    expect(css.indexOf(':root, [data-theme=light] {')).toBeGreaterThan(-1);
+    expect(css.indexOf('[data-theme=dark] {')).toBeGreaterThan(css.indexOf(':root, [data-theme=light] {'));
+  });
+
+  it('defines every semantic variable in both blocks', () => {
+    const light = css.slice(css.indexOf(':root, [data-theme=light] {'), css.indexOf('[data-theme=dark] {'));
+    const dark = css.slice(css.indexOf('[data-theme=dark] {'), css.indexOf('@layer base'));
+    for (const token of SEMANTIC_TOKENS) {
+      expect(light).toContain(`--asu-${token}:`);
+      expect(dark).toContain(`--asu-${token}:`);
+    }
   });
 
   it('emits the base rules in @layer base, scoped to [data-slot], referencing theme tokens through --theme()', () => {

@@ -221,7 +221,7 @@ export const Interactions: Story = {
     await step('Mouse selection updates the trigger text', async () => {
       await userEvent.click(trigger);
       await expect(body.findByRole('listbox')).resolves.toBeVisible();
-      await userEvent.click(body.getByRole('option', { name: 'gRPC' }));
+      await userEvent.click(await body.findByRole('option', { name: 'gRPC' }));
       await waitFor(() => expect(trigger).toHaveTextContent('gRPC'));
     });
 

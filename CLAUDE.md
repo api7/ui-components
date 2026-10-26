@@ -16,7 +16,7 @@ Releases are driven by Changesets. See [CONTRIBUTING](CONTRIBUTING.md).
 Run from the repository root.
 
 - `pnpm build` builds the library into `packages/ui/dist`.
-- `pnpm test` builds, then runs the library tests and the Storybook tests.
+- `pnpm test` builds, then runs the library tests and the Storybook tests, which run every story in a light and a dark project.
 - `pnpm lint`, `pnpm typecheck` (builds first), `pnpm format` (check) and `pnpm format:write`.
 - `pnpm changeset` records a release note.
 - `pnpm --filter @api7/ui-components tokens` regenerates `src/theme.css` and `packages/storybook/.storybook/story-theme.css`.
@@ -30,6 +30,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 - **Never edit generated files.** `src/theme.css` and `story-theme.css` come from `src/tokens/`, and freshness tests fail when they are stale.
 - **Class and variable prefixes.** Library utilities carry `asu:` and variables carry `--asu-`. `src/prefix.test.ts` checks the classes. Raw palette steps are allowed only in Badge (`src/theme-classes.test.ts`); everything else uses semantic tokens.
 - **Every styled element lives inside a `[data-slot]` element.** The CSS reset in `src/reset.css` is a scoped copy of Tailwind's preflight and only reaches `[data-slot]` and its descendants. `src/test/setup.ts` fails a test that renders styled markup outside one.
+- **Dark mode is the `data-theme` attribute and nothing else.** The library never reads `prefers-color-scheme` and has no provider for it. The generated light block (`:root, [data-theme=light]`) must stay before the dark block, because both match `<html data-theme=dark>` with equal specificity. `asu:dark:` is allowed only with semantic tokens, raw palette steps behind it only in `badge.tsx`, and both themes are tested in full (token contrast, every story in two projects). See the [Dark mode section](packages/ui/README.md#dark-mode).
 - **Do not restyle a component for one page.** Adjust at the place of use, or add an optional prop to the component. Component layouts follow the legacy API7 EE console, not shadcn or Base UI examples.
 - **The package is ESM-only** and keeps `"use client"` on component modules. Do not add CommonJS output or strip the directive.
 - **Public API changes are deliberate.** Anything exported from an entry point is public. Adding a subpath means updating `tsdown.config.ts`, `exports` in `packages/ui/package.json`, and the README.
@@ -37,7 +38,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 ## Gotchas
 
 - Storybook consumes `packages/ui/dist`. Build the library before running Storybook tests, or you test stale output.
-- All Storybook tests in one Chromium process need more than 4 GB. On a limited machine run `vitest run --project storybook --maxWorkers=1 --shard=N/6` for N from 1 to 6.
+- All Storybook tests in one Chromium process need more than 4 GB. On a limited machine run `vitest run --project storybook-light --maxWorkers=1 --shard=N/6` and the same for `storybook-dark`, for N from 1 to 6.
 - `axe-core` is pinned to 4.13.0 in `pnpm-workspace.yaml`. Newer axe reports a real Calendar accessibility problem. Remove the pin only together with the fix.
 - `changeset init` is interactive and hangs without a TTY. Write `.changeset/*.md` by hand when needed.
 - The first Vite run after a lockfile change re-optimizes dependencies and can stall a browser test run once. Run it again.
