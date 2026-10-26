@@ -22,6 +22,7 @@ allowBuilds:
   esbuild: false
   sharp: false
   unrs-resolver: false
+  workerd: false
 
 # These plugins have no release that declares ESLint 10 support yet, but they
 # load and run on it. eslint-plugin-react is the exception and is wrapped with
