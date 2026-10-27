@@ -31,7 +31,7 @@ const meta = {
     columns: {
       control: 'number',
       description:
-        'How many label and value pairs sit on one row. A value that is not a positive whole number counts as 1.',
+        'How many label and value pairs sit on one row. A fractional value is rounded down, and one that is below 1 or not a number counts as 1.',
     },
   },
   decorators: [

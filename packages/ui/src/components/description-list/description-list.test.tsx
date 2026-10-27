@@ -2,6 +2,7 @@ import { Switch } from '../switch/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../tooltip/tooltip';
 import { DescriptionList, DescriptionListItem, DescriptionListLabel, DescriptionListValue } from './description-list';
 import { Info } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { CSSProperties } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
@@ -157,6 +158,28 @@ describe('DescriptionList layout', () => {
     expect(items[1].top).toBeGreaterThan(items[0].top);
   });
 
+  it('keeps the fixed tracks of unused columns when there are fewer items than columns', async () => {
+    const screen = await render(<Grid columns={3} spans={[undefined]} />);
+    const list = screen.container.querySelector<HTMLElement>('[data-slot="description-list"]')!;
+    const item = screen.container.querySelector('[data-slot="description-list-item"]')!.getBoundingClientRect();
+    // One of three equal label and value pairs, not the full width.
+    expect(Math.abs(item.width - list.clientWidth / 3)).toBeLessThan(1);
+    expect(item.left).toBe(list.getBoundingClientRect().left + list.clientLeft);
+  });
+
+  it('rounds a fractional columns down', async () => {
+    const screen = await render(<Grid columns={2.5} spans={[undefined, undefined, undefined]} />);
+    const { items } = rects(screen.container);
+    expect(items[1].top).toBe(items[0].top);
+    expect(items[2].top).toBeGreaterThan(items[0].top);
+  });
+
+  it('rounds a fractional colSpan down', async () => {
+    const screen = await render(<Grid columns={3} spans={[2.5, undefined]} />);
+    const { root, items } = rects(screen.container);
+    expect(Math.abs(items[0].width - (root.width * 2) / 3)).toBeLessThan(1);
+  });
+
   it('follows the label width variable', async () => {
     const wide = await render(<Grid style={{ '--asu-description-list-label-width': '200px' } as CSSProperties} />);
     const wideLabel = wide.container.querySelector('[data-slot="description-list-label"]')!;
@@ -285,20 +308,28 @@ describe('DescriptionList content', () => {
   });
 
   it.each([undefined, null, ''])('keeps label and value cells for the empty value %j', async (empty) => {
-    const screen = await render(
+    const row = (value: ReactNode) => (
       <DescriptionList variant="outline">
         <DescriptionListItem>
           <DescriptionListLabel>Name</DescriptionListLabel>
-          <DescriptionListValue>{empty}</DescriptionListValue>
+          <DescriptionListValue>{value}</DescriptionListValue>
         </DescriptionListItem>
       </DescriptionList>
     );
+    const filled = await render(row('x'));
+    const filledHeight = filled.container
+      .querySelector('[data-slot="description-list-item"]')!
+      .getBoundingClientRect().height;
+    await filled.unmount();
+    const screen = await render(row(empty));
     const label = screen.container.querySelector<HTMLElement>('[data-slot="description-list-label"]')!;
     const value = label.nextElementSibling as HTMLElement;
     expect(value.dataset.slot).toBe('description-list-value');
-    const item = label.parentElement!;
-    expect(item.getBoundingClientRect().height).toBeGreaterThanOrEqual(label.getBoundingClientRect().height);
-    expect(value.getBoundingClientRect().height).toBeGreaterThan(0);
+    const item = label.parentElement!.getBoundingClientRect();
+    // The row keeps the height it has with a value, and the empty cell still fills the row, so its borders meet the others.
+    expect(item.height).toBe(filledHeight);
+    expect(value.getBoundingClientRect().height).toBe(item.height);
+    expect(value.getBoundingClientRect().top).toBe(item.top);
   });
 
   it('leaves the unfilled cell of the last row empty', async () => {

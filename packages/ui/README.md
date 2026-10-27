@@ -219,7 +219,7 @@ export function GatewayDetails({ gateway }: { gateway: { id: string; name: strin
 }
 ```
 
-`variant` is `default`, a list without borders, or `outline`, which reproduces the bordered grid of the legacy console detail pages with a tinted label column. `columns` is how many label and value pairs sit on one row and defaults to 1. An item takes a `colSpan` to span several of them. A `columns` or `colSpan` that is not a positive whole number counts as 1, and a `colSpan` larger than `columns` is reduced to `columns`.
+`variant` is `default`, a list without borders, or `outline`, which reproduces the bordered grid of the legacy console detail pages with a tinted label column. `columns` is how many label and value pairs sit on one row and defaults to 1. An item takes a `colSpan` to span several of them. A fractional `columns` or `colSpan` is rounded down, one that is below 1 or not a number counts as 1, and a `colSpan` larger than `columns` is reduced to `columns`.
 
 Things worth knowing before you build on it:
 
