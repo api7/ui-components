@@ -187,6 +187,24 @@ function WithTooltip() {
   );
 }
 
+describe('DescriptionList alignment', () => {
+  // The legacy console centers the text of both cells in a row, so a single line label and value read on one line.
+  it.each(['default', 'outline'] as const)(
+    'puts a single line label and value on the same line in the %s variant',
+    async (variant) => {
+      const screen = await render(<Sample variant={variant} />);
+      const textTop = (element: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getBoundingClientRect().top;
+      };
+      const label = screen.container.querySelector('[data-slot="description-list-label"]')!;
+      const value = screen.container.querySelector('[data-slot="description-list-value"]')!;
+      expect(Math.abs(textTop(label) - textTop(value))).toBeLessThan(1);
+    }
+  );
+});
+
 describe('DescriptionList content', () => {
   it('opens a tooltip placed in a label on focus and closes it with Escape', async () => {
     const screen = await render(<WithTooltip />);

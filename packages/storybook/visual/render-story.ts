@@ -19,20 +19,21 @@ interface RunnableStory {
 // a screenshot of the canvas includes them.
 const CANVAS_STYLE = { padding: '48px', width: '816px', boxSizing: 'border-box' } as const;
 
-let canvas: HTMLElement | undefined;
+// One canvas serves every story. React owns the nodes inside it, and the portals of open popups, so
+// the next story replaces them through React and nothing here removes a node by hand.
+function getCanvas(): HTMLElement {
+  let canvas = document.querySelector<HTMLElement>('[data-testid="visual-root"]');
+  if (!canvas) {
+    canvas = document.createElement('div');
+    canvas.dataset.testid = 'visual-root';
+    Object.assign(canvas.style, CANVAS_STYLE);
+    document.body.appendChild(canvas);
+  }
+  return canvas;
+}
 
 // Renders a story, runs its play function and returns a locator for the canvas to screenshot.
 export async function renderStory(story: RunnableStory) {
-  canvas = document.createElement('div');
-  canvas.dataset.testid = 'visual-root';
-  Object.assign(canvas.style, CANVAS_STYLE);
-  document.body.appendChild(canvas);
-  await story.run({ canvasElement: canvas });
+  await story.run({ canvasElement: getCanvas() });
   return page.getByTestId('visual-root');
-}
-
-export function cleanupStory() {
-  canvas?.remove();
-  canvas = undefined;
-  document.body.querySelectorAll('[data-base-ui-portal], [data-slot$="-content"]').forEach((node) => node.remove());
 }

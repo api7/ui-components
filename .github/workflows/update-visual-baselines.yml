@@ -4,8 +4,14 @@ name: Update visual baselines
 # The baselines must come from a CI runner, because fonts and text rendering differ between machines.
 # The workflow never commits. Download the artifact, review the images, and add them to
 # packages/storybook/visual/__baselines__ in a pull request.
+#
+# GitHub only lists a workflow_dispatch workflow once it exists on the default branch, so a pull
+# request that changes this file also runs it, which is how the first baselines are made.
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/update-visual-baselines.yml
 
 permissions:
   contents: read

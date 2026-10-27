@@ -58,7 +58,9 @@ const descriptionListValueVariants = cva('asu:col-[2/-1] asu:m-0 asu:min-w-0 asu
   variants: {
     variant: {
       default: 'asu:py-2',
-      outline: 'asu:border-r asu:border-b asu:border-border asu:p-2',
+      // The legacy value cell had 8px of padding and was centered in its row. Cells here are
+      // top aligned, so the vertical padding matches the label to keep one line values level.
+      outline: 'asu:border-r asu:border-b asu:border-border asu:px-2 asu:py-3',
     },
   },
   defaultVariants: { variant: 'default' },
