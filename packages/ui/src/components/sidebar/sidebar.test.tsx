@@ -52,11 +52,14 @@ describe('Sidebar', () => {
   it('blocks the click while staying focusable, and shows the disabledReason tooltip on hover and keyboard focus', async () => {
     const onClick = vi.fn();
     const screen = await render(
-      <Sidebar aria-label="Main navigation">
-        <SidebarItem href="/routes" disabled disabledReason="No access" onClick={onClick}>
-          Routes
-        </SidebarItem>
-      </Sidebar>
+      <>
+        <button type="button">Before</button>
+        <Sidebar aria-label="Main navigation">
+          <SidebarItem href="/routes" disabled disabledReason="No access" onClick={onClick}>
+            Routes
+          </SidebarItem>
+        </Sidebar>
+      </>
     );
     const label = screen.getByText('Routes');
     const item = label.element().closest('a') as HTMLAnchorElement;
@@ -77,8 +80,10 @@ describe('Sidebar', () => {
     expect(onClick).not.toHaveBeenCalled();
     await userEvent.unhover(label);
 
-    // The click focused the item; leave it and reach it again with the keyboard.
-    item.blur();
+    // The click focused the item; move focus to the button before it and reach the item with the
+    // keyboard. Firefox starts Tab from the clicked element even after a blur, so a blur alone does
+    // not bring the item back.
+    (screen.getByText('Before').element() as HTMLButtonElement).focus();
     await userEvent.tab();
     await expect.element(item).toHaveFocus();
     await expect.poll(tooltipText).toContain('No access');

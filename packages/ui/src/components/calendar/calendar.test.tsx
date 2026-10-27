@@ -129,7 +129,11 @@ describe('Calendar', () => {
 
   it('keeps day text from being selected like page text', async () => {
     const screen = await render(<Calendar mode="range" defaultMonth={new Date(2026, 8, 1)} />);
-    expect(getComputedStyle(dayButton(screen.container, '2026-09-10')).userSelect).toBe('none');
+    // The rule sits on the calendar root. Chromium reports it on the descendants as well, Firefox
+    // reports their own `auto`, so the test looks for the nearest element that turns selection off.
+    let element: HTMLElement | null = dayButton(screen.container, '2026-09-10');
+    while (element && getComputedStyle(element).userSelect !== 'none') element = element.parentElement;
+    expect(element).not.toBeNull();
   });
 
   it('draws the range fillers only toward a visible neighbouring part of the range', async () => {
