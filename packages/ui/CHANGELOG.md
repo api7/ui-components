@@ -1,5 +1,16 @@
 # @api7/ui-components
 
+## 0.4.0
+
+### Minor Changes
+
+- 24ad2e6: feat: add an experimental dark theme. Set `data-theme="dark"` on `<html>` and every component, including popups, renders dark. `themes` from `@api7/ui-components/tokens` gains a `dark` map, and `badgePairs` now takes the theme as its first argument, so a palette passed first must move to the second. New `primary-text` and `destructive-text` tokens carry brand colored text, and Skeleton now pulses like the shadcn one.
+
+### Patch Changes
+
+- 21add12: test: verify Firefox compatibility
+- ad21447: fix: align outline button border and focus ring
+
 ## 0.3.0
 
 ### Minor Changes
