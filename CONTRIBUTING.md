@@ -24,7 +24,7 @@ The public `@api7/ui-components/tokens` entry exports only the data modules the 
 
 ### Tests
 
-`packages/ui/vitest.config.ts` has two projects: `unit` (Node) and `browser` (every `*.test.tsx`, in headless Chromium through Playwright). Run one with `pnpm exec vitest run --project browser` inside `packages/ui`. The stories are tested in [`packages/storybook`](packages/storybook/README.md#tests).
+`packages/ui/vitest.config.ts` has two projects: `unit` (Node) and `browser` (every `*.test.tsx`, in headless Chromium through Playwright, and also in Firefox when the `CI` environment variable is set, so Firefox is only tested on CI). Run one with `pnpm exec vitest run --project browser` inside `packages/ui`. The stories are tested in [`packages/storybook`](packages/storybook/README.md#tests).
 
 The browser project has a 30 second test timeout, and on CI (`CI` set) a failed test is retried twice. A test that passes only on a retry is reported as flaky in the run output, so treat that as a bug to fix, not as noise. A test file that cannot be imported is not retried.
 
