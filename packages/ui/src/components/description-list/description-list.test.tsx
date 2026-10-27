@@ -1,7 +1,11 @@
+import { Switch } from '../switch/switch';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../tooltip/tooltip';
 import { DescriptionList, DescriptionListItem, DescriptionListLabel, DescriptionListValue } from './description-list';
+import { Info } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
+import { page, userEvent } from 'vitest/browser';
 
 function Sample({ variant, className }: { variant?: 'default' | 'outline'; className?: string }) {
   return (
@@ -161,5 +165,140 @@ describe('DescriptionList layout', () => {
     const standard = await render(<Grid />);
     const label = standard.container.querySelector('[data-slot="description-list-label"]')!;
     expect(label.getBoundingClientRect().width).toBe(160);
+  });
+});
+
+function WithTooltip() {
+  return (
+    <DescriptionList>
+      <DescriptionListItem>
+        <DescriptionListLabel>
+          SSL Verify
+          <Tooltip>
+            <TooltipTrigger aria-label="About SSL Verify">
+              <Info />
+            </TooltipTrigger>
+            <TooltipContent>Verify the server certificate</TooltipContent>
+          </Tooltip>
+        </DescriptionListLabel>
+        <DescriptionListValue>Enabled</DescriptionListValue>
+      </DescriptionListItem>
+    </DescriptionList>
+  );
+}
+
+describe('DescriptionList content', () => {
+  it('opens a tooltip placed in a label on focus and closes it with Escape', async () => {
+    const screen = await render(<WithTooltip />);
+    const trigger = screen.getByRole('button', { name: 'About SSL Verify' });
+    await expect.element(page.getByText('Verify the server certificate')).not.toBeInTheDocument();
+    trigger.element().focus();
+    await expect.element(page.getByText('Verify the server certificate')).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByText('Verify the server certificate')).not.toBeInTheDocument();
+  });
+
+  it('reaches the tooltip trigger with the keyboard', async () => {
+    const screen = await render(<WithTooltip />);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'About SSL Verify' }).element());
+  });
+
+  it('opens a tooltip placed in a label on hover', async () => {
+    const screen = await render(<WithTooltip />);
+    const trigger = screen.getByRole('button', { name: 'About SSL Verify' });
+    await userEvent.hover(trigger);
+    await expect.element(page.getByText('Verify the server certificate')).toBeVisible();
+    await userEvent.unhover(trigger);
+    await expect.element(page.getByText('Verify the server certificate')).not.toBeInTheDocument();
+  });
+
+  it('does not clip tall or wide values', async () => {
+    const screen = await render(
+      <DescriptionList variant="outline">
+        <DescriptionListItem>
+          <DescriptionListLabel>Enabled</DescriptionListLabel>
+          <DescriptionListValue>
+            <Switch aria-label="Enabled" />
+            <div style={{ height: 200 }}>Tall block</div>
+          </DescriptionListValue>
+        </DescriptionListItem>
+      </DescriptionList>
+    );
+    const value = screen.container.querySelector<HTMLElement>('[data-slot="description-list-value"]')!;
+    const item = screen.container.querySelector<HTMLElement>('[data-slot="description-list-item"]')!;
+    expect(value.scrollHeight).toBeLessThanOrEqual(value.clientHeight);
+    expect(item.getBoundingClientRect().height).toBeGreaterThanOrEqual(200);
+  });
+
+  it('wraps a long unbroken string inside the value cell', async () => {
+    // The container is narrower than the test viewport, so a page level overflow could only come from the list.
+    const screen = await render(
+      <div style={{ width: 360 }}>
+        <DescriptionList variant="outline">
+          <DescriptionListItem>
+            <DescriptionListLabel>Token</DescriptionListLabel>
+            <DescriptionListValue>{'a'.repeat(300)}</DescriptionListValue>
+          </DescriptionListItem>
+        </DescriptionList>
+      </div>
+    );
+    const list = screen.container.querySelector<HTMLElement>('[data-slot="description-list"]')!;
+    expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  });
+
+  it('keeps a wide code block inside the list', async () => {
+    const screen = await render(
+      <div style={{ width: 600 }}>
+        <DescriptionList variant="outline">
+          <DescriptionListItem>
+            <DescriptionListLabel>Body</DescriptionListLabel>
+            <DescriptionListValue>
+              <pre style={{ overflowX: 'auto' }}>{'x'.repeat(400)}</pre>
+            </DescriptionListValue>
+          </DescriptionListItem>
+        </DescriptionList>
+      </div>
+    );
+    const list = screen.container.querySelector<HTMLElement>('[data-slot="description-list"]')!;
+    expect(list.getBoundingClientRect().width).toBeLessThanOrEqual(600);
+    expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+  });
+
+  it.each([undefined, null, ''])('keeps label and value cells for the empty value %j', async (empty) => {
+    const screen = await render(
+      <DescriptionList variant="outline">
+        <DescriptionListItem>
+          <DescriptionListLabel>Name</DescriptionListLabel>
+          <DescriptionListValue>{empty}</DescriptionListValue>
+        </DescriptionListItem>
+      </DescriptionList>
+    );
+    const label = screen.container.querySelector<HTMLElement>('[data-slot="description-list-label"]')!;
+    const value = label.nextElementSibling as HTMLElement;
+    expect(value.dataset.slot).toBe('description-list-value');
+    const item = label.parentElement!;
+    expect(item.getBoundingClientRect().height).toBeGreaterThanOrEqual(label.getBoundingClientRect().height);
+    expect(value.getBoundingClientRect().height).toBeGreaterThan(0);
+  });
+
+  it('leaves the unfilled cell of the last row empty', async () => {
+    const full = await render(<Grid columns={2} spans={[undefined, undefined]} />);
+    const fullItems = rects(full.container).items;
+    await full.unmount();
+    const partial = await render(<Grid columns={2} spans={[undefined, undefined, undefined]} />);
+    const partialItems = rects(partial.container).items;
+    expect(partialItems).toHaveLength(3);
+    expect(partialItems[0].left).toBe(fullItems[0].left);
+    expect(partialItems[1].left).toBe(fullItems[1].left);
+    expect(partialItems[2].left).toBe(partialItems[0].left);
+  });
+
+  it('exposes the term and definition roles', async () => {
+    const screen = await render(<Sample />);
+    await expect.element(screen.getByRole('term').first()).toBeInTheDocument();
+    expect(screen.getByRole('term').elements()).toHaveLength(2);
+    expect(screen.getByRole('definition').elements()).toHaveLength(2);
   });
 });
