@@ -2,7 +2,7 @@
 
 import { cn } from '@/lib/cn';
 import { type VariantProps, cva } from 'class-variance-authority';
-import { type ComponentProps, createContext, useContext } from 'react';
+import { type ComponentProps, type CSSProperties, createContext, useContext } from 'react';
 
 // The root is a grid of label and value track pairs. The label track width comes from
 // --asu-description-list-label-width, which defaults to the legacy console's 160px, so an
@@ -25,8 +25,24 @@ const descriptionListVariants = cva(
 
 type Variant = NonNullable<VariantProps<typeof descriptionListVariants>['variant']>;
 
-// Label and value cells restyle themselves per variant, so the root hands the variant down.
-const DescriptionListContext = createContext<{ variant: Variant }>({ variant: 'default' });
+// Label and value cells restyle themselves per variant, and an item clamps its span to the column
+// count, so the root hands both down.
+const DescriptionListContext = createContext<{ variant: Variant; columns: number }>({
+  variant: 'default',
+  columns: 1,
+});
+
+// A column count that is not a positive whole number falls back to the nearest valid one.
+function normalizeColumns(value: number | undefined): number {
+  if (value === undefined || !Number.isFinite(value)) return 1;
+  return Math.max(1, Math.floor(value));
+}
+
+// A span is a whole number between 1 and the column count. Anything else counts as 1.
+function clampColSpan(value: number | undefined, columns: number): number {
+  if (value === undefined || !Number.isFinite(value) || value < 1) return 1;
+  return Math.min(columns, Math.floor(value));
+}
 
 const descriptionListLabelVariants = cva('asu:col-start-1 asu:min-w-0 asu:font-normal asu:text-muted-foreground', {
   variants: {
@@ -49,18 +65,23 @@ const descriptionListValueVariants = cva('asu:col-[2/-1] asu:m-0 asu:min-w-0 asu
 });
 
 export type DescriptionListProps = Omit<ComponentProps<'dl'>, 'className'> &
-  VariantProps<typeof descriptionListVariants> & { className?: string };
-export type DescriptionListItemProps = Omit<ComponentProps<'div'>, 'className'> & { className?: string };
+  VariantProps<typeof descriptionListVariants> & { className?: string; columns?: number };
+export type DescriptionListItemProps = Omit<ComponentProps<'div'>, 'className'> & {
+  className?: string;
+  colSpan?: number;
+};
 export type DescriptionListLabelProps = Omit<ComponentProps<'dt'>, 'className'> & { className?: string };
 export type DescriptionListValueProps = Omit<ComponentProps<'dd'>, 'className'> & { className?: string };
 
-function DescriptionList({ className, variant, ...props }: DescriptionListProps) {
+function DescriptionList({ className, variant, columns, style, ...props }: DescriptionListProps) {
   const resolved: Variant = variant ?? 'default';
+  const count = normalizeColumns(columns);
   return (
-    <DescriptionListContext.Provider value={{ variant: resolved }}>
+    <DescriptionListContext.Provider value={{ variant: resolved, columns: count }}>
       <dl
         className={cn(descriptionListVariants({ variant: resolved }), className)}
         data-variant={resolved}
+        style={{ '--asu-description-list-columns': count, ...style } as CSSProperties}
         {...props}
         data-slot="description-list"
       />
@@ -68,12 +89,14 @@ function DescriptionList({ className, variant, ...props }: DescriptionListProps)
   );
 }
 
-// An item spans one label and value track pair of the root and lays its own label and value out
-// on that pair through a subgrid, so every row lines up with the others.
-function DescriptionListItem({ className, ...props }: DescriptionListItemProps) {
+// An item spans `colSpan` label and value track pairs of the root and lays its own label and value
+// out on those tracks through a subgrid, so every row lines up with the others.
+function DescriptionListItem({ className, colSpan, style, ...props }: DescriptionListItemProps) {
+  const { columns } = useContext(DescriptionListContext);
   return (
     <div
-      className={cn('asu:col-span-2 asu:grid asu:grid-cols-subgrid', className)}
+      className={cn('asu:grid asu:grid-cols-subgrid', className)}
+      style={{ gridColumn: `span ${2 * clampColSpan(colSpan, columns)}`, ...style }}
       {...props}
       data-slot="description-list-item"
     />
