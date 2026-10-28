@@ -226,9 +226,8 @@ describe('Select', () => {
     });
 
     it('keeps the clear button inside a trigger narrowed by className', async () => {
-      // `styles.css` only scans components and lib for utilities, not test files, so the width
-      // class here has to be one the library already compiles elsewhere (Popover's `w-72`)
-      // rather than an arbitrary one that would only exist in this test.
+      // The width class here is one the library already uses elsewhere (Popover's `w-72`), so it
+      // does not depend on which test files the test page scans.
       const screen = await render(
         <Select clearable defaultValue="HTTP">
           <SelectTrigger className="w-72" aria-label="Protocol">

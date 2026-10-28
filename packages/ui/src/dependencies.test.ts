@@ -51,4 +51,11 @@ describe('package manifest', () => {
     expect(manifest.peerDependencies).toHaveProperty('react-day-picker');
     expect(manifest.dependencies ?? {}).not.toHaveProperty('react-day-picker');
   });
+
+  it('requires a Tailwind CSS version that understands the directives of theme.css', () => {
+    // `@source not` and `@source inline` arrived in Tailwind CSS 4.1.
+    const theme = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
+    expect(theme).toContain('@source not');
+    expect(manifest.peerDependencies?.tailwindcss).toBe('^4.1.0');
+  });
 });

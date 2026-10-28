@@ -55,8 +55,9 @@ export function renderThemeCss(p: Palette, t: { light: SemanticMap; dark: Semant
       ...badgeVars('light', p),
     ]),
     block(':root', ['color-scheme: light;']),
-    // Both blocks match <html data-theme=dark> with equal specificity, so the dark block must stay
-    // after the light block. `color-scheme` makes native controls and scrollbars follow the theme.
+    // The `:root` block and the dark block both match <html data-theme=dark> with equal specificity,
+    // so the dark block must stay after them. `color-scheme` makes native controls and scrollbars
+    // follow the theme.
     block('[data-theme=light]', ['color-scheme: light;', ...semanticVars(t.light, p), ...badgeVars('light', p)]),
     block('[data-theme=dark]', ['color-scheme: dark;', ...semanticVars(t.dark, p), ...badgeVars('dark', p)]),
   ];

@@ -19,7 +19,7 @@ body:
         - Form components (`@api7/ui-components/form`)
         - Data table (`@api7/ui-components/data-table`)
         - Design tokens (`@api7/ui-components/tokens`)
-        - The stylesheet (`@api7/ui-components/styles.css`)
+        - The theme (`@api7/ui-components/theme.css`)
         - Publishing or package contents
     validations:
       required: true

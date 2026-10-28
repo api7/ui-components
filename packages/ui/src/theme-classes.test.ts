@@ -7,7 +7,7 @@ const scanned = listSourceFiles();
 const SIDES = ['tl', 'tr', 'bl', 'br', 'ss', 'se', 'es', 'ee', 't', 'r', 'b', 'l', 's', 'e'];
 const FAMILIES = 'gray|slate|blue|green|red|yellow|orange|cyan|indigo|purple|pink';
 
-// Classes that compile to nothing with the theme, so they would silently lose styling. Each rule
+// Classes the theme does not define, so they would silently fall back to the Tailwind default of the application. Each rule
 // matches one utility, with its variants already removed.
 const FORBIDDEN = [
   /^rounded$/,

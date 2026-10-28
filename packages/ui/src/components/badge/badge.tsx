@@ -40,7 +40,7 @@ function Badge({ color = 'gray', dot = false, className, children, ...props }: B
   return (
     <span data-color={color} className={cn(badgeVariants({ color }), className)} {...props} data-slot="badge">
       {dot && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" data-slot="badge-dot" />}
-      {/* The reset makes a picture inside a slot a block, which would put the text of the label under it. The picture goes back
+      {/* Tailwind's reset makes a picture a block, which would put the text of the label under it. The picture goes back
           to the line of the text, with the gap of the badge after it when it leads the label. */}
       <span className="truncate [&_img]:inline-block [&_svg]:inline-block [&_img]:align-text-bottom [&_svg]:align-text-bottom [&>img:first-child]:me-1.5 [&>svg:first-child]:me-1.5">
         {children}

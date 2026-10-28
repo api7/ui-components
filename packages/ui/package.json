@@ -42,7 +42,7 @@
     "react": "^19",
     "react-day-picker": "^10.0.1",
     "react-dom": "^19",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4.1.0"
   },
   "peerDependenciesMeta": {
     "@tanstack/react-form": {

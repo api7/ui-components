@@ -17,7 +17,7 @@ The package expects these peer dependencies in the application:
 | Package                 | Version   | Needed for                                                                                                                                                    |
 | ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `react`, `react-dom`    | `^19`     | Everything                                                                                                                                                    |
-| `tailwindcss`           | `^4`      | Compiles the classes of the components and registers the theme. See [Quick start](#quick-start)                                                               |
+| `tailwindcss`           | `^4.1.0`  | Compiles the classes of the components and registers the theme. See [Quick start](#quick-start)                                                               |
 | `lucide-react`          | `^1`      | Icons used inside components                                                                                                                                  |
 | `react-day-picker`      | `^10.0.1` | Required. `Calendar`, `DatePicker` and `DateRangePicker` import it, and the package declares it as a required peer, so install it even if you do not use them |
 | `@tanstack/react-form`  | `^1.33.0` | `@api7/ui-components/form` (optional)                                                                                                                         |
@@ -50,7 +50,19 @@ Add the optional ones only if you import those entry points.
    }
    ```
 
-   The library does not style the page. Components inherit the text color, the font and the font size from the page, so set them on `body` in the base layer of the application, as in `@layer base { body { color: var(--color-foreground); font-family: var(--font-sans); font-size: var(--text-sm); } }`.
+   The library does not style the page. Components inherit the text color, the font and the font size from the page, so set them on `body` in the base layer of the application. The components are laid out and tested with this rule, and a different line height changes the height of components that do not set their own:
+
+   ```css
+   @layer base {
+     body {
+       background-color: var(--color-background);
+       color: var(--color-foreground);
+       font-family: var(--font-sans);
+       font-size: var(--text-sm);
+       line-height: var(--text-sm--line-height);
+     }
+   }
+   ```
 
 3. Use the components. Render `Toaster` once if you use `toast`, and wrap the application in `ConfigProvider` if you need a locale other than `en-US`:
 
@@ -291,7 +303,7 @@ The library only reads the attribute. It never follows `prefers-color-scheme`, n
 
 `color-scheme` follows the theme as well, so scrollbars and native form controls match.
 
-The library defines the Tailwind `dark` variant as "inside a `data-theme=dark` element", so `dark:bg-muted` in your own markup follows the same attribute. If the application declares its own `@custom-variant dark` after the import, for a `.dark` class or the media query, that declaration replaces the library one, and the `dark:` classes of the components follow it as well.
+The library defines the Tailwind `dark` variant as "inside a `data-theme=dark` element", so `dark:bg-muted` in your own markup follows the same attribute. If the application declares its own `@custom-variant dark` after the import, for a `.dark` class or the media query, that declaration replaces the library one, and the `dark:` classes of the components follow it as well. The color variables still switch only with `data-theme`, so such an application gets the light tokens together with the `dark:` adjustments of the components, a mixed look. Set `data-theme` as well, or do not redefine the variant.
 
 #### A region with another theme
 
@@ -311,7 +323,7 @@ What the theme changes in the application:
 
 - It adds the semantic colors to the Tailwind theme: `background`, `foreground`, `card`, `popover`, `primary`, `primary-text`, `muted`, `accent`, `destructive`, `success`, `warning`, `info`, `border`, `input`, `ring` and the others listed in `src/tokens/semantic.ts`. The names are common, so an application that already defines `--color-primary` or `--color-muted` gets the value of whichever declaration comes last.
 - It sets `rounded-sm` to 2px and `rounded-md` to 4px, for the application's own markup as well. Other radii and the whole color palette stay as Tailwind defines them.
-- It sets `--font-sans`, which the application's `font-sans` utility uses.
+- It sets `--font-sans`. Tailwind's theme points `--default-font-family` at it, so Inter becomes the default font of the whole application, not only of the `font-sans` utility.
 - It defines the `dark` variant, as described in [Dark mode](#dark-mode).
 
 To change a color, redeclare the variable after the import, on the same selectors the library uses, so that both themes and the nested regions keep working:
