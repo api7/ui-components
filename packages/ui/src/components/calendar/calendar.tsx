@@ -86,7 +86,7 @@ function CalendarDay({ day, modifiers, ...dayProps }: DayProps) {
  * look of their own, such as `today`, with the app's own class; the library's state looks (for
  * example `selected`) cannot be replaced. Today is not highlighted unless `classNames.today` is set,
  * for example `classNames={{ today: 'my-today' }}` with `.my-today > button { border: 1px solid
- * var(--asu-primary); }` in the app's CSS.
+ * var(--color-primary); }` in the app's CSS.
  */
 function Calendar({ className, classNames, locale, navLayout, components, ...props }: CalendarProps) {
   const configLocale = useLocale();

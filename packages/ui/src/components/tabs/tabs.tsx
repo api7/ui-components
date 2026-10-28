@@ -25,7 +25,7 @@ function TabsList({ className, children, ...props }: TabsListProps) {
   return (
     <TabsPrimitive.List
       className={cn(
-        'relative flex gap-8 overflow-x-auto shadow-[inset_0_-1px_0_0_var(--asu-border)] data-[orientation=vertical]:flex-col data-[orientation=vertical]:overflow-x-visible data-[orientation=vertical]:shadow-[inset_-1px_0_0_0_var(--asu-border)]',
+        'relative flex gap-8 overflow-x-auto shadow-[inset_0_-1px_0_0_var(--color-border)] data-[orientation=vertical]:flex-col data-[orientation=vertical]:overflow-x-visible data-[orientation=vertical]:shadow-[inset_-1px_0_0_0_var(--color-border)]',
         className
       )}
       {...props}

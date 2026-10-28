@@ -52,7 +52,7 @@ function headerCell(container: HTMLElement, text: string): HTMLElement {
 
 // An app's own today highlight, the way the Calendar JSDoc documents it.
 const appTodayStyle = document.createElement('style');
-appTodayStyle.textContent = '.app-today > button { border: 1px solid var(--asu-primary); }';
+appTodayStyle.textContent = '.app-today > button { border: 1px solid var(--color-primary); }';
 beforeAll(() => {
   document.head.append(appTodayStyle);
 });

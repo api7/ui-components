@@ -1,1 +1,15 @@
-@import '../styles.css';
+@import 'tailwindcss';
+@import '../theme.css';
+@import '@fontsource-variable/inter';
+
+/* The page stands in for a consumer app that uses Tailwind: page text gets the app's own base
+   styles, which the library does not set. */
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}

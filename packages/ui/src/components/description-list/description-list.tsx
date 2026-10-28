@@ -5,10 +5,10 @@ import { type VariantProps, cva } from 'class-variance-authority';
 import { type ComponentProps, type CSSProperties, createContext, useContext } from 'react';
 
 // The root is a grid of label and value track pairs. The label track width comes from
-// --asu-description-list-label-width, which defaults to the legacy console's 160px, so an
+// --description-list-label-width, which defaults to the legacy console's 160px, so an
 // application can override it with `style` or `className` on the root.
 const descriptionListVariants = cva(
-  'grid w-full grid-cols-[repeat(var(--asu-description-list-columns,1),var(--asu-description-list-label-width,160px)_minmax(0,1fr))] text-sm leading-5',
+  'grid w-full grid-cols-[repeat(var(--description-list-columns,1),var(--description-list-label-width,160px)_minmax(0,1fr))] text-sm leading-5',
   {
     variants: {
       variant: {
@@ -83,7 +83,7 @@ function DescriptionList({ className, variant, columns, style, ...props }: Descr
       <dl
         className={cn(descriptionListVariants({ variant: resolved }), className)}
         data-variant={resolved}
-        style={{ '--asu-description-list-columns': count, ...style } as CSSProperties}
+        style={{ '--description-list-columns': count, ...style } as CSSProperties}
         {...props}
         data-slot="description-list"
       />
