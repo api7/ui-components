@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const packageDir = fileURLToPath(new URL('../..', import.meta.url));
@@ -8,13 +8,16 @@ const packageDir = fileURLToPath(new URL('../..', import.meta.url));
 // Compiles the CSS of an application that follows the documented contract: Tailwind, then the
 // library theme. Automatic source detection is off, so only the classes the theme file points
 // Tailwind at, the extra CSS, and `inlineClasses` end up in the output. `themePath` is relative to
-// the package directory.
+// the package directory. With `viaPackage`, the theme is imported as `@api7/ui-components` through
+// a link to the package directory, which is how an application resolves it from node_modules.
 export function compileAppCss({
-  themePath,
+  themePath = 'dist/theme.css',
+  viaPackage = false,
   extraCss = '',
   inlineClasses = [],
 }: {
-  themePath: string;
+  themePath?: string;
+  viaPackage?: boolean;
   extraCss?: string;
   inlineClasses?: string[];
 }): string {
@@ -25,7 +28,13 @@ export function compileAppCss({
   try {
     const entry = join(dir, 'entry.css');
     const output = join(dir, 'out.css');
-    const theme = relative(dir, join(packageDir, themePath));
+    let theme = relative(dir, join(packageDir, themePath));
+    if (viaPackage) {
+      const link = join(dir, 'node_modules/@api7/ui-components');
+      mkdirSync(dirname(link), { recursive: true });
+      symlinkSync(packageDir, link, 'dir');
+      theme = '@api7/ui-components';
+    }
     writeFileSync(
       entry,
       [

@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@api7/ui-components/theme.css';
+@import '@api7/ui-components';
 @import '@fontsource-variable/inter';
 
 @source '../stories';

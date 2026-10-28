@@ -27,4 +27,10 @@ describe.skipIf(!existsSync(dist))('dist/theme.css compiled by an application', 
     expect(compiled).toContain(':where([data-theme=dark], [data-theme=dark] *)');
     expect(compiled).not.toContain('--color-*: initial');
   });
+
+  it('resolves from the bare package name through the style export condition', () => {
+    const viaPackage = compileAppCss({ viaPackage: true, inlineClasses: ['bg-primary'] });
+    expect(viaPackage).toMatch(/\.bg-primary \{\s*background-color: var\(--color-primary\);/);
+    expect(viaPackage).toContain('[data-theme=dark]');
+  });
 });

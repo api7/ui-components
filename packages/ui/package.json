@@ -12,6 +12,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "style": "./dist/theme.css",
       "default": "./dist/index.js"
     },
     "./form": {

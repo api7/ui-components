@@ -25,7 +25,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 
 ## Rules that are easy to break
 
-- **Stories use the public exports only.** Import from `@api7/ui-components`, `/form`, `/data-table`, `/tokens` or `/theme.css`, never from a source path or the `@/` alias. `packages/storybook/test/public-imports.test.ts` enforces this. A story that needs something unexported means the library is missing an export.
+- **Stories use the public exports only.** Import from `@api7/ui-components`, `/form`, `/data-table` or `/tokens`, never from a source path or the `@/` alias. `packages/storybook/test/public-imports.test.ts` enforces this. A story that needs something unexported means the library is missing an export.
 - **Every change to the published package needs a changeset.** The Changeset bot reminds you on the pull request. The package is `0.x`: a renamed or moved export is simply replaced, with no deprecated alias, and the changeset says so.
 - **Never edit generated files.** `src/theme.css` comes from `src/tokens/`, and a freshness test fails when it is stale.
 - **Components use semantic tokens.** Raw palette steps (`bg-blue-100`) are not allowed in a component, because the palette belongs to the application. Badge reads private `--badge-<color>-bg` and `--badge-<color>-fg` variables. `src/theme-classes.test.ts` checks this, and `src/border-color.test.ts` requires an explicit border color next to every border width, because the library ships no reset that sets one.
@@ -33,7 +33,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 - **Dark mode is the `data-theme` attribute and nothing else.** The library never reads `prefers-color-scheme` and has no provider for it. In the generated `theme.css` the `:root` block must stay before the `[data-theme=dark]` block, because both match `<html data-theme=dark>` with equal specificity. `dark:` is allowed only with semantic tokens, and both themes are tested in full (token contrast, every story in two projects). See the [Dark mode section](packages/ui/README.md#dark-mode).
 - **Do not restyle a component for one page.** Adjust at the place of use, or add an optional prop to the component. Component layouts follow the legacy API7 EE console, not shadcn or Base UI examples.
 - **The package is ESM-only** and keeps `"use client"` on component modules. Do not add CommonJS output or strip the directive.
-- **Public API changes are deliberate.** Anything exported from an entry point is public. Adding a subpath means updating `tsdown.config.ts`, `exports` in `packages/ui/package.json`, and the README. `./theme.css` is the one CSS entry, and the build copies `src/theme.css` and `src/animations.css` into `dist`.
+- **Public API changes are deliberate.** Anything exported from an entry point is public. Adding a subpath means updating `tsdown.config.ts`, `exports` in `packages/ui/package.json`, and the README. The CSS entry is the package root through the `style` export condition, so an application writes `@import '@api7/ui-components'`, and the build copies `src/theme.css` and `src/animations.css` into `dist`.
 
 ## Gotchas
 

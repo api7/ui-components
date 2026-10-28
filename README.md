@@ -10,7 +10,7 @@ npm install @api7/ui-components tailwindcss react-day-picker lucide-react
 
 ```css
 @import 'tailwindcss';
-@import '@api7/ui-components/theme.css';
+@import '@api7/ui-components';
 ```
 
 ```tsx

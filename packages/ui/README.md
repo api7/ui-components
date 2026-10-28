@@ -33,10 +33,12 @@ Add the optional ones only if you import those entry points.
 
    ```css
    @import 'tailwindcss';
-   @import '@api7/ui-components/theme.css';
+   @import '@api7/ui-components';
    ```
 
    The order matters. The theme extends the Tailwind theme, so it has to come after `tailwindcss`.
+
+   In CSS the package name resolves to the theme through the `style` export condition, and in JavaScript it resolves to the components. Tailwind CSS 4 and the tools that resolve CSS imports the way it does (the Tailwind CLI, `@tailwindcss/postcss` and `@tailwindcss/vite`) apply the condition. A tool that ignores it finds the JavaScript entry instead and fails on `@import`.
 
    That is all the configuration there is. The theme file points Tailwind at the classes the components use, so you do not add an `@source` line for the library, and it registers the semantic colors (`bg-primary`, `text-muted-foreground`, `border-border` and the rest), the radii and the font as Tailwind theme values. The application keeps its own Tailwind palette, and the same classes work in your own markup. See [Using it with your Tailwind CSS](#using-it-with-your-tailwind-css) for what the theme changes in the application.
 
@@ -89,13 +91,12 @@ Add the optional ones only if you import those entry points.
 
 ## Entry points
 
-| Import                           | Contents                                                                                                      |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `@api7/ui-components`            | Components, `toast` and `Toaster`, `ConfigProvider`, `useLocale` and `useMessages`                            |
-| `@api7/ui-components/form`       | Form components built on TanStack Form                                                                        |
-| `@api7/ui-components/data-table` | The data table built on TanStack Table                                                                        |
-| `@api7/ui-components/tokens`     | Design token data (`palette`, `themes`, `FAMILIES`, `STEPS` and the contrast helpers) for documentation pages |
-| `@api7/ui-components/theme.css`  | The theme for the Tailwind CSS of the application, imported after `tailwindcss`                               |
+| Import                           | Contents                                                                                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@api7/ui-components`            | Components, `toast` and `Toaster`, `ConfigProvider`, `useLocale` and `useMessages`, and in CSS the theme for the Tailwind CSS of the application |
+| `@api7/ui-components/form`       | Form components built on TanStack Form                                                                                                           |
+| `@api7/ui-components/data-table` | The data table built on TanStack Table                                                                                                           |
+| `@api7/ui-components/tokens`     | Design token data (`palette`, `themes`, `FAMILIES`, `STEPS` and the contrast helpers) for documentation pages                                    |
 
 The package is ESM only. Component modules keep their `"use client"` directive, so the components work in a React Server Components setup such as the Next.js app router.
 
@@ -299,7 +300,7 @@ Things worth knowing before you build on it:
 
 ## Theming
 
-`theme.css` is the default theme of the application. The colors, the radii and the font are Tailwind theme variables, such as `--color-primary` and `--font-sans`, and the application overrides them in its own CSS after the import, as [Using it with your Tailwind CSS](#using-it-with-your-tailwind-css) explains. The light values are the values of the page, `[data-theme=light]` repeats them for a region, and `[data-theme=dark]` holds the dark values. The values themselves are in `src/tokens/semantic.ts`.
+The library theme is the default theme of the application. The colors, the radii and the font are Tailwind theme variables, such as `--color-primary` and `--font-sans`, and the application overrides them in its own CSS after the import, as [Using it with your Tailwind CSS](#using-it-with-your-tailwind-css) explains. The light values are the values of the page, `[data-theme=light]` repeats them for a region, and `[data-theme=dark]` holds the dark values. The values themselves are in `src/tokens/semantic.ts`.
 
 ### Dark mode
 
@@ -319,7 +320,7 @@ The attribute does not paint a background or a text color, so a region that shou
 
 #### Writing dark styles in a component
 
-A component styles itself with semantic tokens, and each token has a light and a dark value, so most components need nothing for dark mode. When a dark theme needs a different treatment than a token swap, a component may add a `dark:` class together with a semantic token (`dark:bg-input/30`). Raw palette steps (`bg-blue-100`) are not used in a component at all, because the application's palette is the application's own. Badge is the one component with a color per palette family, and it reads the private variables `--badge-<color>-bg` and `--badge-<color>-fg`, which `theme.css` sets for each theme from `BADGE_STEPS` in `src/tokens/contrast.ts`. A brand color has two tokens because a fill and a text color need different lightness in dark: `primary` and `destructive` are fills (with `primary-foreground` on top), while `primary-text` and `destructive-text` are for text and icons on a surface, such as the Button link variant, a selected Tab, error text or the destructive menu item. They equal the fill in light, so a page that colors text with `text-primary` passes in light and fails contrast in dark. Prefer a token to `dark:` wherever the token can carry the difference. `src/theme-classes.test.ts` enforces these rules. The values of the dark tokens are in `src/tokens/semantic.ts`, and every text and surface pair of both themes is tested for WCAG AA in `src/tokens/contrast.test.ts`.
+A component styles itself with semantic tokens, and each token has a light and a dark value, so most components need nothing for dark mode. When a dark theme needs a different treatment than a token swap, a component may add a `dark:` class together with a semantic token (`dark:bg-input/30`). Raw palette steps (`bg-blue-100`) are not used in a component at all, because the application's palette is the application's own. Badge is the one component with a color per palette family, and it reads the private variables `--badge-<color>-bg` and `--badge-<color>-fg`, which the theme sets for each theme from `BADGE_STEPS` in `src/tokens/contrast.ts`. A brand color has two tokens because a fill and a text color need different lightness in dark: `primary` and `destructive` are fills (with `primary-foreground` on top), while `primary-text` and `destructive-text` are for text and icons on a surface, such as the Button link variant, a selected Tab, error text or the destructive menu item. They equal the fill in light, so a page that colors text with `text-primary` passes in light and fails contrast in dark. Prefer a token to `dark:` wherever the token can carry the difference. `src/theme-classes.test.ts` enforces these rules. The values of the dark tokens are in `src/tokens/semantic.ts`, and every text and surface pair of both themes is tested for WCAG AA in `src/tokens/contrast.test.ts`.
 
 ### Using it with your Tailwind CSS
 
@@ -336,7 +337,7 @@ To change a color, redeclare the variable after the import, on the same selector
 
 ```css
 @import 'tailwindcss';
-@import '@api7/ui-components/theme.css';
+@import '@api7/ui-components';
 
 :root,
 [data-theme='light'] {
