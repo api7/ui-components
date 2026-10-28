@@ -349,4 +349,4 @@ To change a color, redeclare the variable after the import, on the same selector
 }
 ```
 
-An `@theme` block with the same variable changes only the value on the page root, so a `data-theme` region inside it keeps the library value. Use `@theme` for values that do not change with the theme, such as `--font-sans`.
+An `@theme` block with the same variable changes only the value of a page root that has no `data-theme` attribute. A `data-theme` region, including `<html data-theme="…">`, keeps the library value, because the library rules are not in a layer and Tailwind emits `@theme` values in the theme layer. Use `@theme` only for values that do not change with the theme, such as `--font-sans`.

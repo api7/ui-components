@@ -39,4 +39,32 @@ describe('theme.css compiled by an application', () => {
     expect(compiled).toContain(':where([data-theme=dark], [data-theme=dark] *)');
     expect(compiled).toMatch(/\.dark\\:bg-muted/);
   });
+
+  // The README tells applications that an `@theme` block cannot change a color of a page whose root has
+  // data-theme, because Tailwind emits `@theme` values inside the theme layer and the unlayered
+  // data-theme rules of the library win over layered declarations.
+  describe('an @theme override of a theme-dependent color', () => {
+    const overridden = compileAppCss({
+      themePath: 'src/theme.css',
+      extraCss: '@theme { --color-primary: red; }',
+    });
+    const layerStart = overridden.indexOf('@layer theme {');
+    const layerEnd = overridden.indexOf('\n}\n', layerStart);
+
+    it('lands inside the theme layer', () => {
+      const override = overridden.indexOf('--color-primary: red;');
+      expect(layerStart).toBeGreaterThan(-1);
+      expect(override).toBeGreaterThan(layerStart);
+      expect(override).toBeLessThan(layerEnd);
+    });
+
+    it('sits below data-theme rules that are not in any layer', () => {
+      for (const selector of ['[data-theme=light]', '[data-theme=dark]']) {
+        // A rule that starts at the first column is at the top level of the output, so it has no layer.
+        const rule = overridden.indexOf(`\n${selector} {`);
+        expect(rule).toBeGreaterThan(layerEnd);
+        expect(overridden.slice(rule, overridden.indexOf('\n}', rule))).toContain('--color-primary:');
+      }
+    });
+  });
 });
