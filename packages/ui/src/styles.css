@@ -1,6 +1,7 @@
 @import 'tailwindcss/theme.css' prefix(asu);
 @import './reset.css' layer(base);
 @import './theme.css';
+@import './animations.css';
 @import 'tailwindcss/utilities.css' source(none);
 
 @source './components';
