@@ -5,7 +5,6 @@ import { createElement, Fragment, useEffect, useState } from 'react';
 import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
 import { addons } from 'storybook/preview-api';
 import { themes } from 'storybook/theming';
-import '@api7/ui-components/styles.css';
 import './stories.css';
 
 type Theme = 'light' | 'dark';

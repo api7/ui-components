@@ -59,9 +59,9 @@ export const Nested: StoryObj<typeof meta> = {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open a light popup' }));
     await waitFor(() => expect(document.querySelector('[data-slot="popover-content"]')).not.toBeNull());
     const popup = document.querySelector('[data-slot="popover-content"]') as HTMLElement;
-    // The minified stylesheet may write white as #FFF.
+    // The stylesheet may write white as #FFF.
     expect(['#FFF', '#FFFFFF']).toContain(
-      getComputedStyle(popup).getPropertyValue('--asu-popover').trim().toUpperCase()
+      getComputedStyle(popup).getPropertyValue('--color-popover').trim().toUpperCase()
     );
   },
 };

@@ -1,6 +1,6 @@
 import { BADGE_STEPS } from './contrast';
-import { FAMILIES, palette, STEPS } from './palette';
-import { renderStoryThemeCss, renderThemeCss } from './render-css';
+import { FAMILIES, palette } from './palette';
+import { renderThemeCss } from './render-css';
 import { SEMANTIC_TOKENS, themes } from './semantic';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -91,45 +91,5 @@ describe('src/theme.css', () => {
   it('is up to date with the token data', () => {
     const file = fileURLToPath(new URL('../theme.css', import.meta.url));
     expect(readFileSync(file, 'utf8')).toBe(css);
-  });
-});
-
-describe('renderStoryThemeCss', () => {
-  const storyCss = renderStoryThemeCss(palette, themes);
-
-  it('resets the story Tailwind color and radius scales before remapping them', () => {
-    expect(storyCss).toContain('--color-*: initial;');
-    expect(storyCss).toContain('--color-white: #FFFFFF;');
-    expect(storyCss).toContain('--color-black: #000000;');
-    expect(storyCss).toContain('--radius-*: initial;');
-  });
-
-  it('writes every palette step as a literal value', () => {
-    for (const family of FAMILIES) {
-      for (const step of STEPS) {
-        expect(storyCss).toContain(`--color-${family}-${step}: ${palette[family][step]};`);
-      }
-    }
-  });
-
-  it('maps every semantic token onto the library variable', () => {
-    for (const token of SEMANTIC_TOKENS) {
-      expect(storyCss).toContain(`--color-${token}: var(--asu-${token});`);
-    }
-  });
-
-  it('writes the radius and font tokens as literal values', () => {
-    expect(storyCss).toContain('--radius-sm: 2px;');
-    expect(storyCss).toContain('--radius-md: 4px;');
-    expect(storyCss).toContain('--font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;');
-  });
-});
-
-const storyThemeFile = fileURLToPath(new URL('../../../storybook/.storybook/story-theme.css', import.meta.url));
-
-describe('packages/storybook/.storybook/story-theme.css', () => {
-  it('is up to date with the token data', () => {
-    const file = storyThemeFile;
-    expect(readFileSync(file, 'utf8')).toBe(renderStoryThemeCss(palette, themes));
   });
 });
