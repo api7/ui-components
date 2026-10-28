@@ -32,9 +32,21 @@ All stories in one Chromium process need more than 4 GB of memory. On a memory l
 
 - The projects find tests only when the `CI` environment variable is set, so on a workstation they run nothing and pass. A baseline made on a workstation would not match the runner, because fonts and text rendering differ between machines.
 - Only Chromium takes part. The library tests also run in Firefox, but a second set of baselines would double the upkeep for little extra coverage.
-- Baselines are named after the story and the theme and are made on the CI runner by the `Update visual baselines` workflow. It never commits. Run it from the Actions tab, or open a pull request that edits the workflow file, which also runs it. Download the `visual-baselines` artifact, look at every image, and add them to `visual/__baselines__/` in a pull request. A story with no baseline fails on CI.
+- Baselines are named after the story and the theme and are made on the CI runner by the `Update visual baselines` workflow. It never commits, so a person adds them to the repository, as described in [Updating the baselines](#updating-the-baselines). A story with no baseline fails on CI.
 - Do not run `vitest --update` on a workstation and commit the result. To check a test locally, run it with `CI=1`, and delete the images it writes before you commit.
 - `__screenshots__/` and `.vitest-attachments/` hold what a failing run leaves behind, and git ignores both. They are not baselines.
+
+### Updating the baselines
+
+Do this when a visual test is new or a change to a component or a story is meant to change how it looks. A pull request needs no merge before this, and the workflow file does not change.
+
+1. Push the branch. CI fails on the stories that have no baseline or a stale one, and that is expected.
+2. Run `Update visual baselines` on the branch. In the Actions tab, pick the workflow, choose the branch in the Run workflow menu and press the button, or run `gh workflow run update-visual-baselines.yml --ref <branch>`. The workflow is listed only once it exists on the default branch.
+3. Download the `visual-baselines` artifact from the run, for example with `gh run download <run id> -n visual-baselines -D <empty directory>`. It expires after one day, so rerun the workflow if it is gone.
+4. Open every image. A baseline records what the component looks like, so a wrong picture passes CI from then on.
+5. Copy the images into `visual/__baselines__/`, commit them to the same branch and push. CI compares against them from then on.
+
+The artifact holds the baselines of every visual test, not only the new ones. Copy only the images that should change, and an image whose test did not change should come out identical.
 
 ## Switching the theme
 
