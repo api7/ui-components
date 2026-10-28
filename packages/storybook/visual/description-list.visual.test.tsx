@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 const composed = composeStories(stories);
 
 const names = {
-  Default: 'default',
-  Outline: 'outline',
+  Playground: 'playground',
+  Variants: 'variants',
   TwoColumns: 'two-columns',
   ColSpan: 'col-span',
   WithTooltip: 'with-tooltip',

@@ -55,7 +55,7 @@ function Entry({ label, children, colSpan }: { label: string; children: React.Re
   );
 }
 
-export const Default: Story = {
+export const Playground: Story = {
   render: (args) => (
     <DescriptionList {...args}>
       <Entry label="Name">Production gateway</Entry>
@@ -72,13 +72,26 @@ export const Default: Story = {
   },
 };
 
-export const Outline: Story = {
-  args: { variant: 'outline' },
-  render: Default.render,
+export const Variants: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6">
+      {(['default', 'outline'] as const).map((variant) => (
+        <div key={variant} className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-muted-foreground">{variant}</span>
+          <DescriptionList variant={variant}>
+            <Entry label="Name">Production gateway</Entry>
+            <Entry label="Region">eu-west-1</Entry>
+            <Entry label="Created at">2026-10-28 09:30:00</Entry>
+            <Entry label="Status">Running</Entry>
+          </DescriptionList>
+        </div>
+      ))}
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
   play: async ({ canvasElement }) => {
-    const root = canvasElement.querySelector('[data-slot="description-list"]');
-    await expect(root).toHaveAttribute('data-variant', 'outline');
-    await expect(within(canvasElement).getByText('Region')).toBeVisible();
+    const roots = canvasElement.querySelectorAll('[data-slot="description-list"]');
+    await expect([...roots].map((root) => root.getAttribute('data-variant'))).toEqual(['default', 'outline']);
   },
 };
 
