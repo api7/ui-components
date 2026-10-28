@@ -208,6 +208,7 @@ export {
   type SidebarProps,
 } from '@/components/sidebar/sidebar';
 export { Skeleton, type SkeletonProps } from '@/components/skeleton/skeleton';
+export { Spinner, spinnerVariants, type SpinnerProps } from '@/components/spinner/spinner';
 export { Switch, type SwitchProps } from '@/components/switch/switch';
 export {
   Table,

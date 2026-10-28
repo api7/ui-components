@@ -61,7 +61,7 @@ Add the optional ones only if you import those entry points.
    }
    ```
 
-`ConfigProvider` accepts `locale` (`en-US` or `zh-CN`) and `messages`, an object that overrides the built-in texts, such as the loading label of a button, the close buttons, the empty state of the data table and the pagination labels. Define `messages` at module scope or memoize it.
+`ConfigProvider` accepts `locale` (`en-US` or `zh-CN`) and `messages`, an object that overrides the built-in texts, such as the loading label of a button or a spinner, the close buttons, the empty state of the data table and the pagination labels. Define `messages` at module scope or memoize it.
 
 ## Entry points
 
@@ -110,6 +110,25 @@ export function DocsLink() {
   );
 }
 ```
+
+## Spinners
+
+`Spinner` is an SVG that spins, and it is a status, so a screen reader announces it. It takes a `size`: `xs`, `sm`, `md` (the default) or `lg`. Its colour is the text colour, so set it with a `text-*` class, and any other `className` is merged onto the SVG.
+
+```tsx
+import { Spinner } from '@api7/ui-components';
+
+<div className="flex justify-center py-12">
+  <Spinner />
+</div>;
+```
+
+Things worth knowing before you build on it:
+
+- The announced name is the `spinner.label` message of the `ConfigProvider`, and an `aria-label` on the spinner replaces it, for example to say what is loading.
+- It does not wrap other elements. To spin your own icon, add `animate-spin` to it.
+- It stops spinning when the user prefers reduced motion, and then shows the static icon.
+- It does not position itself. A loading overlay over a table or a card is built where you use it, with the layout that place needs. `Button` has its own `loading` prop, use that for a button.
 
 ## Forms
 
