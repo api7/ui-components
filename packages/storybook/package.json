@@ -7,7 +7,7 @@
     "dev": "pnpm --filter @api7/ui-components build && storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build -o storybook-static",
     "typecheck": "tsc -p tsconfig.json",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "test": "vitest run --project unit --maxWorkers=2 && vitest run --project storybook-light --maxWorkers=2 && vitest run --project storybook-dark --maxWorkers=2 && vitest run --project visual-light --project visual-dark --passWithNoTests"
   },
   "dependencies": {

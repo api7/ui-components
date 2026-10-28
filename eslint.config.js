@@ -42,9 +42,6 @@ export function reactConfig() {
     {
       files: ['**/*.ts', '**/*.tsx'],
       rules: {
-        // Introduced as an error by eslint-plugin-react-hooks 7. The data-table page correction
-        // effect resets state from an effect, and moving it to derived state changes behavior.
-        'react-hooks/set-state-in-effect': 'warn',
         // Components forward a caller-provided autoFocus prop, so the rule cannot judge the use.
         'jsx-a11y/no-autofocus': 'off',
       },
