@@ -175,6 +175,60 @@ export function HostField() {
 
 The parts are the direct children of the group, in any order. An `InputGroupAddon` is a block with the muted background of the legacy console for text, an icon or a button, and a `Button` inside it loses its own surface. The state belongs to the part that has it: a focused field is framed alone, a button keeps the focus it has when it stands alone (a ring for the keyboard, none for a click), and an invalid field (`aria-invalid`, or a `Field` that is invalid) has the invalid border on the field only, as a disabled field has the disabled background on the field only. An outline button has the border colour of an input. A button with a fill (`primary`, `secondary` or `destructive`) keeps its own edge: at rest the border of the field toward it is transparent, so no line crosses the fill. The group is 32px high like an `Input`, and the parts stretch to that height, so they take no height of their own. Put the group inside a `Field` and a `FieldLabel` labels the field in it as it does any `Input`.
 
+## Description lists
+
+`DescriptionList` shows read-only label and value pairs, such as the fields of a detail page. It is composed from `DescriptionListItem`, `DescriptionListLabel` and `DescriptionListValue`, and there is no data array prop. To render a list of records, map over them where you use it, and filter out the ones you do not want to show there too.
+
+```tsx
+import {
+  DescriptionList,
+  DescriptionListItem,
+  DescriptionListLabel,
+  DescriptionListValue,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@api7/ui-components';
+import { Info } from 'lucide-react';
+
+export function GatewayDetails({ gateway }: { gateway: { id: string; name: string; verifyTls: boolean } }) {
+  return (
+    <DescriptionList variant="outline" columns={2}>
+      <DescriptionListItem colSpan={2}>
+        <DescriptionListLabel>ID</DescriptionListLabel>
+        <DescriptionListValue>{gateway.id}</DescriptionListValue>
+      </DescriptionListItem>
+      <DescriptionListItem>
+        <DescriptionListLabel>Name</DescriptionListLabel>
+        <DescriptionListValue>{gateway.name}</DescriptionListValue>
+      </DescriptionListItem>
+      <DescriptionListItem>
+        <DescriptionListLabel>
+          Verify TLS
+          <Tooltip>
+            <TooltipTrigger aria-label="About Verify TLS">
+              <Info />
+            </TooltipTrigger>
+            <TooltipContent>Verify the certificate of the upstream server.</TooltipContent>
+          </Tooltip>
+        </DescriptionListLabel>
+        <DescriptionListValue>{gateway.verifyTls ? 'Enabled' : 'Disabled'}</DescriptionListValue>
+      </DescriptionListItem>
+    </DescriptionList>
+  );
+}
+```
+
+`variant` is `default`, a list without borders, or `outline`, which reproduces the bordered grid of the legacy console detail pages with a tinted label column. `columns` is how many label and value pairs sit on one row and defaults to 1. An item takes a `colSpan` to span several of them. A fractional `columns` or `colSpan` is rounded down, one that is below 1 or not a number counts as 1, and a `colSpan` larger than `columns` is reduced to `columns`.
+
+Things worth knowing before you build on it:
+
+- The markup is a `dl`, and every item is a `div` that holds one `dt` and one `dd`. The label and the value are adjacent siblings, so a test can take the value of a label with its next sibling. There is no row element, because the browser lays the items out with CSS grid, so select the items, not rows.
+- A row that is not filled, for example the third item with `columns={2}`, leaves the rest of the row empty. The last item does not stretch.
+- The label column is 160px wide, as in the legacy console. Set `--asu-description-list-label-width` in `style` or `className` on the list to change it.
+- A value can hold any content. It grows with its content and long text wraps, so do not give a value a fixed height.
+- A tooltip in a label is a `Tooltip` you place there, and its trigger needs an accessible name, as it does anywhere else.
+
 ## Theming
 
 Theme colors, radii and the font are CSS variables with the `--asu-` prefix, for example `--asu-primary`. The light values are defined on `:root, [data-theme=light]` and the dark values on `[data-theme=dark]`. To change the palette, override the variables on those selectors in a stylesheet that comes after the library stylesheet, because the selectors have the same specificity and the later rule wins.

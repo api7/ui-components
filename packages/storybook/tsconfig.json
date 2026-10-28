@@ -14,5 +14,12 @@
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["stories/**/*.tsx", ".storybook/**/*.ts", "test/**/*.ts", "*.config.ts"]
+  "include": [
+    "stories/**/*.tsx",
+    ".storybook/**/*.ts",
+    "test/**/*.ts",
+    "visual/**/*.ts",
+    "visual/**/*.tsx",
+    "*.config.ts"
+  ]
 }

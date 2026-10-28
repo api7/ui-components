@@ -8,7 +8,7 @@
     "build-storybook": "storybook build -o storybook-static",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . --max-warnings 0",
-    "test": "vitest run --project unit --maxWorkers=2 && vitest run --project storybook-light --maxWorkers=2 && vitest run --project storybook-dark --maxWorkers=2"
+    "test": "vitest run --project unit --maxWorkers=2 && vitest run --project storybook-light --maxWorkers=2 && vitest run --project storybook-dark --maxWorkers=2 && vitest run --project visual-light --project visual-dark --passWithNoTests"
   },
   "dependencies": {
     "@api7/ui-components": "workspace:*"

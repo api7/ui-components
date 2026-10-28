@@ -22,9 +22,31 @@ To check the configuration without uploading, build the library and Storybook, t
 
 ## Tests
 
-`vitest.config.ts` has three projects. `unit` runs the files in `test/`. `storybook-light` and `storybook-dark` run every story in headless Chromium as a test, including the `play` functions and the axe accessibility check (`a11y: { test: 'error' }`), once per theme. The two differ only in the `VITE_STORYBOOK_THEME` they set, which the preview uses as the initial value of its `theme` global, and the preview writes it to `data-theme` on `<html>`, the signal an application sets. `.storybook/vitest.setup.ts` fails a story whose page does not carry the theme of its project, so the dark project cannot test light by accident. `pnpm test` in this package runs all three. Install the browser once with `pnpm --filter @api7/ui-components exec playwright install chromium`, and build the library before running the projects.
+`vitest.config.ts` has five projects. `unit` runs the files in `test/`. `storybook-light` and `storybook-dark` run every story in headless Chromium as a test, including the `play` functions and the axe accessibility check (`a11y: { test: 'error' }`), once per theme. The two differ only in the `VITE_STORYBOOK_THEME` they set, which the preview uses as the initial value of its `theme` global, and the preview writes it to `data-theme` on `<html>`, the signal an application sets. `.storybook/vitest.setup.ts` fails a story whose page does not carry the theme of its project, so the dark project cannot test light by accident. `visual-light` and `visual-dark` are the visual regression projects, described below. `pnpm test` in this package runs all of them. Install the browser once with `pnpm --filter @api7/ui-components exec playwright install chromium`, and build the library before running the projects.
 
 All stories in one Chromium process need more than 4 GB of memory. On a memory limited machine run each storybook project in shards, for example `vitest run --project storybook-dark --maxWorkers=1 --shard=1/6` for each of the six shards, and the same for `storybook-light`. A story file name after the project runs only that file, for example `vitest run --project storybook-dark theme`.
+
+## Visual regression
+
+`visual-light` and `visual-dark` render stories with `composeStories`, the same way and with the same preview as the storybook projects, and compare a screenshot of each with a committed baseline in `visual/__baselines__/`. A test file is `visual/<component>.visual.test.tsx`, and `visual/render-story.ts` has the helper that renders a story into one shared canvas. The canvas has padding, so a popup that a story opens, such as a tooltip, is inside the screenshot.
+
+- The projects find tests only when the `CI` environment variable is set, so on a workstation they run nothing and pass. A baseline made on a workstation would not match the runner, because fonts and text rendering differ between machines.
+- Only Chromium takes part. The library tests also run in Firefox, but a second set of baselines would double the upkeep for little extra coverage.
+- Baselines are named after the story and the theme and are made on the CI runner by the `Update visual baselines` workflow. It never commits, so a person adds them to the repository, as described in [Updating the baselines](#updating-the-baselines). A story with no baseline fails on CI.
+- Do not run `vitest --update` on a workstation and commit the result. To check a test locally, run it with `CI=1`, and delete the images it writes before you commit.
+- `__screenshots__/` and `.vitest-attachments/` hold what a failing run leaves behind, and git ignores both. They are not baselines.
+
+### Updating the baselines
+
+Do this when a visual test is new or a change to a component or a story is meant to change how it looks. A pull request needs no merge before this, and the workflow file does not change.
+
+1. Push the branch. CI fails on the stories that have no baseline or a stale one, and that is expected.
+2. Run `Update visual baselines` on the branch. In the Actions tab, pick the workflow, choose the branch in the Run workflow menu and press the button, or run `gh workflow run update-visual-baselines.yml --ref <branch>`. The workflow is listed only once it exists on the default branch.
+3. Download the `visual-baselines` artifact from the run, for example with `gh run download <run id> -n visual-baselines -D <empty directory>`. It expires after one day, so rerun the workflow if it is gone.
+4. Open every image. A baseline records what the component looks like, so a wrong picture passes CI from then on.
+5. Copy the images into `visual/__baselines__/`, commit them to the same branch and push. CI compares against them from then on.
+
+The artifact holds the baselines of every visual test, not only the new ones. Copy only the images that should change, and an image whose test did not change should come out identical.
 
 ## Switching the theme
 

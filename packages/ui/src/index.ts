@@ -47,6 +47,17 @@ export {
   type ComboboxValueProps,
 } from '@/components/combobox/combobox';
 export {
+  DescriptionList,
+  DescriptionListItem,
+  DescriptionListLabel,
+  DescriptionListValue,
+  descriptionListVariants,
+  type DescriptionListItemProps,
+  type DescriptionListLabelProps,
+  type DescriptionListProps,
+  type DescriptionListValueProps,
+} from '@/components/description-list/description-list';
+export {
   Empty,
   EmptyContent,
   EmptyDescription,

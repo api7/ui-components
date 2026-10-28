@@ -16,7 +16,7 @@ Releases are driven by Changesets. See [CONTRIBUTING](CONTRIBUTING.md).
 Run from the repository root.
 
 - `pnpm build` builds the library into `packages/ui/dist`.
-- `pnpm test` builds, then runs the library tests and the Storybook tests, which run every story in a light and a dark project.
+- `pnpm test` builds, then runs the library tests and the Storybook tests, which run every story in a light and a dark project. On CI it also runs the visual regression projects.
 - `pnpm lint`, `pnpm typecheck` (builds first), `pnpm format` (check) and `pnpm format:write`.
 - `pnpm changeset` records a release note.
 - `pnpm --filter @api7/ui-components tokens` regenerates `src/theme.css` and `packages/storybook/.storybook/story-theme.css`.
@@ -39,6 +39,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 
 - Storybook consumes `packages/ui/dist`. Build the library before running Storybook tests, or you test stale output.
 - All Storybook tests in one Chromium process need more than 4 GB. On a limited machine run `vitest run --project storybook-light --maxWorkers=1 --shard=N/6` and the same for `storybook-dark`, for N from 1 to 6.
+- Visual regression baselines (`packages/storybook/visual/__baselines__`) are made only by the `Update visual baselines` workflow on the CI runner. Never generate or commit them from a workstation, and see the [Storybook README](packages/storybook/README.md#visual-regression).
 - `axe-core` is pinned to 4.13.0 in `pnpm-workspace.yaml`. Newer axe reports a real Calendar accessibility problem. Remove the pin only together with the fix.
 - `changeset init` is interactive and hangs without a TTY. Write `.changeset/*.md` by hand when needed.
 - The first Vite run after a lockfile change re-optimizes dependencies and can stall a browser test run once. Run it again.
