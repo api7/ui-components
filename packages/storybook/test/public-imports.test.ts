@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const PUBLIC = /^@api7\/ui-components(\/(form|data-table|tokens|styles\.css))?$/;
+const PUBLIC = /^@api7\/ui-components(\/(form|data-table|tokens|theme\.css))?$/;
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

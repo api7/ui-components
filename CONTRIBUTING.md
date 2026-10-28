@@ -18,7 +18,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 
 ### Tokens
 
-Token data lives in `packages/ui/src/tokens/`. After changing it, run `pnpm --filter @api7/ui-components tokens` to regenerate `packages/ui/src/theme.css` and `packages/storybook/.storybook/story-theme.css`. Never edit either file by hand; a test fails when one is out of date.
+Token data lives in `packages/ui/src/tokens/`. After changing it, run `pnpm --filter @api7/ui-components tokens` to regenerate `packages/ui/src/theme.css`. Never edit it by hand; a test fails when it is out of date.
 
 The public `@api7/ui-components/tokens` entry exports only the data modules the documentation pages use (`palette`, `themes`, `FAMILIES`, `STEPS` and the contrast helpers). The CSS generators stay internal. `culori` is a runtime dependency because that entry builds the palette with it when it is imported.
 

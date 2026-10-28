@@ -1,6 +1,6 @@
 # ui-components
 
-The API7 UI component library, published as [`@api7/ui-components`](packages/ui/README.md): React components on Base UI and Tailwind CSS v4 with a precompiled stylesheet.
+The API7 UI component library, published as [`@api7/ui-components`](packages/ui/README.md): React components on Base UI, styled by the Tailwind CSS v4 of the application that uses them.
 
 ## Use it
 
@@ -8,8 +8,12 @@ The API7 UI component library, published as [`@api7/ui-components`](packages/ui/
 npm install @api7/ui-components react-day-picker lucide-react
 ```
 
+```css
+@import 'tailwindcss';
+@import '@api7/ui-components/theme.css';
+```
+
 ```tsx
-import '@api7/ui-components/styles.css';
 import { Button } from '@api7/ui-components';
 
 export function App() {
@@ -17,7 +21,7 @@ export function App() {
 }
 ```
 
-The [package README](packages/ui/README.md) is the full guide. [Installation](packages/ui/README.md#installation) lists the peer dependencies, [Quick start](packages/ui/README.md#quick-start) covers the stylesheet, the font, the toaster and the locale, [Entry points](packages/ui/README.md#entry-points) explains the imports, and [Theming](packages/ui/README.md#theming) explains how to change the look and how the library sits next to Tailwind CSS.
+The [package README](packages/ui/README.md) is the full guide. [Installation](packages/ui/README.md#installation) lists the peer dependencies, [Quick start](packages/ui/README.md#quick-start) covers the two CSS imports, the font, the toaster and the locale, [Entry points](packages/ui/README.md#entry-points) explains the imports, and [Theming](packages/ui/README.md#theming) explains how to change the look and how the library theme works with the Tailwind CSS of the application.
 
 ## Working on the library
 

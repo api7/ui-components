@@ -6,7 +6,7 @@ Guidance for working in this repository. Read the READMEs it links to for detail
 
 A pnpm workspace (no Nx) with two packages:
 
-- `packages/ui` is the published `@api7/ui-components`: React components on Base UI and Tailwind CSS v4, shipped as ESM with a precompiled stylesheet. See [its README](packages/ui/README.md).
+- `packages/ui` is the published `@api7/ui-components`: React components on Base UI and Tailwind CSS v4, shipped as ESM with a theme file for the application's own Tailwind CSS. See [its README](packages/ui/README.md).
 - `packages/storybook` is private and never published. See [its README](packages/storybook/README.md).
 
 Releases are driven by Changesets. See [CONTRIBUTING](CONTRIBUTING.md).
@@ -19,21 +19,21 @@ Run from the repository root.
 - `pnpm test` builds, then runs the library tests and the Storybook tests, which run every story in a light and a dark project. On CI it also runs the visual regression projects.
 - `pnpm lint`, `pnpm typecheck` (builds first), `pnpm format` (check) and `pnpm format:write`.
 - `pnpm changeset` records a release note.
-- `pnpm --filter @api7/ui-components tokens` regenerates `src/theme.css` and `packages/storybook/.storybook/story-theme.css`.
+- `pnpm --filter @api7/ui-components tokens` regenerates `src/theme.css`.
 
 Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright install chromium`.
 
 ## Rules that are easy to break
 
-- **Stories use the public exports only.** Import from `@api7/ui-components`, `/form`, `/data-table`, `/tokens` or `/styles.css`, never from a source path or the `@/` alias. `packages/storybook/test/public-imports.test.ts` enforces this. A story that needs something unexported means the library is missing an export.
+- **Stories use the public exports only.** Import from `@api7/ui-components`, `/form`, `/data-table`, `/tokens` or `/theme.css`, never from a source path or the `@/` alias. `packages/storybook/test/public-imports.test.ts` enforces this. A story that needs something unexported means the library is missing an export.
 - **Every change to the published package needs a changeset.** The Changeset bot reminds you on the pull request. The package is `0.x`: a renamed or moved export is simply replaced, with no deprecated alias, and the changeset says so.
-- **Never edit generated files.** `src/theme.css` and `story-theme.css` come from `src/tokens/`, and freshness tests fail when they are stale.
-- **Class and variable prefixes.** Library utilities carry `asu:` and variables carry `--asu-`. `src/prefix.test.ts` checks the classes. Raw palette steps are allowed only in Badge (`src/theme-classes.test.ts`); everything else uses semantic tokens.
-- **Every styled element lives inside a `[data-slot]` element.** The CSS reset in `src/reset.css` is a scoped copy of Tailwind's preflight and only reaches `[data-slot]` and its descendants. `src/test/setup.ts` fails a test that renders styled markup outside one.
-- **Dark mode is the `data-theme` attribute and nothing else.** The library never reads `prefers-color-scheme` and has no provider for it. The generated light block (`:root, [data-theme=light]`) must stay before the dark block, because both match `<html data-theme=dark>` with equal specificity. `asu:dark:` is allowed only with semantic tokens, raw palette steps behind it only in `badge.tsx`, and both themes are tested in full (token contrast, every story in two projects). See the [Dark mode section](packages/ui/README.md#dark-mode).
+- **Never edit generated files.** `src/theme.css` comes from `src/tokens/`, and a freshness test fails when it is stale.
+- **Components use semantic tokens.** Raw palette steps (`bg-blue-100`) are not allowed in a component, because the palette belongs to the application. Badge reads private `--badge-<color>-bg` and `--badge-<color>-fg` variables. `src/theme-classes.test.ts` checks this, and `src/border-color.test.ts` requires an explicit border color next to every border width, because the library ships no reset that sets one.
+- **The library has no CSS prefix.** Classes are plain Tailwind utilities compiled by the application, and theme values are Tailwind variables such as `--color-primary`. Component-private variables have descriptive names, such as `--description-list-label-width`.
+- **Dark mode is the `data-theme` attribute and nothing else.** The library never reads `prefers-color-scheme` and has no provider for it. The generated `[data-theme=light]` block must stay before the `[data-theme=dark]` block, because both match `<html data-theme=dark>` with equal specificity. `dark:` is allowed only with semantic tokens, and both themes are tested in full (token contrast, every story in two projects). See the [Dark mode section](packages/ui/README.md#dark-mode).
 - **Do not restyle a component for one page.** Adjust at the place of use, or add an optional prop to the component. Component layouts follow the legacy API7 EE console, not shadcn or Base UI examples.
 - **The package is ESM-only** and keeps `"use client"` on component modules. Do not add CommonJS output or strip the directive.
-- **Public API changes are deliberate.** Anything exported from an entry point is public. Adding a subpath means updating `tsdown.config.ts`, `exports` in `packages/ui/package.json`, and the README.
+- **Public API changes are deliberate.** Anything exported from an entry point is public. Adding a subpath means updating `tsdown.config.ts`, `exports` in `packages/ui/package.json`, and the README. `./theme.css` is the one CSS entry, and the build copies `src/theme.css` and `src/animations.css` into `dist`.
 
 ## Gotchas
 
