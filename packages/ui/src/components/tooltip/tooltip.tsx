@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/cn';
+import { popupLayerClassName } from '@/lib/popup';
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
 import { createContext, useContext } from 'react';
 
@@ -51,7 +52,7 @@ export type TooltipContentProps = WithClassName<TooltipPrimitive.Popup.Props> & 
 function TooltipContent({ className, side = 'top', sideOffset = 6, align, children, ...props }: TooltipContentProps) {
   return (
     <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
+      <TooltipPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
         <TooltipPrimitive.Popup
           className={cn(
             'rounded-sm bg-tooltip px-2 py-1 text-sm leading-5 text-tooltip-foreground max-w-xs',

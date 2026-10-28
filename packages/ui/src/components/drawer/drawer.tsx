@@ -60,12 +60,12 @@ function DrawerContent({
     <DrawerPrimitive.Portal>
       {showBackdrop && (
         <DrawerPrimitive.Backdrop
-          className="fixed inset-0 bg-overlay transition-opacity duration-150 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0"
+          className="fixed inset-0 z-50 bg-overlay transition-opacity duration-150 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0"
           data-slot="drawer-backdrop"
         />
       )}
       <DrawerPrimitive.Viewport
-        className={cn('fixed inset-0', isNonModal && 'pointer-events-none')}
+        className={cn('fixed inset-0 z-50', isNonModal && 'pointer-events-none')}
         data-slot="drawer-viewport"
       >
         <DrawerPrimitive.Popup

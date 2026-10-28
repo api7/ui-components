@@ -96,7 +96,7 @@ describe('Badge', () => {
     );
     const badge = screen.container.querySelector('[data-slot="badge"]') as HTMLElement;
     const icon = screen.container.querySelector('[data-testid="icon"]') as SVGElement;
-    // The reset makes a picture inside a slot a block, which would put the text under it and make the badge two lines high.
+    // Tailwind's reset makes a picture a block, which would put the text under it and make the badge two lines high.
     expect(getComputedStyle(icon).display).not.toBe('block');
     expect(badge.getBoundingClientRect().height).toBeLessThan(32);
     // The text starts a gap after the picture, the one the badge puts between a dot and its text.

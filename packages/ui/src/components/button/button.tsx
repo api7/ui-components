@@ -34,8 +34,7 @@ const buttonVariants = cva(
  * Base UI's Button enforces button semantics (`role="button"`, keyboard
  * interaction, disabled state) on whatever `render` points at, so links must
  * not be rendered through it. Style the anchor or router link element
- * directly with `buttonVariants()` instead, and give it `data-slot="button"` so the
- * library's scoped CSS reset applies to it.
+ * directly with `buttonVariants()` instead.
  */
 export interface ButtonProps extends Omit<ButtonPrimitive.Props, 'className'>, VariantProps<typeof buttonVariants> {
   className?: string;

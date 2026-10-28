@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/cn';
-import { popupClassName } from '@/lib/popup';
+import { popupClassName, popupLayerClassName } from '@/lib/popup';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 
@@ -29,7 +29,7 @@ export type MenuContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
 function MenuContent({ className, side = 'bottom', sideOffset = 4, align = 'end', ...props }: MenuContentProps) {
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
+      <MenuPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
         <MenuPrimitive.Popup
           className={cn(popupClassName, 'min-w-40 py-1', className)}
           {...props}
@@ -138,7 +138,7 @@ export type MenuSubContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
 function MenuSubContent({ className, side, sideOffset, align, ...props }: MenuSubContentProps) {
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
+      <MenuPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
         <MenuPrimitive.Popup
           className={cn(popupClassName, 'min-w-40 py-1', className)}
           {...props}

@@ -3,7 +3,7 @@
 import { useMessages } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
 import { controlFocus, controlFocusWithin, controlSurface } from '@/lib/control';
-import { listboxClassName, listItemClassName } from '@/lib/popup';
+import { listboxClassName, listItemClassName, popupLayerClassName } from '@/lib/popup';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
@@ -73,7 +73,7 @@ function ComboboxContent({
 }: ComboboxContentProps) {
   return (
     <ComboboxPrimitive.Portal>
-      <ComboboxPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
+      <ComboboxPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
         <ComboboxPrimitive.Popup
           className={cn(listboxClassName, 'min-w-(--anchor-width) outline-none', className)}
           {...props}

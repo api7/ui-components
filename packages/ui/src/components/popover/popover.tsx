@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/cn';
-import { popupClassName } from '@/lib/popup';
+import { popupClassName, popupLayerClassName } from '@/lib/popup';
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
@@ -29,7 +29,7 @@ function PopoverContent({
 }: PopoverContentProps) {
   return (
     <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
+      <PopoverPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
         <PopoverPrimitive.Popup
           className={cn(popupClassName, 'w-72 max-w-[calc(100vw-2rem)] p-3', className)}
           {...props}

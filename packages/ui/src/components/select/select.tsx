@@ -3,7 +3,7 @@
 import { useMessages } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
 import { controlFocus, controlSurface } from '@/lib/control';
-import { listboxClassName, listItemClassName } from '@/lib/popup';
+import { listboxClassName, listItemClassName, popupLayerClassName } from '@/lib/popup';
 import { Select as SelectPrimitive } from '@base-ui/react/select';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 import { createContext, type RefObject, useCallback, useContext, useMemo, useRef, useState } from 'react';
@@ -203,6 +203,7 @@ function SelectContent({
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
+        className={popupLayerClassName}
         side={side}
         sideOffset={sideOffset}
         align={align}
