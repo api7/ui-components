@@ -24,7 +24,7 @@ describe('Progress', () => {
 
   it('fills the track by the value between min and max', async () => {
     const screen = await render(
-      <div className="asu:w-80">
+      <div className="w-80">
         <Progress value={30} max={60} aria-label="Usage" />
       </div>
     );
@@ -42,11 +42,11 @@ describe('Progress', () => {
   });
 
   it('is sm by default and merges className onto the root', async () => {
-    const screen = await render(<Progress value={10} className="asu:w-40" aria-label="Usage" />);
+    const screen = await render(<Progress value={10} className="w-40" aria-label="Usage" />);
     const { root, track } = parts(screen.container);
     expect(track.getBoundingClientRect().height).toBe(6);
-    expect(root).toHaveClass('asu:w-40');
-    expect(root).not.toHaveClass('asu:w-full');
+    expect(root).toHaveClass('w-40');
+    expect(root).not.toHaveClass('w-full');
   });
 
   it('is indeterminate with a null value, without a value and with a moving indicator', async () => {
@@ -62,8 +62,8 @@ describe('Progress', () => {
   it('shows an indeterminate bar as a static one when the user prefers reduced motion', async () => {
     const screen = await render(<Progress value={null} aria-label="Uploading" />);
     const classes = parts(screen.container).indicator.className;
-    expect(classes).toContain('asu:motion-safe:data-indeterminate:animate-progress-indeterminate');
-    expect(classes).toContain('asu:motion-reduce:data-indeterminate:w-full');
+    expect(classes).toContain('motion-safe:data-indeterminate:animate-progress-indeterminate');
+    expect(classes).toContain('motion-reduce:data-indeterminate:w-full');
   });
 
   it.each(['light', 'dark'] as const)('keeps the track and every variant visible in the %s theme', async (theme) => {

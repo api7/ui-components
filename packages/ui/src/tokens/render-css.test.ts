@@ -19,7 +19,7 @@ describe('renderThemeCss', () => {
     expect(css).toMatch(/@theme static \{[^}]*--color-gray-50:/);
   });
 
-  it('maps semantic utilities to the asu-prefixed runtime variables', () => {
+  it('maps semantic utilities to the runtime variables', () => {
     expect(css).toContain('--color-primary: var(--asu-primary);');
     expect(css).toMatch(/:root, \[data-theme=light\] \{[^}]*--asu-primary: #065FD4;/);
   });
@@ -110,24 +110,24 @@ describe('renderStoryThemeCss', () => {
     expect(storyCss).toContain('--radius-*: initial;');
   });
 
-  it('maps every palette step onto the library asu-prefixed variable', () => {
+  it('writes every palette step as a literal value', () => {
     for (const family of FAMILIES) {
       for (const step of STEPS) {
-        expect(storyCss).toContain(`--color-${family}-${step}: var(--asu-color-${family}-${step});`);
+        expect(storyCss).toContain(`--color-${family}-${step}: ${palette[family][step]};`);
       }
     }
   });
 
-  it('maps every semantic token onto the library asu-prefixed variable', () => {
+  it('maps every semantic token onto the library variable', () => {
     for (const token of SEMANTIC_TOKENS) {
       expect(storyCss).toContain(`--color-${token}: var(--asu-${token});`);
     }
   });
 
-  it('maps radius and font tokens onto the library asu-prefixed variables', () => {
-    expect(storyCss).toContain('--radius-sm: var(--asu-radius-sm);');
-    expect(storyCss).toContain('--radius-md: var(--asu-radius-md);');
-    expect(storyCss).toContain('--font-sans: var(--asu-font-sans);');
+  it('writes the radius and font tokens as literal values', () => {
+    expect(storyCss).toContain('--radius-sm: 2px;');
+    expect(storyCss).toContain('--radius-md: 4px;');
+    expect(storyCss).toContain('--font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;');
   });
 });
 

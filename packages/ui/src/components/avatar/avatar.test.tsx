@@ -85,10 +85,10 @@ describe('Avatar', () => {
   });
 
   it.each([
-    ['sm', 'asu:size-6', '24'],
-    ['md', 'asu:size-7', '28'],
-    ['lg', 'asu:size-10', '40'],
-    ['xl', 'asu:size-24', '96'],
+    ['sm', 'size-6', '24'],
+    ['md', 'size-7', '28'],
+    ['lg', 'size-10', '40'],
+    ['xl', 'size-24', '96'],
   ] as const)('sizes %s as %s', async (size, className, px) => {
     const screen = await render(<Avatar src={VALID_PNG} name="Ada" size={size} />);
     expect(avatar(screen.container).className).toContain(className);

@@ -54,7 +54,7 @@ function TooltipContent({ className, side = 'top', sideOffset = 6, align, childr
       <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
         <TooltipPrimitive.Popup
           className={cn(
-            'asu:rounded-sm asu:bg-tooltip asu:px-2 asu:py-1 asu:text-sm asu:leading-5 asu:text-tooltip-foreground asu:max-w-xs',
+            'rounded-sm bg-tooltip px-2 py-1 text-sm leading-5 text-tooltip-foreground max-w-xs',
             className
           )}
           {...props}
@@ -62,7 +62,7 @@ function TooltipContent({ className, side = 'top', sideOffset = 6, align, childr
         >
           {children}
           <TooltipPrimitive.Arrow
-            className="asu:size-2.5 asu:rotate-45 asu:bg-tooltip asu:data-[side=bottom]:-top-1 asu:data-[side=left]:-right-1 asu:data-[side=right]:-left-1 asu:data-[side=top]:-bottom-1"
+            className="size-2.5 rotate-45 bg-tooltip data-[side=bottom]:-top-1 data-[side=left]:-right-1 data-[side=right]:-left-1 data-[side=top]:-bottom-1"
             data-slot="tooltip-arrow"
           />
         </TooltipPrimitive.Popup>

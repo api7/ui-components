@@ -2,10 +2,10 @@ import { cn } from '@/lib/cn';
 import { useState, type ComponentProps } from 'react';
 
 const SIZES = {
-  sm: { px: 24, className: 'asu:size-6 asu:text-[10px]' },
-  md: { px: 28, className: 'asu:size-7 asu:text-xs' },
-  lg: { px: 40, className: 'asu:size-10 asu:text-base' },
-  xl: { px: 96, className: 'asu:size-24 asu:text-4xl' },
+  sm: { px: 24, className: 'size-6 text-[10px]' },
+  md: { px: 28, className: 'size-7 text-xs' },
+  lg: { px: 40, className: 'size-10 text-base' },
+  xl: { px: 96, className: 'size-24 text-4xl' },
 } as const;
 
 export type AvatarSize = keyof typeof SIZES;
@@ -46,7 +46,7 @@ function Avatar({ src, name, size = 'md', alt = '', className, style, ...props }
       data-slot="avatar"
       data-size={size}
       className={cn(
-        'asu:relative asu:inline-flex asu:shrink-0 asu:items-center asu:justify-center asu:overflow-hidden asu:rounded-full asu:font-medium asu:text-white asu:select-none',
+        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-medium text-white select-none',
         sizeClassName,
         className
       )}
@@ -63,7 +63,7 @@ function Avatar({ src, name, size = 'md', alt = '', className, style, ...props }
           loading="lazy"
           decoding="async"
           onError={() => setFailedSrc(src ?? null)}
-          className="asu:size-full asu:object-cover"
+          className="size-full object-cover"
         />
       ) : (
         <span data-slot="avatar-initial" aria-hidden="true">

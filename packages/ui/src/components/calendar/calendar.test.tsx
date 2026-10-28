@@ -304,8 +304,8 @@ describe('Calendar', () => {
           defaultMonth={new Date(2026, 8, 1)}
           selected={{ from: new Date(2026, 8, 10), to: new Date(2026, 8, 20) }}
         />
-        <div data-testid="bg-primary-ref" className="asu:bg-primary" />
-        <div data-testid="info-subtle-ref" className="asu:bg-info-subtle" />
+        <div data-testid="bg-primary-ref" className="bg-primary" />
+        <div data-testid="info-subtle-ref" className="bg-info-subtle" />
       </>
     );
 

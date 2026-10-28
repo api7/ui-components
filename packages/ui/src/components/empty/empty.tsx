@@ -6,17 +6,17 @@ import type { ComponentProps } from 'react';
 // content centered, 16px of vertical padding. In the light theme the border token is
 // the same #F0F0F0 the legacy card uses.
 const emptyVariants = cva(
-  'asu:flex asu:w-full asu:min-w-0 asu:flex-col asu:items-center asu:justify-center asu:gap-3 asu:rounded-sm asu:border-[3px] asu:border-dashed asu:border-border asu:px-4 asu:py-4 asu:text-center'
+  'flex w-full min-w-0 flex-col items-center justify-center gap-3 rounded-sm border-[3px] border-dashed border-border px-4 py-4 text-center'
 );
 
 // The default media is the legacy 76px illustration slot. The icon variant has
 // no legacy counterpart: it is the shadcn convention of an icon inside a small
 // muted rounded square.
-const emptyMediaVariants = cva('asu:flex asu:shrink-0 asu:items-center asu:justify-center', {
+const emptyMediaVariants = cva('flex shrink-0 items-center justify-center', {
   variants: {
     variant: {
-      default: 'asu:size-[76px] asu:[&_img]:size-full asu:[&_img]:object-contain asu:[&_svg]:size-full',
-      icon: 'asu:size-10 asu:rounded-sm asu:bg-muted asu:text-foreground asu:[&_svg:not([class*=size-])]:size-5',
+      default: 'size-[76px] [&_img]:size-full [&_img]:object-contain [&_svg]:size-full',
+      icon: 'size-10 rounded-sm bg-muted text-foreground [&_svg:not([class*=size-])]:size-5',
     },
   },
   defaultVariants: { variant: 'default' },
@@ -35,11 +35,7 @@ function Empty({ className, ...props }: EmptyProps) {
 
 function EmptyHeader({ className, ...props }: EmptyHeaderProps) {
   return (
-    <div
-      className={cn('asu:flex asu:max-w-sm asu:flex-col asu:items-center asu:gap-1', className)}
-      {...props}
-      data-slot="empty-header"
-    />
+    <div className={cn('flex max-w-sm flex-col items-center gap-1', className)} {...props} data-slot="empty-header" />
   );
 }
 
@@ -55,28 +51,16 @@ function EmptyMedia({ variant = 'default', className, ...props }: EmptyMediaProp
 }
 
 function EmptyTitle({ className, ...props }: EmptyTitleProps) {
-  return (
-    <div
-      className={cn('asu:text-base asu:font-medium asu:text-foreground', className)}
-      {...props}
-      data-slot="empty-title"
-    />
-  );
+  return <div className={cn('text-base font-medium text-foreground', className)} {...props} data-slot="empty-title" />;
 }
 
 function EmptyDescription({ className, ...props }: EmptyDescriptionProps) {
-  return (
-    <div className={cn('asu:text-xs asu:text-muted-foreground', className)} {...props} data-slot="empty-description" />
-  );
+  return <div className={cn('text-xs text-muted-foreground', className)} {...props} data-slot="empty-description" />;
 }
 
 function EmptyContent({ className, ...props }: EmptyContentProps) {
   return (
-    <div
-      className={cn('asu:flex asu:max-w-sm asu:flex-col asu:items-center asu:gap-2', className)}
-      {...props}
-      data-slot="empty-content"
-    />
+    <div className={cn('flex max-w-sm flex-col items-center gap-2', className)} {...props} data-slot="empty-content" />
   );
 }
 

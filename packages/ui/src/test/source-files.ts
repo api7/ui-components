@@ -32,3 +32,15 @@ export function listSourceFiles(): { path: string; source: string }[] {
     source: readFileSync(file, 'utf8'),
   }));
 }
+
+// Lists every `.ts` and `.tsx` file under `src`, tests and stories included, for guards that must
+// also look at the class strings that tests assert on.
+export function listAllTypeScriptFiles(): { path: string; source: string }[] {
+  const all = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) return entry.name === '__screenshots__' ? [] : all(full);
+      return /\.tsx?$/.test(entry.name) ? [full] : [];
+    });
+  return all(srcDir).map((file) => ({ path: relative(srcDir, file), source: readFileSync(file, 'utf8') }));
+}

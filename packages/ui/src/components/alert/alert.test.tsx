@@ -10,12 +10,12 @@ describe('Alert', () => {
         <AlertDescription>Upstream is unreachable.</AlertDescription>
       </Alert>
     );
-    await expect.element(screen.getByRole('alert')).toHaveClass('asu:bg-destructive-subtle');
+    await expect.element(screen.getByRole('alert')).toHaveClass('bg-destructive-subtle');
   });
 
   it('uses a polite status role for info', async () => {
     const screen = await render(<Alert>Saved as draft.</Alert>);
-    await expect.element(screen.getByRole('status')).toHaveClass('asu:bg-info-subtle');
+    await expect.element(screen.getByRole('status')).toHaveClass('bg-info-subtle');
   });
 
   it('renders a default icon hidden from assistive tech', async () => {

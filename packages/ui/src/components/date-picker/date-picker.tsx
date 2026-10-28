@@ -48,7 +48,7 @@ function isSameRange(a: DateRange | undefined, b: DateRange | undefined): boolea
   return a?.from?.getTime() === b?.from?.getTime() && a?.to?.getTime() === b?.to?.getTime();
 }
 
-const timeInputClassName = cn(controlSurface, controlFocus, 'asu:h-8 asu:w-full asu:px-3');
+const timeInputClassName = cn(controlSurface, controlFocus, 'h-8 w-full px-3');
 
 export interface DatePickerProps {
   /** Controlled value. Passing the `value` key at all makes the picker controlled, so `value={undefined}` clears it. */
@@ -128,21 +128,16 @@ function DatePicker(props: DatePickerProps) {
           <PopoverTrigger
             disabled={disabled}
             onBlur={onBlur}
-            className={cn(
-              controlSurface,
-              controlFocus,
-              'asu:flex asu:h-8 asu:items-center asu:gap-2 asu:px-3 asu:text-left',
-              className
-            )}
+            className={cn(controlSurface, controlFocus, 'flex h-8 items-center gap-2 px-3 text-left', className)}
           >
-            <CalendarIcon className="asu:size-4 asu:shrink-0 asu:text-muted-foreground" />
-            <span className={cn('asu:min-w-0 asu:flex-1 asu:truncate', !currentValue && 'asu:text-muted-foreground')}>
+            <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
+            <span className={cn('min-w-0 flex-1 truncate', !currentValue && 'text-muted-foreground')}>
               {currentValue ? format(currentValue) : resolvedPlaceholder}
             </span>
           </PopoverTrigger>
         }
       />
-      <PopoverContent aria-label={resolvedPlaceholder} className="asu:w-auto">
+      <PopoverContent aria-label={resolvedPlaceholder} className="w-auto">
         <div data-slot="date-picker-content">
           {/* Opens on the month of the current value; calendarProps.defaultMonth still wins. */}
           <Calendar
@@ -160,7 +155,7 @@ function DatePicker(props: DatePickerProps) {
               value={currentValue ? timeInputValue(currentValue) : ''}
               disabled={!currentValue}
               onChange={(event) => handleTimeChange(event.target.value)}
-              className={cn(timeInputClassName, 'asu:mt-3')}
+              className={cn(timeInputClassName, 'mt-3')}
               data-slot="date-picker-time"
             />
           )}
@@ -302,27 +297,22 @@ function DateRangePicker(props: DateRangePickerProps) {
           <PopoverTrigger
             disabled={disabled}
             onBlur={onBlur}
-            className={cn(
-              controlSurface,
-              controlFocus,
-              'asu:flex asu:h-8 asu:items-center asu:gap-2 asu:px-3 asu:text-left',
-              className
-            )}
+            className={cn(controlSurface, controlFocus, 'flex h-8 items-center gap-2 px-3 text-left', className)}
           >
-            <CalendarIcon className="asu:size-4 asu:shrink-0 asu:text-muted-foreground" />
-            <span className={cn('asu:min-w-0 asu:flex-1 asu:truncate', !displayText && 'asu:text-muted-foreground')}>
+            <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
+            <span className={cn('min-w-0 flex-1 truncate', !displayText && 'text-muted-foreground')}>
               {displayText ?? resolvedPlaceholder}
             </span>
           </PopoverTrigger>
         }
       />
-      <PopoverContent aria-label={resolvedPlaceholder} className="asu:w-auto">
-        <div className="asu:flex asu:gap-3" data-slot="date-range-picker-content">
+      <PopoverContent aria-label={resolvedPlaceholder} className="w-auto">
+        <div className="flex gap-3" data-slot="date-range-picker-content">
           {presets && presets.length > 0 && (
             <div
               role="group"
               aria-label={messages.datePicker.presetsLabel}
-              className="asu:flex asu:shrink-0 asu:flex-col asu:gap-1 asu:border-r asu:border-border asu:pr-3"
+              className="flex shrink-0 flex-col gap-1 border-r border-border pr-3"
               data-slot="date-range-picker-presets"
             >
               {presets.map((preset, index) => {
@@ -337,8 +327,8 @@ function DateRangePicker(props: DateRangePickerProps) {
                     aria-pressed={isSelected}
                     onClick={() => handlePresetClick(preset, index)}
                     className={cn(
-                      'asu:h-8 asu:whitespace-nowrap asu:rounded-sm asu:px-3 asu:text-left asu:text-sm asu:text-foreground asu:outline-none asu:hover:bg-accent asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
-                      isSelected && 'asu:bg-accent asu:font-medium asu:text-primary-text'
+                      'h-8 whitespace-nowrap rounded-sm px-3 text-left text-sm text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/40',
+                      isSelected && 'bg-accent font-medium text-primary-text'
                     )}
                     data-slot="date-range-picker-preset"
                   >
@@ -359,7 +349,7 @@ function DateRangePicker(props: DateRangePickerProps) {
               onSelect={handleSelect}
             />
             {showTime && (
-              <div className="asu:mt-3 asu:flex asu:gap-2">
+              <div className="mt-3 flex gap-2">
                 <input
                   type="time"
                   step="1"

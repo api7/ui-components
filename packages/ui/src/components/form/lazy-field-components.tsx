@@ -15,7 +15,7 @@ function loadOnDemand<Props extends object>(load: () => Promise<{ default: Compo
   const Lazy = lazy(load);
   return function OnDemandField(props: Props) {
     return (
-      <Suspense fallback={<Skeleton className="asu:h-8 asu:w-full" />}>
+      <Suspense fallback={<Skeleton className="h-8 w-full" />}>
         <Lazy {...(props as Props & React.JSX.IntrinsicAttributes)} />
       </Suspense>
     );

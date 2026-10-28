@@ -1,5 +1,5 @@
-import type { Palette } from './palette';
 import { BADGE_STEPS } from './contrast';
+import type { Palette } from './palette';
 import { FAMILIES, STEPS } from './palette';
 import type { SemanticMap, SemanticToken } from './semantic';
 import { SEMANTIC_TOKENS, resolveRef } from './semantic';
@@ -11,9 +11,8 @@ function block(selector: string, lines: string[]): string {
 }
 
 // Semantic variable names carry the library's `asu` prefix. They are plain :root/[data-theme]
-// custom properties rather than Tailwind theme variables, so the prefix must be written out
-// here; Tailwind's `prefix(asu)` import only rewrites variables that originate in `@theme`
-// blocks.
+// custom properties rather than Tailwind theme variables, which keeps them apart from the Tailwind
+// theme variables of the same names.
 function semanticVars(map: SemanticMap, p: Palette): string[] {
   return SEMANTIC_TOKENS.map((token) => `--asu-${token}: ${resolveRef(map[token], p)};`);
 }
@@ -50,10 +49,8 @@ export function renderThemeCss(p: Palette, t: { light: SemanticMap; dark: Semant
     ]),
     block(
       '@theme inline',
-      // The `@theme inline` block itself is written unprefixed: Tailwind's `prefix(asu)` import
-      // rewrites every variable that originates in an `@theme` block, so this compiles to
-      // `--asu-color-<token>`. The reference on the right is our own semantic variable, which
-      // is not part of an `@theme` block and therefore carries the `asu` prefix explicitly.
+      // The reference on the right is our own semantic variable, so a utility reads the value of
+      // the nearest theme region where it is used.
       SEMANTIC_TOKENS.map((token) => `--color-${token}: var(--asu-${token});`)
     ),
     // Both blocks match <html data-theme=dark> with equal specificity, so the dark block must stay
@@ -64,7 +61,7 @@ export function renderThemeCss(p: Palette, t: { light: SemanticMap; dark: Semant
     // app's layered Tailwind utilities still style app content placed inside library components.
     // Library utilities stay unlayered and win over both. Scoped to `[data-slot]` elements (and
     // their descendants) so nothing outside a library component is touched. `--theme()` resolves
-    // each reference against the asu-prefixed Tailwind theme, e.g. `var(--asu-color-border)`.
+    // each reference against the Tailwind theme.
     block('@layer base', [
       ':where([data-slot], [data-slot] *), :where([data-slot], [data-slot] *)::before, :where([data-slot], [data-slot] *)::after, :where([data-slot], [data-slot] *)::backdrop, :where([data-slot], [data-slot] *)::file-selector-button {',
       '  border-color: --theme(--color-border);',
@@ -82,12 +79,13 @@ export function renderThemeCss(p: Palette, t: { light: SemanticMap; dark: Semant
   return parts.join('\n');
 }
 
-// Maps the Storybook layout Tailwind's own (unprefixed, layered) theme onto the library's
-// compiled, asu-prefixed variables, so a story's layout utilities render with the library's
-// palette without duplicating the color data. Written to `.storybook/story-theme.css`.
+// Maps the Storybook layout Tailwind's own (unprefixed, layered) theme onto the library's palette,
+// radii and font as literal values, and the semantic colors onto the library's runtime variables,
+// so a story's layout utilities render with the library's palette. Written to
+// `.storybook/story-theme.css`.
 export function renderStoryThemeCss(p: Palette, t: { light: SemanticMap; dark: SemanticMap }): string {
   const paletteVars = FAMILIES.flatMap((family) =>
-    STEPS.map((step) => `--color-${family}-${step}: var(--asu-color-${family}-${step});`)
+    STEPS.map((step) => `--color-${family}-${step}: ${p[family][step]};`)
   );
   const semanticVars = (Object.keys(t.light) as SemanticToken[]).map(
     (token) => `--color-${token}: var(--asu-${token});`
@@ -102,9 +100,9 @@ export function renderStoryThemeCss(p: Palette, t: { light: SemanticMap; dark: S
       ...paletteVars,
       ...semanticVars,
       '--radius-*: initial;',
-      '--radius-sm: var(--asu-radius-sm);',
-      '--radius-md: var(--asu-radius-md);',
-      '--font-sans: var(--asu-font-sans);',
+      '--radius-sm: 2px;',
+      '--radius-md: 4px;',
+      `--font-sans: ${FONT_SANS};`,
     ]),
   ];
   return parts.join('\n');

@@ -30,9 +30,9 @@ function DialogTrigger({ className, ...props }: DialogTriggerProps) {
 }
 
 const dialogContentSizeClassName = {
-  sm: 'asu:max-w-md',
-  md: 'asu:max-w-xl',
-  lg: 'asu:max-w-3xl',
+  sm: 'max-w-md',
+  md: 'max-w-xl',
+  lg: 'max-w-3xl',
 } as const;
 
 export type DialogContentProps = WithClassName<DialogPrimitive.Popup.Props> & {
@@ -58,13 +58,13 @@ function DialogContent({
     <DialogPrimitive.Portal>
       {showBackdrop && (
         <DialogPrimitive.Backdrop
-          className="asu:fixed asu:inset-0 asu:bg-overlay asu:transition-opacity asu:duration-150 asu:motion-reduce:transition-none asu:data-ending-style:opacity-0 asu:data-starting-style:opacity-0"
+          className="fixed inset-0 bg-overlay transition-opacity duration-150 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0"
           data-slot="dialog-backdrop"
         />
       )}
       <DialogPrimitive.Popup
         className={cn(
-          'asu:fixed asu:top-1/2 asu:left-1/2 asu:flex asu:max-h-[calc(100vh-4rem)] asu:w-[calc(100vw-2rem)] asu:-translate-x-1/2 asu:-translate-y-1/2 asu:flex-col asu:rounded-md asu:bg-background asu:text-foreground asu:shadow-lg asu:dark:ring-1 asu:dark:ring-border asu:outline-none asu:transition-[opacity,scale] asu:duration-150 asu:motion-reduce:transition-none asu:data-starting-style:scale-95 asu:data-starting-style:opacity-0 asu:data-ending-style:scale-95 asu:data-ending-style:opacity-0',
+          'fixed top-1/2 left-1/2 flex max-h-[calc(100vh-4rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-md bg-background text-foreground shadow-lg dark:ring-1 dark:ring-border outline-none transition-[opacity,scale] duration-150 motion-reduce:transition-none data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0',
           dialogContentSizeClassName[size],
           className
         )}
@@ -73,7 +73,7 @@ function DialogContent({
       >
         {showCloseButton && (
           <DialogPrimitive.Close
-            className="asu:absolute asu:top-3 asu:right-4"
+            className="absolute top-3 right-4"
             render={<Button variant="ghost" size="icon" />}
             aria-label={closeLabel ?? messages.dialog.close}
           >
@@ -91,7 +91,7 @@ export type DialogHeaderProps = ComponentProps<'div'>;
 function DialogHeader({ className, ...props }: DialogHeaderProps) {
   return (
     <div
-      className={cn('asu:flex asu:flex-col asu:gap-1 asu:border-b asu:border-border asu:p-4 asu:pr-12', className)}
+      className={cn('flex flex-col gap-1 border-b border-border p-4 pr-12', className)}
       {...props}
       data-slot="dialog-header"
     />
@@ -103,7 +103,7 @@ export type DialogTitleProps = WithClassName<DialogPrimitive.Title.Props>;
 function DialogTitle({ className, ...props }: DialogTitleProps) {
   return (
     <DialogPrimitive.Title
-      className={cn('asu:text-lg asu:font-medium asu:text-foreground', className)}
+      className={cn('text-lg font-medium text-foreground', className)}
       {...props}
       data-slot="dialog-title"
     />
@@ -115,7 +115,7 @@ export type DialogDescriptionProps = WithClassName<DialogPrimitive.Description.P
 function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   return (
     <DialogPrimitive.Description
-      className={cn('asu:text-sm asu:text-muted-foreground', className)}
+      className={cn('text-sm text-muted-foreground', className)}
       {...props}
       data-slot="dialog-description"
     />
@@ -125,13 +125,7 @@ function DialogDescription({ className, ...props }: DialogDescriptionProps) {
 export type DialogBodyProps = ComponentProps<'div'>;
 
 function DialogBody({ className, ...props }: DialogBodyProps) {
-  return (
-    <div
-      className={cn('asu:max-h-[596px] asu:overflow-y-auto asu:p-6', className)}
-      {...props}
-      data-slot="dialog-body"
-    />
-  );
+  return <div className={cn('max-h-[596px] overflow-y-auto p-6', className)} {...props} data-slot="dialog-body" />;
 }
 
 export type DialogFooterProps = ComponentProps<'div'>;
@@ -139,10 +133,7 @@ export type DialogFooterProps = ComponentProps<'div'>;
 function DialogFooter({ className, ...props }: DialogFooterProps) {
   return (
     <div
-      className={cn(
-        'asu:flex asu:items-center asu:justify-end asu:gap-3 asu:border-t asu:border-border asu:px-6 asu:py-4',
-        className
-      )}
+      className={cn('flex items-center justify-end gap-3 border-t border-border px-6 py-4', className)}
       {...props}
       data-slot="dialog-footer"
     />

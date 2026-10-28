@@ -6,13 +6,13 @@ import { type VariantProps, cva } from 'class-variance-authority';
 import { LoaderCircle } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-const spinnerVariants = cva('asu:shrink-0 asu:animate-spin asu:motion-reduce:animate-none', {
+const spinnerVariants = cva('shrink-0 animate-spin motion-reduce:animate-none', {
   variants: {
     size: {
-      xs: 'asu:size-3',
-      sm: 'asu:size-4',
-      md: 'asu:size-6',
-      lg: 'asu:size-8',
+      xs: 'size-3',
+      sm: 'size-4',
+      md: 'size-6',
+      lg: 'size-8',
     },
   },
   defaultVariants: { size: 'md' },

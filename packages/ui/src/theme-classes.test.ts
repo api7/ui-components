@@ -1,31 +1,45 @@
-import { listSourceFiles } from './test/source-files';
+import { classStrings, splitVariants } from './test/class-strings';
+import { listAllTypeScriptFiles, listSourceFiles } from './test/source-files';
 import { describe, expect, it } from 'vitest';
 
 const scanned = listSourceFiles();
 
 const SIDES = ['tl', 'tr', 'bl', 'br', 'ss', 'se', 'es', 'ee', 't', 'r', 'b', 'l', 's', 'e'];
+const FAMILIES = 'gray|slate|blue|green|red|yellow|orange|cyan|indigo|purple|pink';
 
-// Classes that compile to nothing with the API7 theme, so they would silently lose styling.
-// Every pattern matches the class's `asu:` prefix explicitly: an unprefixed match would not be a
-// real Tailwind class token in this codebase at all (see src/prefix.test.ts).
+// Classes that compile to nothing with the theme, so they would silently lose styling. Each rule
+// matches one utility, with its variants already removed.
 const FORBIDDEN = [
-  /(?<![\w-])asu:rounded(?![\w-])/,
-  /(?<![\w-])asu:rounded-(?:xs|lg|xl|[2-4]xl)(?![\w-])/,
-  new RegExp(`(?<![\\w-])asu:rounded-(?:${SIDES.join('|')})-(?:xs|lg|xl|[2-4]xl)(?![\\w-])`),
-  new RegExp(`(?<![\\w-])asu:rounded-(?:${SIDES.join('|')})(?![\\w-])`),
-  /(?<![\w-])asu:rounded-\[/,
+  /^rounded$/,
+  /^rounded-(?:xs|lg|xl|[2-4]xl)$/,
+  new RegExp(`^rounded-(?:${SIDES.join('|')})-(?:xs|lg|xl|[2-4]xl)$`),
+  new RegExp(`^rounded-(?:${SIDES.join('|')})$`),
+  /^rounded-\[/,
   // shadcn's sidebar and chart tokens are not part of this theme; only the two sidebar tokens the
   // theme defines (sidebar-accent, sidebar-indicator) are allowed.
-  /(?<![\w-])asu:(?:bg|text|border|ring)-(?:sidebar(?!-(?:accent|indicator)(?![\w-]))|chart)(?:-|\b)/,
+  /^(?:bg|text|border|ring)-(?:sidebar(?!-(?:accent|indicator)(?![\w-]))|chart)(?:-|$)/,
 ];
 
-// Raw palette classes are not allowed anywhere, a component uses semantic tokens or private theme variables.
-const RAW_PALETTE =
-  /(?<![\w-])asu:(?:bg|text|border|ring|fill|stroke|outline)-(?:gray|slate|blue|green|red|yellow|orange|cyan|indigo|purple|pink)-\d/;
+// Raw palette classes are not allowed anywhere, behind a variant such as `dark:` or not. A
+// component uses semantic tokens or private theme variables.
+const RAW_PALETTE = new RegExp(`^(?:bg|text|border|ring|fill|stroke|outline)-(?:${FAMILIES})-\\d`);
 
-// A dark variant may combine with semantic tokens anywhere, but a raw palette step behind it is not allowed.
-const RAW_PALETTE_DARK =
-  /(?<![\w-])asu:dark:(?:bg|text|border|ring|fill|stroke|outline)-(?:gray|slate|blue|green|red|yellow|orange|cyan|indigo|purple|pink)-\d/;
+function utilities(text: string): string[] {
+  return text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((token) => splitVariants(token).utility);
+}
+
+function matches(rule: RegExp, text: string): boolean {
+  return utilities(text).some((utility) => rule.test(utility));
+}
+
+function violations(path: string, source: string): string[] {
+  return classStrings(path, source).flatMap(({ line, text }) =>
+    [...FORBIDDEN, RAW_PALETTE].filter((rule) => matches(rule, text)).map((rule) => `line ${line}: ${text} (${rule})`)
+  );
+}
 
 describe('component class names', () => {
   it('scans a non-empty file list', () => {
@@ -34,57 +48,62 @@ describe('component class names', () => {
 
   it.each(scanned.map(({ path, source }) => [path, source]))(
     '%s only uses classes defined by the theme',
-    (_path, source) => {
-      for (const pattern of FORBIDDEN) expect(source).not.toMatch(pattern);
-      expect(source).not.toMatch(RAW_PALETTE);
-      expect(source).not.toMatch(RAW_PALETTE_DARK);
+    (path, source) => {
+      expect(violations(path, source)).toEqual([]);
+    }
+  );
+
+  it.each(listAllTypeScriptFiles().map(({ path, source }) => [path, source]))(
+    '%s has no class left with the dropped library prefix',
+    (path, source) => {
+      const left = classStrings(path, source).filter(({ text }) => /(?<![\w-])asu:/.test(text));
+      expect(left.map(({ line, text }) => `line ${line}: ${text}`)).toEqual([]);
     }
   );
 
   it('flags a forbidden bare rounded class', () => {
-    expect('className="asu:rounded-lg"').toMatch(FORBIDDEN[1]);
-    expect('className="asu:rounded-md"').not.toMatch(FORBIDDEN[1]);
+    expect(matches(FORBIDDEN[1], 'rounded-lg')).toBe(true);
+    expect(matches(FORBIDDEN[1], 'rounded-md')).toBe(false);
   });
 
   it('flags a disallowed side radius size', () => {
-    expect('asu:rounded-l-lg').toMatch(FORBIDDEN[2]);
-    expect('asu:rounded-tr-xl').toMatch(FORBIDDEN[2]);
-    expect('asu:rounded-b-2xl').toMatch(FORBIDDEN[2]);
-    expect('asu:rounded-l-sm').not.toMatch(FORBIDDEN[2]);
-    expect('asu:rounded-r-full').not.toMatch(FORBIDDEN[2]);
+    expect(matches(FORBIDDEN[2], 'rounded-l-lg')).toBe(true);
+    expect(matches(FORBIDDEN[2], 'rounded-tr-xl')).toBe(true);
+    expect(matches(FORBIDDEN[2], 'rounded-b-2xl')).toBe(true);
+    expect(matches(FORBIDDEN[2], 'rounded-l-sm')).toBe(false);
+    expect(matches(FORBIDDEN[2], 'rounded-r-full')).toBe(false);
   });
 
   it('flags a bare side radius with no size suffix', () => {
-    expect('asu:rounded-t').toMatch(FORBIDDEN[3]);
-    expect('asu:rounded-tr').toMatch(FORBIDDEN[3]);
-    expect('asu:rounded-l-sm').not.toMatch(FORBIDDEN[3]);
-    expect('asu:rounded-r-none').not.toMatch(FORBIDDEN[3]);
+    expect(matches(FORBIDDEN[3], 'rounded-t')).toBe(true);
+    expect(matches(FORBIDDEN[3], 'rounded-tr')).toBe(true);
+    expect(matches(FORBIDDEN[3], 'rounded-l-sm')).toBe(false);
+    expect(matches(FORBIDDEN[3], 'rounded-r-none')).toBe(false);
   });
 
   it('allows only the sidebar tokens this theme defines', () => {
-    const sidebarRule = FORBIDDEN.find((rule) => rule.source.includes('sidebar')) as RegExp;
-    expect('asu:bg-sidebar-accent').not.toMatch(sidebarRule);
-    expect('asu:bg-sidebar-indicator').not.toMatch(sidebarRule);
-    expect('asu:bg-sidebar').toMatch(sidebarRule);
-    expect('asu:bg-sidebar-primary').toMatch(sidebarRule);
-    expect('asu:text-sidebar-accent-foreground').toMatch(sidebarRule);
-    expect('asu:bg-chart-1').toMatch(sidebarRule);
+    expect(matches(FORBIDDEN[5], 'bg-sidebar-accent')).toBe(false);
+    expect(matches(FORBIDDEN[5], 'bg-sidebar-indicator')).toBe(false);
+    expect(matches(FORBIDDEN[5], 'bg-sidebar')).toBe(true);
+    expect(matches(FORBIDDEN[5], 'bg-sidebar-primary')).toBe(true);
+    expect(matches(FORBIDDEN[5], 'text-sidebar-accent-foreground')).toBe(true);
+    expect(matches(FORBIDDEN[5], 'bg-chart-1')).toBe(true);
   });
 
   it('flags a raw palette class', () => {
-    expect('asu:bg-blue-100').toMatch(RAW_PALETTE);
-    expect('asu:text-red-700').toMatch(RAW_PALETTE);
-    expect('asu:bg-primary').not.toMatch(RAW_PALETTE);
+    expect(matches(RAW_PALETTE, 'bg-blue-100')).toBe(true);
+    expect(matches(RAW_PALETTE, 'text-red-700')).toBe(true);
+    expect(matches(RAW_PALETTE, 'bg-primary')).toBe(false);
   });
 
   it('flags a raw palette class behind the dark variant', () => {
-    expect('asu:dark:bg-blue-900').toMatch(RAW_PALETTE_DARK);
-    expect('asu:dark:text-red-300').toMatch(RAW_PALETTE_DARK);
-    expect('asu:dark:bg-input/30').not.toMatch(RAW_PALETTE_DARK);
-    expect('asu:dark:hover:bg-muted/50').not.toMatch(RAW_PALETTE_DARK);
+    expect(matches(RAW_PALETTE, 'dark:bg-blue-900')).toBe(true);
+    expect(matches(RAW_PALETTE, 'dark:text-red-300')).toBe(true);
+    expect(matches(RAW_PALETTE, 'dark:bg-input/30')).toBe(false);
+    expect(matches(RAW_PALETTE, 'dark:hover:bg-muted/50')).toBe(false);
   });
 
   it('allows the dark variant on semantic tokens', () => {
-    for (const rule of FORBIDDEN) expect('asu:dark:bg-input/30').not.toMatch(rule);
+    for (const rule of FORBIDDEN) expect(matches(rule, 'dark:bg-input/30')).toBe(false);
   });
 });

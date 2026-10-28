@@ -81,7 +81,7 @@ describe('Combobox', () => {
       .element()
       .closest('[data-slot="combobox-empty"]') as HTMLElement;
     const popupEl = emptyEl.parentElement as HTMLElement;
-    expect(popupEl).toHaveClass('asu:bg-muted');
+    expect(popupEl).toHaveClass('bg-muted');
   });
 
   it('gives the Empty element zero height when there are matches', async () => {

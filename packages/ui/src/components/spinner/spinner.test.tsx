@@ -8,24 +8,24 @@ describe('Spinner', () => {
     const screen = await render(<Spinner />);
     const spinner = screen.getByRole('status', { name: 'Loading' });
     await expect.element(spinner).toHaveAttribute('data-slot', 'spinner');
-    await expect.element(spinner).toHaveClass('asu:size-6');
+    await expect.element(spinner).toHaveClass('size-6');
     expect(getComputedStyle(spinner.element()).animationName).toBe('spin');
   });
 
   it.each([
-    ['xs', 'asu:size-3'],
-    ['sm', 'asu:size-4'],
-    ['md', 'asu:size-6'],
-    ['lg', 'asu:size-8'],
+    ['xs', 'size-3'],
+    ['sm', 'size-4'],
+    ['md', 'size-6'],
+    ['lg', 'size-8'],
   ] as const)('applies the %s size', async (size, className) => {
     const screen = await render(<Spinner size={size} />);
     await expect.element(screen.getByRole('status')).toHaveClass(className);
   });
 
   it('merges className and passes svg props through', async () => {
-    const screen = await render(<Spinner className="asu:text-primary-text" data-testid="s" />);
+    const screen = await render(<Spinner className="text-primary-text" data-testid="s" />);
     const spinner = screen.getByRole('status');
-    await expect.element(spinner).toHaveClass('asu:text-primary-text', 'asu:animate-spin');
+    await expect.element(spinner).toHaveClass('text-primary-text', 'animate-spin');
     await expect.element(spinner).toHaveAttribute('data-testid', 's');
   });
 
@@ -50,6 +50,6 @@ describe('Spinner', () => {
   });
 
   it('stops spinning when the user prefers reduced motion', () => {
-    expect(spinnerVariants()).toContain('asu:motion-reduce:animate-none');
+    expect(spinnerVariants()).toContain('motion-reduce:animate-none');
   });
 });

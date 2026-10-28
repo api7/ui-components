@@ -1,5 +1,4 @@
-import type { CnFunction } from 'cn';
-import { createCn } from 'cn/config';
+import { type CnFunction, cn as merge } from 'cn';
 
-/** Merges class names; conflict resolution only applies to utilities with the library's `asu` prefix. */
-export const cn: CnFunction = createCn({ prefix: 'asu' });
+/** Merges class names; a later utility replaces an earlier one that sets the same property. */
+export const cn: CnFunction = merge;

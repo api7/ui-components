@@ -6,9 +6,9 @@ import { render } from 'vitest-browser-react';
 
 describe('Button', () => {
   it('renders primary md by default and merges className', async () => {
-    const screen = await render(<Button className="asu:w-40">Save</Button>);
+    const screen = await render(<Button className="w-40">Save</Button>);
     const button = screen.getByRole('button', { name: 'Save' });
-    await expect.element(button).toHaveClass('asu:bg-primary', 'asu:h-8', 'asu:w-40');
+    await expect.element(button).toHaveClass('bg-primary', 'h-8', 'w-40');
   });
 
   it('tells its variant in data-variant, primary when none is given', async () => {
@@ -33,14 +33,14 @@ describe('Button', () => {
         Delete
       </Button>
     );
-    await expect.element(screen.getByRole('button', { name: 'Delete' })).toHaveClass('asu:bg-destructive', 'asu:h-10');
+    await expect.element(screen.getByRole('button', { name: 'Delete' })).toHaveClass('bg-destructive', 'h-10');
   });
 
   it('drops the size box for the link variant', async () => {
     const screen = await render(<Button variant="link">More</Button>);
     const button = screen.getByRole('button', { name: 'More' });
-    await expect.element(button).toHaveClass('asu:h-auto', 'asu:px-0');
-    await expect.element(button).not.toHaveClass('asu:h-8');
+    await expect.element(button).toHaveClass('h-auto', 'px-0');
+    await expect.element(button).not.toHaveClass('h-8');
   });
 
   it('marks loading buttons busy and disabled with a localized label', async () => {
@@ -113,7 +113,7 @@ describe('Button', () => {
       </a>
     );
     const link = screen.getByRole('link', { name: 'Docs' });
-    await expect.element(link).toHaveClass('asu:border-input');
+    await expect.element(link).toHaveClass('border-input');
     await expect.element(screen.getByRole('button', { name: 'Docs' })).not.toBeInTheDocument();
   });
 
@@ -123,6 +123,6 @@ describe('Button', () => {
         Tag
       </Button>
     );
-    await expect.element(screen.getByRole('button', { name: 'Tag' })).toHaveClass('asu:bg-primary');
+    await expect.element(screen.getByRole('button', { name: 'Tag' })).toHaveClass('bg-primary');
   });
 });

@@ -13,7 +13,8 @@ const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) return sources(path);
+    // `src/test` holds helpers for the tests, which are not part of the shipped package.
+    if (statSync(path).isDirectory()) return path === join(srcDir, 'test') ? [] : sources(path);
     return /\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
   });
 }

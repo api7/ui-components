@@ -8,21 +8,21 @@ import type { ComponentProps } from 'react';
 // the rendered colors with the steps in both themes. The colors mirror the palette families in
 // src/tokens/types.ts, display.test.tsx iterates FAMILIES so the two cannot drift apart.
 const badgeVariants = cva(
-  'asu:inline-flex asu:min-h-5 asu:max-w-[500px] asu:items-center asu:gap-1.5 asu:rounded-full asu:px-2 asu:text-xs asu:font-medium',
+  'inline-flex min-h-5 max-w-[500px] items-center gap-1.5 rounded-full px-2 text-xs font-medium',
   {
     variants: {
       color: {
-        gray: 'asu:bg-(--badge-gray-bg) asu:text-(color:--badge-gray-fg)',
-        slate: 'asu:bg-(--badge-slate-bg) asu:text-(color:--badge-slate-fg)',
-        blue: 'asu:bg-(--badge-blue-bg) asu:text-(color:--badge-blue-fg)',
-        green: 'asu:bg-(--badge-green-bg) asu:text-(color:--badge-green-fg)',
-        red: 'asu:bg-(--badge-red-bg) asu:text-(color:--badge-red-fg)',
-        yellow: 'asu:bg-(--badge-yellow-bg) asu:text-(color:--badge-yellow-fg)',
-        orange: 'asu:bg-(--badge-orange-bg) asu:text-(color:--badge-orange-fg)',
-        cyan: 'asu:bg-(--badge-cyan-bg) asu:text-(color:--badge-cyan-fg)',
-        indigo: 'asu:bg-(--badge-indigo-bg) asu:text-(color:--badge-indigo-fg)',
-        purple: 'asu:bg-(--badge-purple-bg) asu:text-(color:--badge-purple-fg)',
-        pink: 'asu:bg-(--badge-pink-bg) asu:text-(color:--badge-pink-fg)',
+        gray: 'bg-(--badge-gray-bg) text-(color:--badge-gray-fg)',
+        slate: 'bg-(--badge-slate-bg) text-(color:--badge-slate-fg)',
+        blue: 'bg-(--badge-blue-bg) text-(color:--badge-blue-fg)',
+        green: 'bg-(--badge-green-bg) text-(color:--badge-green-fg)',
+        red: 'bg-(--badge-red-bg) text-(color:--badge-red-fg)',
+        yellow: 'bg-(--badge-yellow-bg) text-(color:--badge-yellow-fg)',
+        orange: 'bg-(--badge-orange-bg) text-(color:--badge-orange-fg)',
+        cyan: 'bg-(--badge-cyan-bg) text-(color:--badge-cyan-fg)',
+        indigo: 'bg-(--badge-indigo-bg) text-(color:--badge-indigo-fg)',
+        purple: 'bg-(--badge-purple-bg) text-(color:--badge-purple-fg)',
+        pink: 'bg-(--badge-pink-bg) text-(color:--badge-pink-fg)',
       },
     },
     defaultVariants: { color: 'gray' },
@@ -39,16 +39,10 @@ export type BadgeProps = Omit<ComponentProps<'span'>, 'color'> & {
 function Badge({ color = 'gray', dot = false, className, children, ...props }: BadgeProps) {
   return (
     <span data-color={color} className={cn(badgeVariants({ color }), className)} {...props} data-slot="badge">
-      {dot && (
-        <span
-          aria-hidden="true"
-          className="asu:size-1.5 asu:shrink-0 asu:rounded-full asu:bg-current"
-          data-slot="badge-dot"
-        />
-      )}
+      {dot && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" data-slot="badge-dot" />}
       {/* The reset makes a picture inside a slot a block, which would put the text of the label under it. The picture goes back
           to the line of the text, with the gap of the badge after it when it leads the label. */}
-      <span className="asu:truncate asu:[&_img]:inline-block asu:[&_svg]:inline-block asu:[&_img]:align-text-bottom asu:[&_svg]:align-text-bottom asu:[&>img:first-child]:me-1.5 asu:[&>svg:first-child]:me-1.5">
+      <span className="truncate [&_img]:inline-block [&_svg]:inline-block [&_img]:align-text-bottom [&_svg]:align-text-bottom [&>img:first-child]:me-1.5 [&>svg:first-child]:me-1.5">
         {children}
       </span>
     </span>

@@ -34,7 +34,7 @@ export function useFieldState() {
 /** Appended inside a label so the accessible name reads "Name Optional". */
 export function OptionalMarker({ label }: { label?: string }) {
   const messages = useMessages();
-  return <span className="asu:font-medium asu:text-muted-foreground"> {label ?? messages.form.optional}</span>;
+  return <span className="font-medium text-muted-foreground"> {label ?? messages.form.optional}</span>;
 }
 
 /** Info icon button next to a label; kept outside the label so clicking it does not focus the control. */
@@ -47,11 +47,11 @@ export function LabelTooltip({ content, label }: { content: ReactNode; label?: s
           <button
             type="button"
             aria-label={label ?? messages.form.moreInfo}
-            className="asu:inline-flex asu:text-muted-foreground"
+            className="inline-flex text-muted-foreground"
           />
         }
       >
-        <InfoIcon className="asu:size-3.5" />
+        <InfoIcon className="size-3.5" />
       </TooltipTrigger>
       <TooltipContent>{content}</TooltipContent>
     </Tooltip>
@@ -71,7 +71,7 @@ export function FormItem({
 }: FormItemProps & { children: ReactNode }) {
   const { name, invalid, errors, touched, dirty } = useFieldState();
   const labelRow = label && (
-    <div className="asu:flex asu:items-center asu:gap-1">
+    <div className="flex items-center gap-1">
       <FieldLabel>
         {label}
         {optional && <OptionalMarker label={optionalLabel} />}
@@ -88,7 +88,7 @@ export function FormItem({
           {children}
         </>
       ) : (
-        <div className="asu:flex asu:flex-row asu:items-center asu:gap-2.5">
+        <div className="flex flex-row items-center gap-2.5">
           {layout === 'inline-end' ? (
             <>
               {labelRow}
@@ -106,7 +106,7 @@ export function FormItem({
       {invalid && (
         <FieldError match>
           {errors.map((message) => (
-            <span key={message} className="asu:block">
+            <span key={message} className="block">
               {message}
             </span>
           ))}

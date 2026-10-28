@@ -30,7 +30,7 @@ describe('NumberField', () => {
       </Field>
     );
     const input = screen.getByRole('textbox', { name: 'Retries' });
-    await expect.element(input).toHaveClass('asu:text-left');
+    await expect.element(input).toHaveClass('text-left');
     expect(screen.container.querySelector('[role="button"], button')).toBeNull();
 
     (input.element() as HTMLInputElement).focus();
@@ -121,14 +121,14 @@ describe('NumberField', () => {
       </Field>
     );
     const unit = screen.container.querySelector('[data-slot="number-field-unit"]') as HTMLElement;
-    await expect.element(unit).toHaveClass('asu:group-data-disabled/number-field:opacity-50');
+    await expect.element(unit).toHaveClass('group-data-disabled/number-field:opacity-50');
     await expect.poll(() => getComputedStyle(unit).opacity).toBe('0.5');
   });
 
   it('matches the disabled look of other controls on the group', async () => {
     const screen = await render(<NumberField aria-label="Retries" defaultValue={1} disabled />);
     const group = screen.container.querySelector('[data-slot="number-field-group"]') as HTMLElement;
-    await expect.element(group).toHaveClass('asu:data-disabled:bg-muted', 'asu:data-disabled:cursor-not-allowed');
+    await expect.element(group).toHaveClass('data-disabled:bg-muted', 'data-disabled:cursor-not-allowed');
     expect(group.getAttribute('data-disabled')).toBe('');
   });
 
@@ -160,7 +160,7 @@ describe('NumberField', () => {
     await expect.element(input).toHaveAttribute('aria-invalid', 'true');
     const group = screen.container.querySelector('[data-slot="number-field-group"]') as HTMLElement;
     expect(group.getAttribute('data-invalid')).toBe('');
-    await expect.element(group).toHaveClass('asu:data-invalid:border-destructive');
+    await expect.element(group).toHaveClass('data-invalid:border-destructive');
   });
 
   it('exposes an accessible name from a standalone aria-label instead of the root div', async () => {

@@ -231,7 +231,7 @@ describe('Select', () => {
       // rather than an arbitrary one that would only exist in this test.
       const screen = await render(
         <Select clearable defaultValue="HTTP">
-          <SelectTrigger className="asu:w-72" aria-label="Protocol">
+          <SelectTrigger className="w-72" aria-label="Protocol">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

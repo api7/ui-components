@@ -21,7 +21,7 @@ type CalendarClassNames = NonNullable<CalendarProps['classNames']>;
 
 /** Merges a consumer's `classNames` prop with ours key by key. Consumer classes are appended to the
  * key's own classes (the cell's fixed size, range-band fillers and state looks), which they cannot
- * replace: only `asu:` utilities take part in `cn`'s conflict resolution. */
+ * replace: only `` utilities take part in `cn`'s conflict resolution. */
 function mergeClassNames(base: CalendarClassNames, overrides: CalendarClassNames = {}): CalendarClassNames {
   const merged: CalendarClassNames = { ...base };
   for (const key of Object.keys(overrides) as (keyof CalendarClassNames)[]) {
@@ -46,9 +46,9 @@ function CalendarRoot({ className: rootClassName, rootRef, ...rootProps }: RootP
 
 /** Module-scope for stable identity (see CalendarRoot). */
 function CalendarChevron({ className: chevronClassName, orientation, ...chevronProps }: ChevronProps) {
-  if (orientation === 'left') return <ChevronLeft className={cn('asu:size-4', chevronClassName)} {...chevronProps} />;
-  if (orientation === 'right') return <ChevronRight className={cn('asu:size-4', chevronClassName)} {...chevronProps} />;
-  return <ChevronDown className={cn('asu:size-4', chevronClassName)} {...chevronProps} />;
+  if (orientation === 'left') return <ChevronLeft className={cn('size-4', chevronClassName)} {...chevronProps} />;
+  if (orientation === 'right') return <ChevronRight className={cn('size-4', chevronClassName)} {...chevronProps} />;
+  return <ChevronDown className={cn('size-4', chevronClassName)} {...chevronProps} />;
 }
 
 /** Module-scope for stable identity (see CalendarRoot). Reads the resolved weekStartsOn and
@@ -112,78 +112,75 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
 
   const ownClassNames: CalendarClassNames = {
     root: cn(defaultClassNames.root),
-    months: cn('asu:flex asu:flex-col asu:gap-4 asu:sm:flex-row', defaultClassNames.months),
-    month: cn('asu:relative asu:flex asu:w-full asu:flex-col asu:gap-3', defaultClassNames.month),
+    months: cn('flex flex-col gap-4 sm:flex-row', defaultClassNames.months),
+    month: cn('relative flex w-full flex-col gap-3', defaultClassNames.month),
     button_previous: cn(
       buttonVariants({ variant: 'ghost' }),
-      'asu:absolute asu:top-0 asu:left-0 asu:size-7 asu:rounded-sm asu:p-0 asu:hover:bg-accent-hover',
+      'absolute top-0 left-0 size-7 rounded-sm p-0 hover:bg-accent-hover',
       defaultClassNames.button_previous
     ),
     button_next: cn(
       buttonVariants({ variant: 'ghost' }),
-      'asu:absolute asu:top-0 asu:right-0 asu:size-7 asu:rounded-sm asu:p-0 asu:hover:bg-accent-hover',
+      'absolute top-0 right-0 size-7 rounded-sm p-0 hover:bg-accent-hover',
       defaultClassNames.button_next
     ),
-    month_caption: cn('asu:flex asu:h-7 asu:items-center asu:justify-center', defaultClassNames.month_caption),
+    month_caption: cn('flex h-7 items-center justify-center', defaultClassNames.month_caption),
     // With dropdowns the label also carries the chevron, so it must lay out inline.
     caption_label: cn(
-      'asu:text-sm asu:font-medium asu:select-none',
+      'text-sm font-medium select-none',
       props.captionLayout?.startsWith('dropdown') &&
-        'asu:flex asu:items-center asu:gap-1 asu:rounded-sm asu:[&>svg]:size-3.5 asu:[&>svg]:text-muted-foreground',
+        'flex items-center gap-1 rounded-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground',
       defaultClassNames.caption_label
     ),
-    dropdowns: cn(
-      'asu:flex asu:items-center asu:justify-center asu:gap-1.5 asu:text-sm asu:font-medium',
-      defaultClassNames.dropdowns
-    ),
+    dropdowns: cn('flex items-center justify-center gap-1.5 text-sm font-medium', defaultClassNames.dropdowns),
     dropdown_root: cn(
-      'asu:relative asu:rounded-sm asu:has-focus-visible:ring-2 asu:has-focus-visible:ring-ring/40',
+      'relative rounded-sm has-focus-visible:ring-2 has-focus-visible:ring-ring/40',
       defaultClassNames.dropdown_root
     ),
-    dropdown: cn('asu:absolute asu:inset-0 asu:opacity-0', defaultClassNames.dropdown),
-    month_grid: cn('asu:w-full asu:border-collapse', defaultClassNames.month_grid),
-    weekdays: cn('asu:flex', defaultClassNames.weekdays),
+    dropdown: cn('absolute inset-0 opacity-0', defaultClassNames.dropdown),
+    month_grid: cn('w-full border-collapse', defaultClassNames.month_grid),
+    weekdays: cn('flex', defaultClassNames.weekdays),
     weekday: cn(
-      'asu:flex asu:size-8 asu:items-center asu:justify-center asu:text-xs asu:font-normal asu:text-muted-foreground',
+      'flex size-8 items-center justify-center text-xs font-normal text-muted-foreground',
       defaultClassNames.weekday
     ),
-    week: cn('asu:mt-1 asu:flex', defaultClassNames.week),
-    week_number_header: cn('asu:size-8', defaultClassNames.week_number_header),
+    week: cn('mt-1 flex', defaultClassNames.week),
+    week_number_header: cn('size-8', defaultClassNames.week_number_header),
     week_number: cn(
-      'asu:flex asu:size-8 asu:items-center asu:justify-center asu:text-xs asu:text-muted-foreground',
+      'flex size-8 items-center justify-center text-xs text-muted-foreground',
       defaultClassNames.week_number
     ),
     day: cn(
-      'asu:relative asu:size-8 asu:p-0 asu:text-center asu:align-middle',
+      'relative size-8 p-0 text-center align-middle',
       // Fillers joining a range start or end button to the band beside it (see CalendarDay).
-      'asu:data-join-next:after:absolute asu:data-join-next:after:top-1/2 asu:data-join-next:after:right-0 asu:data-join-next:after:h-6 asu:data-join-next:after:w-1 asu:data-join-next:after:-translate-y-1/2 asu:data-join-next:after:bg-info-subtle',
-      'asu:data-join-prev:after:absolute asu:data-join-prev:after:top-1/2 asu:data-join-prev:after:left-0 asu:data-join-prev:after:h-6 asu:data-join-prev:after:w-1 asu:data-join-prev:after:-translate-y-1/2 asu:data-join-prev:after:bg-info-subtle',
+      'data-join-next:after:absolute data-join-next:after:top-1/2 data-join-next:after:right-0 data-join-next:after:h-6 data-join-next:after:w-1 data-join-next:after:-translate-y-1/2 data-join-next:after:bg-info-subtle',
+      'data-join-prev:after:absolute data-join-prev:after:top-1/2 data-join-prev:after:left-0 data-join-prev:after:h-6 data-join-prev:after:w-1 data-join-prev:after:-translate-y-1/2 data-join-prev:after:bg-info-subtle',
       defaultClassNames.day
     ),
     range_start: cn(defaultClassNames.range_start),
     range_middle: cn(
-      'asu:relative asu:before:absolute asu:before:inset-x-0 asu:before:inset-y-1 asu:before:bg-info-subtle',
+      'relative before:absolute before:inset-x-0 before:inset-y-1 before:bg-info-subtle',
       // At a week row edge the band stops at the day button's edge so it lines up with the
       // buttons in that column instead of running to the outer edge of the cell. Logical
       // properties (start/end) keep this correct under RTL.
-      'asu:data-row-start:before:start-1 asu:data-row-end:before:end-1',
+      'data-row-start:before:start-1 data-row-end:before:end-1',
       defaultClassNames.range_middle
     ),
     range_end: cn(defaultClassNames.range_end),
-    hidden: cn('asu:invisible', defaultClassNames.hidden),
+    hidden: cn('invisible', defaultClassNames.hidden),
     // Day states live on the standard react-day-picker classNames keys (applied to the cell) and
     // style the cell's day button. Today has no look by default; an app opts in with its own
     // class through classNames.today.
     today: cn(defaultClassNames.today),
     selected: cn(
-      'asu:[&:not([data-range-middle])>button]:bg-primary asu:[&:not([data-range-middle])>button]:text-primary-foreground asu:[&:not([data-range-middle])>button]:hover:bg-primary',
+      '[&:not([data-range-middle])>button]:bg-primary [&:not([data-range-middle])>button]:text-primary-foreground [&:not([data-range-middle])>button]:hover:bg-primary',
       defaultClassNames.selected
     ),
     disabled: cn(
-      'asu:[&>button]:pointer-events-none asu:[&>button]:text-muted-foreground asu:[&>button]:opacity-50',
+      '[&>button]:pointer-events-none [&>button]:text-muted-foreground [&>button]:opacity-50',
       defaultClassNames.disabled
     ),
-    outside: cn('asu:[&>button]:text-muted-foreground asu:[&>button]:opacity-50', defaultClassNames.outside),
+    outside: cn('[&>button]:text-muted-foreground [&>button]:opacity-50', defaultClassNames.outside),
   };
 
   return (
@@ -191,7 +188,7 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
       <DayPicker
         locale={resolvedLocale}
         navLayout={navLayout ?? 'around'}
-        className={cn('asu:w-fit asu:select-none', className)}
+        className={cn('w-fit select-none', className)}
         classNames={mergeClassNames(ownClassNames, classNames)}
         components={mergedComponents}
         // In range mode a click after a complete range starts a new one (legacy antd behavior)
@@ -237,7 +234,7 @@ function CalendarDayButton({
       }}
       data-slot="calendar-day"
       className={cn(
-        'asu:absolute asu:inset-0 asu:m-auto asu:flex asu:size-6 asu:items-center asu:justify-center asu:rounded-sm asu:text-sm asu:outline-none asu:hover:bg-accent-hover asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
+        'absolute inset-0 m-auto flex size-6 items-center justify-center rounded-sm text-sm outline-none hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-ring/40',
         className
       )}
     />

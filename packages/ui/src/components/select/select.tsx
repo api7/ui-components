@@ -125,27 +125,25 @@ function SelectTrigger({ className, children, size = 'default', ...props }: Sele
   return (
     // `className` sizes this outer box and the trigger fills it, so the absolutely positioned
     // clear button always lines up with the trigger's right edge.
-    <div className={cn('asu:relative asu:flex asu:w-full', className)} data-slot="select-trigger-wrapper">
+    <div className={cn('relative flex w-full', className)} data-slot="select-trigger-wrapper">
       <SelectPrimitive.Trigger
         ref={clearState?.triggerRef}
         className={cn(
           controlSurface,
           controlFocus,
-          'asu:peer/select-trigger asu:flex asu:w-full asu:items-center asu:justify-between',
-          size === 'sm' ? 'asu:h-6 asu:gap-1 asu:px-2' : 'asu:h-8 asu:gap-2 asu:px-3'
+          'peer/select-trigger flex w-full items-center justify-between',
+          size === 'sm' ? 'h-6 gap-1 px-2' : 'h-8 gap-2 px-3'
         )}
         {...props}
         data-slot="select-trigger"
       >
         {children}
-        <span className="asu:flex asu:shrink-0 asu:items-center asu:gap-2">
+        <span className="flex shrink-0 items-center gap-2">
           {/* Reserves room inside the real flex layout so long values truncate before the
               absolutely positioned clear button, which sits outside the trigger button. */}
-          {showClear && <span aria-hidden className="asu:size-3" />}
+          {showClear && <span aria-hidden className="size-3" />}
           <SelectPrimitive.Icon>
-            <ChevronDownIcon
-              className={cn('asu:shrink-0 asu:text-foreground', size === 'sm' ? 'asu:size-3.5' : 'asu:size-5')}
-            />
+            <ChevronDownIcon className={cn('shrink-0 text-foreground', size === 'sm' ? 'size-3.5' : 'size-5')} />
           </SelectPrimitive.Icon>
         </span>
       </SelectPrimitive.Trigger>
@@ -158,16 +156,16 @@ function SelectTrigger({ className, children, size = 'default', ...props }: Sele
             clearState.onClear();
           }}
           className={cn(
-            'asu:absolute asu:top-1/2 asu:-translate-y-1/2 asu:rounded-sm asu:text-muted-foreground asu:outline-none asu:hover:text-foreground',
-            size === 'sm' ? 'asu:right-6' : 'asu:right-8',
+            'absolute top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground outline-none hover:text-foreground',
+            size === 'sm' ? 'right-6' : 'right-8',
             // A disabled Field disables the trigger without the Select root knowing, so the
             // trigger's data-disabled hides the clear button as well.
-            'asu:peer-data-disabled/select-trigger:hidden',
+            'peer-data-disabled/select-trigger:hidden',
             controlFocus
           )}
           data-slot="select-clear"
         >
-          <XIcon className="asu:size-3" />
+          <XIcon className="size-3" />
         </button>
       )}
     </div>
@@ -179,7 +177,7 @@ export type SelectValueProps = WithClassName<SelectPrimitive.Value.Props>;
 function SelectValue({ className, ...props }: SelectValueProps) {
   return (
     <SelectPrimitive.Value
-      className={cn('asu:min-w-0 asu:truncate asu:text-left asu:data-placeholder:text-muted-foreground', className)}
+      className={cn('min-w-0 truncate text-left data-placeholder:text-muted-foreground', className)}
       {...props}
       data-slot="select-value"
     />
@@ -210,9 +208,9 @@ function SelectContent({
         align={align}
         alignItemWithTrigger={alignItemWithTrigger}
       >
-        <SelectPrimitive.Popup className="asu:outline-none" {...props} data-slot="select-popup">
+        <SelectPrimitive.Popup className="outline-none" {...props} data-slot="select-popup">
           <SelectPrimitive.List
-            className={cn(listboxClassName, 'asu:min-w-(--anchor-width)', className)}
+            className={cn(listboxClassName, 'min-w-(--anchor-width)', className)}
             data-slot="select-content"
           >
             {children}
@@ -228,9 +226,9 @@ export type SelectItemProps = WithClassName<SelectPrimitive.Item.Props>;
 function SelectItem({ className, children, ...props }: SelectItemProps) {
   return (
     <SelectPrimitive.Item className={cn(listItemClassName, className)} {...props} data-slot="select-item">
-      <SelectPrimitive.ItemText className="asu:min-w-0 asu:flex-1 asu:truncate">{children}</SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator className="asu:flex asu:size-4 asu:shrink-0 asu:items-center asu:justify-center">
-        <CheckIcon className="asu:size-4" />
+      <SelectPrimitive.ItemText className="min-w-0 flex-1 truncate">{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemIndicator className="flex size-4 shrink-0 items-center justify-center">
+        <CheckIcon className="size-4" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );
@@ -247,7 +245,7 @@ export type SelectGroupLabelProps = WithClassName<SelectPrimitive.GroupLabel.Pro
 function SelectGroupLabel({ className, ...props }: SelectGroupLabelProps) {
   return (
     <SelectPrimitive.GroupLabel
-      className={cn('asu:px-4 asu:py-2 asu:text-xs asu:font-medium asu:text-muted-foreground', className)}
+      className={cn('px-4 py-2 text-xs font-medium text-muted-foreground', className)}
       {...props}
       data-slot="select-group-label"
     />
@@ -259,7 +257,7 @@ export type SelectSeparatorProps = WithClassName<SelectPrimitive.Separator.Props
 function SelectSeparator({ className, ...props }: SelectSeparatorProps) {
   return (
     <SelectPrimitive.Separator
-      className={cn('asu:my-1 asu:h-px asu:bg-border', className)}
+      className={cn('my-1 h-px bg-border', className)}
       {...props}
       data-slot="select-separator"
     />

@@ -23,9 +23,9 @@ describe('Badge', () => {
     const screen = await render(<Badge color={family}>{family}</Badge>);
     await expect.element(screen.getByText(family)).toBeInTheDocument();
     const badge = screen.container.querySelector('[data-slot="badge"]');
-    expect(badge?.className).toContain(`asu:bg-(--badge-${family}-bg)`);
-    expect(badge?.className).toContain(`asu:text-(color:--badge-${family}-fg)`);
-    expect(badge?.className).not.toContain('asu:dark:');
+    expect(badge?.className).toContain(`bg-(--badge-${family}-bg)`);
+    expect(badge?.className).toContain(`text-(color:--badge-${family}-fg)`);
+    expect(badge?.className).not.toContain('dark:');
   });
 
   describe.each(['light', 'dark'] as const)('in the %s theme', (theme) => {
@@ -74,9 +74,9 @@ describe('Badge', () => {
 
   it('exposes badgeVariants as the same classes Badge renders internally', () => {
     const classes = badgeVariants({ color: 'blue' });
-    expect(classes).toContain('asu:bg-(--badge-blue-bg)');
-    expect(classes).toContain('asu:text-(color:--badge-blue-fg)');
-    expect(classes).toContain('asu:rounded-full');
+    expect(classes).toContain('bg-(--badge-blue-bg)');
+    expect(classes).toContain('text-(color:--badge-blue-fg)');
+    expect(classes).toContain('rounded-full');
   });
 
   it('renders a status dot hidden from assistive tech', async () => {

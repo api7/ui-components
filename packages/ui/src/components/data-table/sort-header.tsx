@@ -20,12 +20,12 @@ function SortHeader<TData extends RowData, TValue>({ column, children }: SortHea
       type="button"
       onClick={column.getToggleSortingHandler()}
       className={cn(
-        'asu:inline-flex asu:items-center asu:gap-1 asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
-        sorted ? 'asu:text-foreground' : 'asu:text-muted-foreground'
+        'inline-flex items-center gap-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+        sorted ? 'text-foreground' : 'text-muted-foreground'
       )}
     >
       {children}
-      <Icon className="asu:size-3.5" />
+      <Icon className="size-3.5" />
     </button>
   );
 }

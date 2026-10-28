@@ -23,7 +23,7 @@ describe('Toast', () => {
     addedIds.push(toast.error('Something failed'));
     await expect.poll(() => page.getByText('Something failed').first().query()).not.toBeNull();
     const container = page.getByText('Something failed').first().element().closest('[data-slot="toast"]');
-    expect(container).toHaveClass('asu:bg-destructive-subtle');
+    expect(container).toHaveClass('bg-destructive-subtle');
   });
 
   it('localizes the close button label', async () => {
@@ -157,10 +157,10 @@ describe('Toast', () => {
 
   it('appends a caller-supplied action className to the button styles', async () => {
     await render(<Toaster />);
-    addedIds.push(toast.error('Broke', { action: { className: 'asu:ml-2', children: 'Retry' } }));
+    addedIds.push(toast.error('Broke', { action: { className: 'ml-2', children: 'Retry' } }));
     const retry = page.getByText('Retry');
-    await expect.element(retry).toHaveClass('asu:ml-2');
-    await expect.element(retry).toHaveClass('asu:self-start');
+    await expect.element(retry).toHaveClass('ml-2');
+    await expect.element(retry).toHaveClass('self-start');
   });
 
   it('does not set high priority for non-error toasts', () => {

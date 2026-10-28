@@ -4,12 +4,12 @@ import { cn } from '@/lib/cn';
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress';
 import { type VariantProps, cva } from 'class-variance-authority';
 
-const trackVariants = cva('asu:block asu:w-full asu:overflow-hidden asu:rounded-full asu:bg-accent-selected', {
+const trackVariants = cva('block w-full overflow-hidden rounded-full bg-accent-selected', {
   variants: {
     size: {
-      xs: 'asu:h-1',
-      sm: 'asu:h-1.5',
-      md: 'asu:h-2',
+      xs: 'h-1',
+      sm: 'h-1.5',
+      md: 'h-2',
     },
   },
   defaultVariants: { size: 'sm' },
@@ -17,14 +17,14 @@ const trackVariants = cva('asu:block asu:w-full asu:overflow-hidden asu:rounded-
 
 // The fill uses the text colour of each tone, the one that stays 3:1 against the track in both themes.
 const indicatorVariants = cva(
-  'asu:block asu:h-full asu:rounded-full asu:transition-[width] asu:motion-reduce:transition-none asu:motion-safe:data-indeterminate:w-1/3 asu:motion-safe:data-indeterminate:animate-progress-indeterminate asu:motion-reduce:data-indeterminate:w-full asu:motion-reduce:data-indeterminate:opacity-50',
+  'block h-full rounded-full transition-[width] motion-reduce:transition-none motion-safe:data-indeterminate:w-1/3 motion-safe:data-indeterminate:animate-progress-indeterminate motion-reduce:data-indeterminate:w-full motion-reduce:data-indeterminate:opacity-50',
   {
     variants: {
       variant: {
-        default: 'asu:bg-primary-text',
-        success: 'asu:bg-success-foreground',
-        warning: 'asu:bg-warning-foreground',
-        destructive: 'asu:bg-destructive-text',
+        default: 'bg-primary-text',
+        success: 'bg-success-foreground',
+        warning: 'bg-warning-foreground',
+        destructive: 'bg-destructive-text',
       },
     },
     defaultVariants: { variant: 'default' },
@@ -45,7 +45,7 @@ export interface ProgressProps
 
 function Progress({ className, size, variant, ...props }: ProgressProps) {
   return (
-    <ProgressPrimitive.Root className={cn('asu:block asu:w-full', className)} {...props} data-slot="progress">
+    <ProgressPrimitive.Root className={cn('block w-full', className)} {...props} data-slot="progress">
       <ProgressPrimitive.Track className={trackVariants({ size })}>
         <ProgressPrimitive.Indicator className={indicatorVariants({ variant })} />
       </ProgressPrimitive.Track>

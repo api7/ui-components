@@ -87,13 +87,10 @@ export function Pagination({
     : [...pageSizeOptions, pageSize].sort((a, b) => a - b);
 
   return (
-    <div
-      className={cn('asu:flex asu:h-11 asu:items-center asu:justify-between asu:px-[22px] asu:py-3', className)}
-      data-slot="pagination"
-    >
+    <div className={cn('flex h-11 items-center justify-between px-[22px] py-3', className)} data-slot="pagination">
       <div>
-        <span className="asu:text-sm asu:text-muted-foreground">{messages.pagination.results}</span>
-        <span className="asu:ml-2.5 asu:text-sm asu:text-foreground">
+        <span className="text-sm text-muted-foreground">{messages.pagination.results}</span>
+        <span className="ml-2.5 text-sm text-foreground">
           {messages.pagination.range({
             from: formatter.format(from),
             to: formatter.format(to),
@@ -103,7 +100,7 @@ export function Pagination({
       </div>
       <nav
         aria-label={label ?? messages.pagination.label}
-        className="asu:flex asu:items-center asu:gap-1.5"
+        className="flex items-center gap-1.5"
         data-slot="pagination-nav"
       >
         <button
@@ -112,19 +109,19 @@ export function Pagination({
           disabled={currentPage <= 0}
           onClick={() => onPageIndexChange(currentPage - 1)}
           className={cn(
-            'asu:flex asu:size-6 asu:items-center asu:justify-center asu:rounded-sm asu:border asu:border-input asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
-            currentPage <= 0 && 'asu:cursor-not-allowed asu:opacity-50'
+            'flex size-6 items-center justify-center rounded-sm border border-input outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+            currentPage <= 0 && 'cursor-not-allowed opacity-50'
           )}
           data-slot="pagination-previous"
         >
-          <ChevronLeft className="asu:size-3.5" />
+          <ChevronLeft className="size-3.5" />
         </button>
         {pageItems.map((item, index) =>
           item === 'ellipsis' ? (
             <span
               key={`ellipsis-${index}`}
               aria-hidden="true"
-              className="asu:flex asu:size-6 asu:items-center asu:justify-center asu:text-sm asu:text-muted-foreground"
+              className="flex size-6 items-center justify-center text-sm text-muted-foreground"
               data-slot="pagination-ellipsis"
             >
               …
@@ -137,8 +134,8 @@ export function Pagination({
               aria-current={item === currentPage ? 'page' : undefined}
               onClick={() => onPageIndexChange(item)}
               className={cn(
-                'asu:size-6 asu:rounded-sm asu:text-sm asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
-                item === currentPage ? 'asu:bg-primary asu:text-primary-foreground' : 'asu:hover:bg-accent-hover'
+                'size-6 rounded-sm text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+                item === currentPage ? 'bg-primary text-primary-foreground' : 'hover:bg-accent-hover'
               )}
               data-slot="pagination-page"
             >
@@ -152,20 +149,20 @@ export function Pagination({
           disabled={currentPage >= pageCount - 1}
           onClick={() => onPageIndexChange(currentPage + 1)}
           className={cn(
-            'asu:flex asu:size-6 asu:items-center asu:justify-center asu:rounded-sm asu:border asu:border-input asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40',
-            currentPage >= pageCount - 1 && 'asu:cursor-not-allowed asu:opacity-50'
+            'flex size-6 items-center justify-center rounded-sm border border-input outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+            currentPage >= pageCount - 1 && 'cursor-not-allowed opacity-50'
           )}
           data-slot="pagination-next"
         >
-          <ChevronRight className="asu:size-3.5" />
+          <ChevronRight className="size-3.5" />
         </button>
         <Select
           items={pageSizeItems(effectivePageSizeOptions, messages, formatter)}
           value={String(pageSize)}
           onValueChange={(value) => onPageSizeChange(Number(value))}
         >
-          <SelectTrigger size="sm" className="asu:w-[110px]" aria-label={messages.pagination.pageSizeLabel}>
-            <SelectValue className="asu:flex-1 asu:text-center" />
+          <SelectTrigger size="sm" className="w-[110px]" aria-label={messages.pagination.pageSizeLabel}>
+            <SelectValue className="flex-1 text-center" />
           </SelectTrigger>
           <SelectContent>
             {effectivePageSizeOptions.map((size) => (

@@ -8,13 +8,7 @@ export type RadioGroupProps = Omit<RadioGroupPrimitive.Props, 'className'> & { c
 export type RadioGroupItemProps = Omit<RadioPrimitive.Root.Props, 'className'> & { className?: string };
 
 function RadioGroup({ className, ...props }: RadioGroupProps) {
-  return (
-    <RadioGroupPrimitive
-      className={cn('asu:flex asu:flex-col asu:gap-2', className)}
-      {...props}
-      data-slot="radio-group"
-    />
-  );
+  return <RadioGroupPrimitive className={cn('flex flex-col gap-2', className)} {...props} data-slot="radio-group" />;
 }
 
 function RadioGroupItem({ className, ...props }: RadioGroupItemProps) {
@@ -24,14 +18,14 @@ function RadioGroupItem({ className, ...props }: RadioGroupItemProps) {
       // the drawer.
       data-base-ui-swipe-ignore
       className={cn(
-        'asu:peer asu:relative asu:inline-flex asu:size-4 asu:shrink-0 asu:items-center asu:justify-center asu:rounded-full asu:border asu:border-input asu:bg-background asu:transition-colors asu:outline-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40 asu:data-checked:border-primary asu:data-checked:bg-primary asu:data-disabled:cursor-not-allowed asu:data-disabled:opacity-50 asu:aria-invalid:border-destructive',
+        'peer relative inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-input bg-background transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-checked:border-primary data-checked:bg-primary data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive',
         className
       )}
       {...props}
       data-slot="radio-group-item"
     >
       <RadioPrimitive.Indicator
-        className="asu:size-1.5 asu:rounded-full asu:bg-primary-foreground"
+        className="size-1.5 rounded-full bg-primary-foreground"
         data-slot="radio-group-indicator"
       />
     </RadioPrimitive.Root>
