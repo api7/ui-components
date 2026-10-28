@@ -4,15 +4,17 @@ API7 React component library built on [Base UI](https://base-ui.com) and Tailwin
 
 ## Installation
 
+The library needs React 19 and an application that already builds with Tailwind CSS 4.1 or newer. If the application does not use Tailwind yet, follow [the Tailwind CSS installation guide](https://tailwindcss.com/docs/installation) for your build tool first, then come back here.
+
 ```sh
-npm install @api7/ui-components react-day-picker lucide-react
+npm install @api7/ui-components tailwindcss react-day-picker lucide-react
 # or
-pnpm add @api7/ui-components react-day-picker lucide-react
+pnpm add @api7/ui-components tailwindcss react-day-picker lucide-react
 # or
-yarn add @api7/ui-components react-day-picker lucide-react
+yarn add @api7/ui-components tailwindcss react-day-picker lucide-react
 ```
 
-The package expects these peer dependencies in the application:
+`tailwindcss` is already there if the application uses Tailwind. Install the integration of Tailwind for your build tool as well (`@tailwindcss/vite`, `@tailwindcss/postcss` or `@tailwindcss/cli`). The import of the theme works with the Vite plugin, the PostCSS plugin and the CLI, which are the ones tested. Other build tools, such as webpack, are not tested. The package expects these peer dependencies in the application:
 
 | Package                 | Version   | Needed for                                                                                                                                                    |
 | ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,12 +29,14 @@ Add the optional ones only if you import those entry points.
 
 ## Quick start
 
-1. In the main CSS file of the application, import Tailwind CSS and then the library theme:
+1. In the main CSS file of the application (for example `src/index.css`), import Tailwind CSS and then the library theme, and make sure the entry file of the application imports that CSS file:
 
    ```css
    @import 'tailwindcss';
    @import '@api7/ui-components/theme.css';
    ```
+
+   The order matters. The theme extends the Tailwind theme, so it has to come after `tailwindcss`.
 
    That is all the configuration there is. The theme file points Tailwind at the classes the components use, so you do not add an `@source` line for the library, and it registers the semantic colors (`bg-primary`, `text-muted-foreground`, `border-border` and the rest), the radii and the font as Tailwind theme values. The application keeps its own Tailwind palette, and the same classes work in your own markup. See [Using it with your Tailwind CSS](#using-it-with-your-tailwind-css) for what the theme changes in the application.
 
@@ -64,7 +68,9 @@ Add the optional ones only if you import those entry points.
    }
    ```
 
-3. Use the components. Render `Toaster` once if you use `toast`, and wrap the application in `ConfigProvider` if you need a locale other than `en-US`:
+3. Put `isolate` on the root element of the application (`<div id="root" class="isolate">`). Popups, dialogs and drawers are rendered into `<body>`, outside your root, and they have `z-index: 50` (the toast has `1010`). An element of the application with a higher `z-index`, or a root with a `z-index` of its own, is painted over a popup that overlaps it. `isolate` makes the `z-index` values of the application local to the root, so every popup stays above it whatever values the application uses.
+
+4. Use the components. No provider is required. Render `Toaster` once if you use `toast`, and wrap the application in `ConfigProvider` if you need a locale other than `en-US`:
 
    ```tsx
    import { Button, ConfigProvider, Toaster, toast } from '@api7/ui-components';
