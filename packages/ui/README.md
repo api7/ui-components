@@ -126,6 +126,7 @@ import { Spinner } from '@api7/ui-components';
 Things worth knowing before you build on it:
 
 - The announced name is the `spinner.label` message of the `ConfigProvider`, and an `aria-label` on the spinner replaces it, for example to say what is loading.
+- The spinner mounts together with the loading state, and whether a screen reader announces a status that is inserted into the page is up to the screen reader. To make the loading state reliably announced, set `aria-busy` or `aria-live="polite"` on a container that is already on the page and put the spinner inside it.
 - It does not wrap other elements. To spin your own icon, add `animate-spin` to it.
 - It stops spinning when the user prefers reduced motion, and then shows the static icon.
 - It does not position itself. A loading overlay over a table or a card is built where you use it, with the layout that place needs. `Button` has its own `loading` prop, use that for a button.
