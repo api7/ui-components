@@ -1,34 +1,7 @@
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { listSourceFiles } from './test/source-files';
 import { describe, expect, it } from 'vitest';
 
-function isSourceFile(name: string, extensions: readonly string[]) {
-  return extensions.some((ext) => name.endsWith(ext)) && !name.includes('.test.') && !name.includes('.stories.');
-}
-
-function listSourceFilesRecursive(dir: string, extensions: readonly string[]) {
-  const results: { dir: string; file: string }[] = [];
-  let entries: import('node:fs').Dirent[];
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return results;
-  }
-  for (const entry of entries) {
-    if (entry.isDirectory()) {
-      results.push(...listSourceFilesRecursive(join(dir, entry.name), extensions));
-    } else if (isSourceFile(entry.name, extensions)) {
-      results.push({ dir, file: entry.name });
-    }
-  }
-  return results;
-}
-
-const componentsDir = fileURLToPath(new URL('./components', import.meta.url));
-const libDir = fileURLToPath(new URL('./lib', import.meta.url));
-
-const scanned = [...listSourceFilesRecursive(componentsDir, ['.tsx']), ...listSourceFilesRecursive(libDir, ['.ts'])];
+const scanned = listSourceFiles();
 
 const SIDES = ['tl', 'tr', 'bl', 'br', 'ss', 'se', 'es', 'ee', 't', 'r', 'b', 'l', 's', 'e'];
 
@@ -59,12 +32,14 @@ describe('component class names', () => {
     expect(scanned.length).toBeGreaterThan(0);
   });
 
-  it.each(scanned.map(({ dir, file }) => [dir, file]))('%s/%s only uses classes defined by the theme', (dir, file) => {
-    const source = readFileSync(join(dir, file), 'utf8');
-    for (const pattern of FORBIDDEN) expect(source).not.toMatch(pattern);
-    expect(source).not.toMatch(RAW_PALETTE);
-    expect(source).not.toMatch(RAW_PALETTE_DARK);
-  });
+  it.each(scanned.map(({ path, source }) => [path, source]))(
+    '%s only uses classes defined by the theme',
+    (_path, source) => {
+      for (const pattern of FORBIDDEN) expect(source).not.toMatch(pattern);
+      expect(source).not.toMatch(RAW_PALETTE);
+      expect(source).not.toMatch(RAW_PALETTE_DARK);
+    }
+  );
 
   it('flags a forbidden bare rounded class', () => {
     expect('className="asu:rounded-lg"').toMatch(FORBIDDEN[1]);
