@@ -9,9 +9,7 @@ import type { ComponentProps, MouseEvent, ReactElement, ReactNode } from 'react'
 export type SidebarProps = ComponentProps<'nav'>;
 
 function Sidebar({ className, ...props }: SidebarProps) {
-  return (
-    <nav className={cn('asu:w-[226px] asu:bg-background asu:p-2 asu:pt-5', className)} {...props} data-slot="sidebar" />
-  );
+  return <nav className={cn('w-[226px] bg-background p-2 pt-5', className)} {...props} data-slot="sidebar" />;
 }
 
 export type SidebarGroupProps = ComponentProps<'div'> & {
@@ -24,15 +22,12 @@ function SidebarGroup({ label, separator = false, className, children, ...props 
     <>
       {separator && (
         <div data-slot="sidebar-group-separator">
-          <Separator className="asu:my-2" />
+          <Separator className="my-2" />
         </div>
       )}
-      <div className={cn('asu:mb-2', className)} {...props} data-slot="sidebar-group">
+      <div className={cn('mb-2', className)} {...props} data-slot="sidebar-group">
         {label && (
-          <div
-            className="asu:px-2 asu:py-2 asu:pl-4 asu:text-xs asu:text-muted-foreground"
-            data-slot="sidebar-group-label"
-          >
+          <div className="px-2 py-2 pl-4 text-xs text-muted-foreground" data-slot="sidebar-group-label">
             {label}
           </div>
         )}
@@ -69,15 +64,15 @@ function SidebarItem({
   const content = (
     <>
       {icon && (
-        <span aria-hidden="true" className="asu:size-5 asu:shrink-0 asu:[&>svg]:size-5" data-slot="sidebar-item-icon">
+        <span aria-hidden="true" className="size-5 shrink-0 [&>svg]:size-5" data-slot="sidebar-item-icon">
           {icon}
         </span>
       )}
-      <span className="asu:truncate">{children}</span>
+      <span className="truncate">{children}</span>
       {active && (
         <span
           aria-hidden="true"
-          className="asu:absolute asu:inset-y-0 asu:left-0 asu:w-1 asu:bg-sidebar-indicator"
+          className="absolute inset-y-0 left-0 w-1 bg-sidebar-indicator"
           data-slot="sidebar-item-indicator"
         />
       )}
@@ -118,10 +113,10 @@ function SidebarItem({
         onClick?.(event);
       },
       className: cn(
-        'asu:relative asu:mb-1 asu:flex asu:items-center asu:gap-3 asu:overflow-hidden asu:rounded-md asu:px-3 asu:py-2.5 asu:text-sm asu:leading-5 asu:text-foreground asu:whitespace-nowrap',
-        'asu:hover:bg-sidebar-accent',
-        active && 'asu:bg-sidebar-accent asu:font-medium',
-        disabled && 'asu:opacity-50 asu:cursor-not-allowed',
+        'relative mb-1 flex items-center gap-3 overflow-hidden rounded-md px-3 py-2.5 text-sm leading-5 text-foreground whitespace-nowrap',
+        'hover:bg-sidebar-accent',
+        active && 'bg-sidebar-accent font-medium',
+        disabled && 'opacity-50 cursor-not-allowed',
         baseProps.className,
         className
       ),
@@ -137,7 +132,7 @@ function SidebarItem({
           <TooltipTrigger render={element} />
           <TooltipContent>{disabledReason}</TooltipContent>
         </Tooltip>
-        <span id={reasonId} className="asu:sr-only" data-slot="sidebar-item-reason">
+        <span id={reasonId} className="sr-only" data-slot="sidebar-item-reason">
           {disabledReason}
         </span>
       </>

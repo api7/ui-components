@@ -7,18 +7,27 @@ describe('cn', () => {
     expect(cn('a', false && 'b', undefined, 'c')).toBe('a c');
   });
 
-  it('lets later prefixed utilities override conflicting earlier ones', () => {
-    expect(cn('asu:px-2', 'asu:px-4')).toBe('asu:px-4');
-    expect(cn('asu:bg-primary', 'asu:bg-muted')).toBe('asu:bg-muted');
-    expect(cn('asu:rounded-sm', 'asu:rounded-md')).toBe('asu:rounded-md');
-    expect(cn('asu:hover:bg-primary', 'asu:hover:bg-muted')).toBe('asu:hover:bg-muted');
+  it('lets later utilities override conflicting earlier ones', () => {
+    expect(cn('px-3', 'p-6')).toBe('p-6');
+    expect(cn('bg-primary', 'bg-muted')).toBe('bg-muted');
+    expect(cn('rounded-md', 'rounded-sm')).toBe('rounded-sm');
+    expect(cn('hover:bg-primary', 'hover:bg-muted')).toBe('hover:bg-muted');
   });
 
   it('keeps font size and text color together', () => {
-    expect(cn('asu:text-sm', 'asu:text-primary')).toBe('asu:text-sm asu:text-primary');
+    expect(cn('text-sm', 'text-primary-text')).toBe('text-sm text-primary-text');
   });
 
-  it('keeps consumer classes that are not prefixed', () => {
-    expect(cn('asu:w-full', 'w-64 my-card')).toBe('asu:w-full w-64 my-card');
+  it('lets a later text color replace an earlier one', () => {
+    expect(cn('text-muted-foreground', 'text-foreground')).toBe('text-foreground');
+    expect(cn('text-foreground', 'text-(color:--badge-red-fg)')).toBe('text-(color:--badge-red-fg)');
+  });
+
+  it('lets a later background variable replace an earlier background color', () => {
+    expect(cn('bg-primary', 'bg-(--badge-red-bg)')).toBe('bg-(--badge-red-bg)');
+  });
+
+  it('keeps classes of other names', () => {
+    expect(cn('w-full', 'w-64 my-card')).toBe('w-64 my-card');
   });
 });

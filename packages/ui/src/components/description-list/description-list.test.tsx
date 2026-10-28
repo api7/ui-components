@@ -181,7 +181,7 @@ describe('DescriptionList layout', () => {
   });
 
   it('follows the label width variable', async () => {
-    const wide = await render(<Grid style={{ '--asu-description-list-label-width': '200px' } as CSSProperties} />);
+    const wide = await render(<Grid style={{ '--description-list-label-width': '200px' } as CSSProperties} />);
     const wideLabel = wide.container.querySelector('[data-slot="description-list-label"]')!;
     expect(wideLabel.getBoundingClientRect().width).toBe(200);
     await wide.unmount();

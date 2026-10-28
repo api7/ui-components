@@ -2,5 +2,4 @@ dist
 storybook-static
 pnpm-lock.yaml
 packages/ui/src/theme.css
-packages/storybook/.storybook/story-theme.css
 *.css

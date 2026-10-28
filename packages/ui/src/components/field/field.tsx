@@ -14,16 +14,14 @@ export type FieldsetProps = WithClassName<FieldsetPrimitive.Root.Props>;
 export type FieldsetLegendProps = WithClassName<FieldsetPrimitive.Legend.Props>;
 
 function Field({ className, ...props }: FieldProps) {
-  return (
-    <FieldPrimitive.Root className={cn('asu:flex asu:flex-col asu:gap-1.5', className)} {...props} data-slot="field" />
-  );
+  return <FieldPrimitive.Root className={cn('flex flex-col gap-1.5', className)} {...props} data-slot="field" />;
 }
 
 function FieldLabel({ className, ...props }: FieldLabelProps) {
   return (
     <FieldPrimitive.Label
       className={cn(
-        'asu:inline-flex asu:items-center asu:gap-2 asu:text-sm asu:leading-5 asu:font-medium asu:text-foreground asu:data-disabled:text-muted-foreground',
+        'inline-flex items-center gap-2 text-sm leading-5 font-medium text-foreground data-disabled:text-muted-foreground',
         className
       )}
       {...props}
@@ -35,7 +33,7 @@ function FieldLabel({ className, ...props }: FieldLabelProps) {
 function FieldDescription({ className, ...props }: FieldDescriptionProps) {
   return (
     <FieldPrimitive.Description
-      className={cn('asu:text-sm asu:text-muted-foreground', className)}
+      className={cn('text-sm text-muted-foreground', className)}
       {...props}
       data-slot="field-description"
     />
@@ -49,7 +47,7 @@ function FieldDescription({ className, ...props }: FieldDescriptionProps) {
 function FieldError({ className, ...props }: FieldErrorProps) {
   return (
     <FieldPrimitive.Error
-      className={cn('asu:text-sm asu:text-destructive-text', className)}
+      className={cn('text-sm text-destructive-text', className)}
       {...props}
       data-slot="field-error"
     />
@@ -59,7 +57,7 @@ function FieldError({ className, ...props }: FieldErrorProps) {
 function Fieldset({ className, ...props }: FieldsetProps) {
   return (
     <FieldsetPrimitive.Root
-      className={cn('asu:m-0 asu:flex asu:flex-col asu:gap-3 asu:border-0 asu:p-0', className)}
+      className={cn('m-0 flex flex-col gap-3 border-0 p-0', className)}
       {...props}
       data-slot="fieldset"
     />
@@ -69,7 +67,7 @@ function Fieldset({ className, ...props }: FieldsetProps) {
 function FieldsetLegend({ className, ...props }: FieldsetLegendProps) {
   return (
     <FieldsetPrimitive.Legend
-      className={cn('asu:mb-1 asu:text-sm asu:font-medium asu:text-foreground', className)}
+      className={cn('mb-1 text-sm font-medium text-foreground', className)}
       {...props}
       data-slot="fieldset-legend"
     />

@@ -15,7 +15,7 @@ const DateRangePicker = lazy(() =>
 );
 
 function PickerFallback() {
-  return <Skeleton className="asu:h-8 asu:w-full" />;
+  return <Skeleton className="h-8 w-full" />;
 }
 
 type BoundPickerProps = 'value' | 'defaultValue' | 'onValueChange' | 'onOpenChange' | 'onBlur' | 'className';

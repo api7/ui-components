@@ -50,7 +50,7 @@ function Textarea({
       onValueChange={onValueChange}
       onChange={onChange as ((event: ChangeEvent<HTMLInputElement>) => void) | undefined}
       render={<textarea {...rest} data-slot="textarea" />}
-      className={cn(controlSurface, controlFocus, 'asu:min-h-16 asu:px-3 asu:py-2 asu:field-sizing-content', className)}
+      className={cn(controlSurface, controlFocus, 'min-h-16 px-3 py-2 field-sizing-content', className)}
     />
   );
 }

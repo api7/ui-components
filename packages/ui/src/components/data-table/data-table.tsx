@@ -222,9 +222,9 @@ function DataTable<TData extends RowData>({
   }, [matchedPageCount, paginationState.pageIndex, paginationState.pageSize, hidePagination]);
 
   return (
-    <div className={cn('asu:w-full', className)} data-slot="data-table">
+    <div className={cn('w-full', className)} data-slot="data-table">
       {toolbar ? (
-        <div className="asu:flex asu:justify-end asu:gap-2 asu:pb-3" data-slot="data-table-toolbar">
+        <div className="flex justify-end gap-2 pb-3" data-slot="data-table-toolbar">
           {toolbar}
         </div>
       ) : null}
@@ -243,7 +243,7 @@ function DataTable<TData extends RowData>({
                 return (
                   <TableHead key={header.id} className={header.column.columnDef.meta?.className} aria-sort={ariaSort}>
                     {header.isPlaceholder ? null : filter ? (
-                      <div className="asu:flex asu:items-center asu:gap-1">
+                      <div className="flex items-center gap-1">
                         {title}
                         <FilterHeader column={header.column} filter={filter} />
                       </div>
@@ -259,10 +259,10 @@ function DataTable<TData extends RowData>({
         <TableBody>
           {loading ? (
             Array.from({ length: LOADING_ROW_COUNT }).map((_, rowIndex) => (
-              <TableRow key={`skeleton-${rowIndex}`} className="asu:h-14">
+              <TableRow key={`skeleton-${rowIndex}`} className="h-14">
                 {table.getVisibleLeafColumns().map((column) => (
                   <TableCell key={column.id}>
-                    <Skeleton className="asu:h-4 asu:w-full" />
+                    <Skeleton className="h-4 w-full" />
                   </TableCell>
                 ))}
               </TableRow>
@@ -271,7 +271,7 @@ function DataTable<TData extends RowData>({
             <TableRow>
               <TableCell
                 colSpan={table.getVisibleLeafColumns().length}
-                className="asu:h-[200px] asu:text-center asu:text-xl asu:font-medium asu:text-muted-foreground"
+                className="h-[200px] text-center text-xl font-medium text-muted-foreground"
               >
                 {empty ?? messages.dataTable.empty}
               </TableCell>
@@ -309,7 +309,7 @@ function DataTableRowActions({ className, ...props }: ComponentProps<'div'>) {
     // Opacity rather than visibility: a visibility-hidden button cannot receive focus, so
     // keyboard users could never reach the actions to reveal them.
     <div
-      className={cn('asu:opacity-0 asu:group-hover/row:opacity-100 asu:group-focus-within/row:opacity-100', className)}
+      className={cn('opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100', className)}
       {...props}
       data-slot="data-table-row-actions"
     />

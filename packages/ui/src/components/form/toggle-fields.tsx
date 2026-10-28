@@ -94,7 +94,7 @@ export function RadioGroupField({
     <Field name={name} invalid={invalid} touched={touched} dirty={dirty} className={className} data-slot="form-item">
       <Fieldset>
         {label && (
-          <div className="asu:flex asu:items-center asu:gap-1">
+          <div className="flex items-center gap-1">
             <FieldsetLegend>
               {label}
               {optional && <OptionalMarker label={optionalLabel} />}
@@ -108,13 +108,13 @@ export function RadioGroupField({
           onBlur={field.handleBlur}
           disabled={disabled}
           aria-orientation={orientation}
-          className={cn(orientation === 'horizontal' && 'asu:flex-row asu:flex-wrap asu:gap-6')}
+          className={cn(orientation === 'horizontal' && 'flex-row flex-wrap gap-6')}
         >
           {options.map((option) => (
             // Field.Item keeps each option inside the outer Field, so the group shares its
             // invalid state, description and error.
             <FieldPrimitive.Item key={option.value} disabled={option.disabled}>
-              <FieldLabel className="asu:font-normal">
+              <FieldLabel className="font-normal">
                 <RadioGroupItem value={option.value} /> {option.label}
               </FieldLabel>
             </FieldPrimitive.Item>
@@ -125,7 +125,7 @@ export function RadioGroupField({
       {invalid && (
         <FieldError match>
           {errors.map((message) => (
-            <span key={message} className="asu:block">
+            <span key={message} className="block">
               {message}
             </span>
           ))}

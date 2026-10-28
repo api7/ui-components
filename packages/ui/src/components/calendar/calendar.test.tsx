@@ -52,7 +52,7 @@ function headerCell(container: HTMLElement, text: string): HTMLElement {
 
 // An app's own today highlight, the way the Calendar JSDoc documents it.
 const appTodayStyle = document.createElement('style');
-appTodayStyle.textContent = '.app-today > button { border: 1px solid var(--asu-primary); }';
+appTodayStyle.textContent = '.app-today > button { border: 1px solid var(--color-primary); }';
 beforeAll(() => {
   document.head.append(appTodayStyle);
 });
@@ -304,8 +304,8 @@ describe('Calendar', () => {
           defaultMonth={new Date(2026, 8, 1)}
           selected={{ from: new Date(2026, 8, 10), to: new Date(2026, 8, 20) }}
         />
-        <div data-testid="bg-primary-ref" className="asu:bg-primary" />
-        <div data-testid="info-subtle-ref" className="asu:bg-info-subtle" />
+        <div data-testid="bg-primary-ref" className="bg-primary" />
+        <div data-testid="info-subtle-ref" className="bg-info-subtle" />
       </>
     );
 

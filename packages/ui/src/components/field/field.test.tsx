@@ -15,7 +15,7 @@ describe('Field', () => {
       </Field>
     );
     const input = screen.getByRole('textbox', { name: 'Route name' });
-    await expect.element(input).toHaveClass('asu:h-8', 'asu:rounded-sm', 'asu:border-input');
+    await expect.element(input).toHaveClass('h-8', 'rounded-sm', 'border-input');
     await expect.element(input).toHaveAccessibleDescription('Unique within the gateway group.');
   });
 

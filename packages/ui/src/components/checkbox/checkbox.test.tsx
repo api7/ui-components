@@ -17,14 +17,14 @@ describe('Checkbox', () => {
     await expect.element(checkbox).not.toBeChecked();
     await userEvent.click(checkbox);
     await expect.element(checkbox).toBeChecked();
-    await expect.element(checkbox).toHaveClass('asu:rounded-sm');
+    await expect.element(checkbox).toHaveClass('rounded-sm');
   });
 
   it('shows the primary fill and a minus icon while indeterminate', async () => {
     const screen = await render(
       <div>
         <Checkbox indeterminate readOnly aria-label="Select all" />
-        <div data-testid="reference" className="asu:bg-primary" />
+        <div data-testid="reference" className="bg-primary" />
       </div>
     );
     const checkbox = screen.getByRole('checkbox', { name: 'Select all' });

@@ -56,7 +56,7 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
           <Button
             variant="ghost"
             size="icon"
-            className="asu:size-6"
+            className="size-6"
             aria-label={
               active
                 ? messages.dataTable.filterActive({ label: filter.label, count: chosen.length })
@@ -65,12 +65,9 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
           />
         }
       >
-        <Funnel
-          aria-hidden="true"
-          className={active ? 'asu:text-primary-text asu:fill-current' : 'asu:text-muted-foreground'}
-        />
+        <Funnel aria-hidden="true" className={active ? 'text-primary-text fill-current' : 'text-muted-foreground'} />
       </MenuTrigger>
-      <MenuContent align="start" className="asu:min-w-48">
+      <MenuContent align="start" className="min-w-48">
         {filter.options.map((option) => (
           <MenuCheckboxItem
             key={option.value}
@@ -81,9 +78,7 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
             }
           >
             {option.label}
-            {option.count !== undefined && (
-              <span className="asu:ml-auto asu:pl-4 asu:text-muted-foreground">{option.count}</span>
-            )}
+            {option.count !== undefined && <span className="ml-auto pl-4 text-muted-foreground">{option.count}</span>}
           </MenuCheckboxItem>
         ))}
         <MenuSeparator />

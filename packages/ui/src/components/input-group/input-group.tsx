@@ -16,17 +16,17 @@ import type { ComponentProps } from 'react';
 // The class names are written out, because Tailwind reads them from the source text. The rules select the parts by `data-slot`,
 // which keeps `Input` and `Button` unchanged when they stand alone.
 const groupParts = [
-  'asu:isolate',
-  'asu:[&>[data-slot]]:h-auto asu:[&>[data-slot]]:rounded-none',
-  'asu:[&>[data-slot]:first-child]:rounded-l-sm asu:[&>[data-slot]:last-child]:rounded-r-sm asu:[&>[data-slot]:not(:first-child)]:-ml-px',
-  'asu:[&>[data-slot=input]]:relative asu:[&>[data-slot=input]]:flex-1 asu:[&>[data-slot=input]]:focus-visible:z-10',
-  'asu:[&>[data-slot=button]]:focus-visible:relative asu:[&>[data-slot=button]]:focus-visible:z-10',
-  'asu:[&>[data-slot=input]+[data-slot][data-slot]]:border-l-transparent asu:[&>[data-slot][data-slot]:has(+[data-slot=input])]:border-r-transparent',
-  'asu:[&>[data-slot=input]:not(:focus-visible):not([aria-invalid=true]):has(+[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive]))]:border-r-transparent asu:[&>[data-slot=input]+[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])]:ml-0',
-  'asu:[&>[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])+[data-slot=input]:not(:focus-visible):not([aria-invalid=true])]:border-l-transparent asu:[&>[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])+[data-slot=input]]:ml-0',
+  'isolate',
+  '[&>[data-slot]]:h-auto [&>[data-slot]]:rounded-none',
+  '[&>[data-slot]:first-child]:rounded-l-sm [&>[data-slot]:last-child]:rounded-r-sm [&>[data-slot]:not(:first-child)]:-ml-px',
+  '[&>[data-slot=input]]:relative [&>[data-slot=input]]:flex-1 [&>[data-slot=input]]:focus-visible:z-10',
+  '[&>[data-slot=button]]:focus-visible:relative [&>[data-slot=button]]:focus-visible:z-10',
+  '[&>[data-slot=input]+[data-slot][data-slot]]:border-l-transparent [&>[data-slot][data-slot]:has(+[data-slot=input])]:border-r-transparent',
+  '[&>[data-slot=input]:not(:focus-visible):not([aria-invalid=true]):has(+[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive]))]:border-r-transparent [&>[data-slot=input]+[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])]:ml-0',
+  '[&>[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])+[data-slot=input]:not(:focus-visible):not([aria-invalid=true])]:border-l-transparent [&>[data-slot=button]:is([data-variant=primary],[data-variant=secondary],[data-variant=destructive])+[data-slot=input]]:ml-0',
   // An outline button already has the border colour of an input, and it keeps that colour on the side toward the field while it has
   // focus. A button with a fill keeps its own border.
-  'asu:[&>[data-slot=input]+[data-slot=button][data-variant=outline]:focus-visible]:border-l-input asu:[&>[data-slot=button][data-variant=outline]:focus-visible:has(+[data-slot=input])]:border-r-input',
+  '[&>[data-slot=input]+[data-slot=button][data-variant=outline]:focus-visible]:border-l-input [&>[data-slot=button][data-variant=outline]:focus-visible:has(+[data-slot=input])]:border-r-input',
 ].join(' ');
 
 export type InputGroupProps = ComponentProps<'div'>;
@@ -34,11 +34,7 @@ export type InputGroupProps = ComponentProps<'div'>;
 /** Joins an `Input` and a `Button` or an `InputGroupAddon` into one control: they touch, share one divider, and each keeps its own hover and focus. */
 function InputGroup({ className, ...props }: InputGroupProps) {
   return (
-    <div
-      className={cn('asu:flex asu:h-8 asu:w-full asu:items-stretch', groupParts, className)}
-      {...props}
-      data-slot="input-group"
-    />
+    <div className={cn('flex h-8 w-full items-stretch', groupParts, className)} {...props} data-slot="input-group" />
   );
 }
 
@@ -52,9 +48,9 @@ function InputGroupAddon({ className, ...props }: InputGroupAddonProps) {
   return (
     <div
       className={cn(
-        'asu:flex asu:shrink-0 asu:items-center asu:border asu:border-input asu:bg-muted asu:px-3 asu:text-sm asu:text-muted-foreground',
+        'flex shrink-0 items-center border border-input bg-muted px-3 text-sm text-muted-foreground',
         // A button inside fills the block and loses its own surface. Its ring is drawn inside, because the block clips it.
-        'asu:overflow-hidden asu:[&_[data-slot=button]]:-mx-3 asu:[&_[data-slot=button]]:h-full asu:[&_[data-slot=button]]:rounded-none asu:[&_[data-slot=button]]:border-0 asu:[&_[data-slot=button]]:focus-visible:ring-inset asu:[&_[data-slot=button]]:focus-visible:ring-ring asu:[&_[data-slot=button]]:bg-transparent asu:[&_[data-slot=button]]:text-foreground asu:[&_[data-slot=button]]:hover:bg-accent',
+        'overflow-hidden [&_[data-slot=button]]:-mx-3 [&_[data-slot=button]]:h-full [&_[data-slot=button]]:rounded-none [&_[data-slot=button]]:border-0 [&_[data-slot=button]]:focus-visible:ring-inset [&_[data-slot=button]]:focus-visible:ring-ring [&_[data-slot=button]]:bg-transparent [&_[data-slot=button]]:text-foreground [&_[data-slot=button]]:hover:bg-accent',
         className
       )}
       {...props}

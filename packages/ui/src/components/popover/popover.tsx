@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/cn';
-import { popupClassName } from '@/lib/popup';
+import { popupClassName, popupLayerClassName } from '@/lib/popup';
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
@@ -29,9 +29,9 @@ function PopoverContent({
 }: PopoverContentProps) {
   return (
     <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
+      <PopoverPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
         <PopoverPrimitive.Popup
-          className={cn(popupClassName, 'asu:w-72 asu:max-w-[calc(100vw-2rem)] asu:p-3', className)}
+          className={cn(popupClassName, 'w-72 max-w-[calc(100vw-2rem)] p-3', className)}
           {...props}
           data-slot="popover-content"
         />
@@ -44,11 +44,7 @@ export type PopoverTitleProps = WithClassName<PopoverPrimitive.Title.Props>;
 
 function PopoverTitle({ className, ...props }: PopoverTitleProps) {
   return (
-    <PopoverPrimitive.Title
-      className={cn('asu:text-sm asu:font-medium', className)}
-      {...props}
-      data-slot="popover-title"
-    />
+    <PopoverPrimitive.Title className={cn('text-sm font-medium', className)} {...props} data-slot="popover-title" />
   );
 }
 
@@ -57,7 +53,7 @@ export type PopoverDescriptionProps = WithClassName<PopoverPrimitive.Description
 function PopoverDescription({ className, ...props }: PopoverDescriptionProps) {
   return (
     <PopoverPrimitive.Description
-      className={cn('asu:text-sm asu:text-muted-foreground', className)}
+      className={cn('text-sm text-muted-foreground', className)}
       {...props}
       data-slot="popover-description"
     />

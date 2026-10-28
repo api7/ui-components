@@ -4,7 +4,7 @@ Storybook for `@api7/ui-components`. The package is private and is never publish
 
 ## Stories use the public exports only
 
-A story imports the library the way an application does: from `@api7/ui-components`, `@api7/ui-components/form`, `@api7/ui-components/data-table`, `@api7/ui-components/tokens` and `@api7/ui-components/styles.css`. It never uses a source path or the `@/` alias. A story that needs something the library does not export is a signal that the export is missing, so fix the library instead of reaching into it. `test/public-imports.test.ts` fails when a story or a file in `.storybook` imports anything else.
+A story imports the library the way an application does: from `@api7/ui-components`, `@api7/ui-components/form`, `@api7/ui-components/data-table`, and `@api7/ui-components/tokens`. It never uses a source path or the `@/` alias. A story that needs something the library does not export is a signal that the export is missing, so fix the library instead of reaching into it. `test/public-imports.test.ts` fails when a story or a file in `.storybook` imports anything else.
 
 ## Running
 
@@ -56,7 +56,7 @@ The toolbar has a `Theme` item that switches the preview between light and dark,
 
 Put it in `stories/components/<component>/<component>.stories.tsx`. Foundation pages (palette, semantic colors, radius, typography) live in `stories/foundations`. `.storybook/main.ts` lists the folders that make up each sidebar section, so a new folder under `stories/components` that should be a composite needs an entry there.
 
-`.storybook/story-theme.css` is generated from the token data by `pnpm --filter @api7/ui-components tokens`. Do not edit it by hand.
+Story pages stand in for an application that uses Tailwind CSS. `.storybook/stories.css` imports `tailwindcss` and `@api7/ui-components`, adds `@source '../stories'` so the layout classes of the stories are generated, and sets the page text style on `body`, which is what an application does. The library classes come from the library theme through the workspace link to `packages/ui/dist`, so a library change shows after the library is built.
 
 ## Pinned axe-core
 

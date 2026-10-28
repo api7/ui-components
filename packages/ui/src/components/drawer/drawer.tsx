@@ -31,9 +31,9 @@ function DrawerTrigger({ className, ...props }: DrawerTriggerProps) {
 }
 
 const drawerContentSizeClassName = {
-  md: 'asu:w-[588px] asu:max-w-[100vw]',
-  lg: 'asu:w-[748px] asu:max-w-[100vw]',
-  full: 'asu:w-[90vw] asu:max-w-[100vw]',
+  md: 'w-[588px] max-w-[100vw]',
+  lg: 'w-[748px] max-w-[100vw]',
+  full: 'w-[90vw] max-w-[100vw]',
 } as const;
 
 export type DrawerContentProps = WithClassName<DrawerPrimitive.Popup.Props> & {
@@ -60,18 +60,18 @@ function DrawerContent({
     <DrawerPrimitive.Portal>
       {showBackdrop && (
         <DrawerPrimitive.Backdrop
-          className="asu:fixed asu:inset-0 asu:bg-overlay asu:transition-opacity asu:duration-150 asu:motion-reduce:transition-none asu:data-ending-style:opacity-0 asu:data-starting-style:opacity-0"
+          className="fixed inset-0 z-50 bg-overlay transition-opacity duration-150 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0"
           data-slot="drawer-backdrop"
         />
       )}
       <DrawerPrimitive.Viewport
-        className={cn('asu:fixed asu:inset-0', isNonModal && 'asu:pointer-events-none')}
+        className={cn('fixed inset-0 z-50', isNonModal && 'pointer-events-none')}
         data-slot="drawer-viewport"
       >
         <DrawerPrimitive.Popup
           className={cn(
-            'asu:fixed asu:inset-y-0 asu:right-0 asu:flex asu:h-full asu:flex-col asu:bg-background asu:text-foreground asu:shadow-lg asu:dark:ring-1 asu:dark:ring-border asu:outline-none asu:transition-transform asu:duration-200 asu:motion-reduce:transition-none asu:data-ending-style:translate-x-full asu:data-starting-style:translate-x-full',
-            isNonModal && 'asu:pointer-events-auto',
+            'fixed inset-y-0 right-0 flex h-full flex-col bg-background text-foreground shadow-lg dark:ring-1 dark:ring-border outline-none transition-transform duration-200 motion-reduce:transition-none data-ending-style:translate-x-full data-starting-style:translate-x-full',
+            isNonModal && 'pointer-events-auto',
             drawerContentSizeClassName[size],
             className
           )}
@@ -80,7 +80,7 @@ function DrawerContent({
         >
           {showCloseButton && (
             <DrawerPrimitive.Close
-              className="asu:absolute asu:top-3 asu:right-4"
+              className="absolute top-3 right-4"
               render={<Button variant="ghost" size="icon" />}
               aria-label={closeLabel ?? messages.drawer.close}
             >
@@ -99,10 +99,7 @@ export type DrawerHeaderProps = ComponentProps<'div'>;
 function DrawerHeader({ className, ...props }: DrawerHeaderProps) {
   return (
     <div
-      className={cn(
-        'asu:flex asu:flex-col asu:gap-1 asu:border-b asu:border-border asu:px-6 asu:py-4 asu:pr-12',
-        className
-      )}
+      className={cn('flex flex-col gap-1 border-b border-border px-6 py-4 pr-12', className)}
       {...props}
       data-slot="drawer-header"
     />
@@ -114,7 +111,7 @@ export type DrawerTitleProps = WithClassName<DrawerPrimitive.Title.Props>;
 function DrawerTitle({ className, ...props }: DrawerTitleProps) {
   return (
     <DrawerPrimitive.Title
-      className={cn('asu:text-lg asu:font-semibold asu:text-foreground', className)}
+      className={cn('text-lg font-semibold text-foreground', className)}
       {...props}
       data-slot="drawer-title"
     />
@@ -126,7 +123,7 @@ export type DrawerDescriptionProps = WithClassName<DrawerPrimitive.Description.P
 function DrawerDescription({ className, ...props }: DrawerDescriptionProps) {
   return (
     <DrawerPrimitive.Description
-      className={cn('asu:text-sm asu:text-muted-foreground', className)}
+      className={cn('text-sm text-muted-foreground', className)}
       {...props}
       data-slot="drawer-description"
     />
@@ -136,13 +133,7 @@ function DrawerDescription({ className, ...props }: DrawerDescriptionProps) {
 export type DrawerBodyProps = ComponentProps<'div'>;
 
 function DrawerBody({ className, ...props }: DrawerBodyProps) {
-  return (
-    <div
-      className={cn('asu:flex-1 asu:overflow-y-auto asu:px-6 asu:py-4', className)}
-      {...props}
-      data-slot="drawer-body"
-    />
-  );
+  return <div className={cn('flex-1 overflow-y-auto px-6 py-4', className)} {...props} data-slot="drawer-body" />;
 }
 
 export type DrawerFooterProps = ComponentProps<'div'>;
@@ -150,10 +141,7 @@ export type DrawerFooterProps = ComponentProps<'div'>;
 function DrawerFooter({ className, ...props }: DrawerFooterProps) {
   return (
     <div
-      className={cn(
-        'asu:flex asu:items-center asu:justify-end asu:gap-4 asu:border-t asu:border-border asu:px-6 asu:py-3',
-        className
-      )}
+      className={cn('flex items-center justify-end gap-4 border-t border-border px-6 py-3', className)}
       {...props}
       data-slot="drawer-footer"
     />

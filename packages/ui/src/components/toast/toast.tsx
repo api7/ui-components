@@ -27,19 +27,19 @@ export const TOAST_ICON: Record<ToastType, typeof CircleCheck> = {
 };
 
 export const TOAST_ICON_CLASSNAME: Record<ToastType, string> = {
-  success: 'asu:text-success',
-  info: 'asu:text-info',
-  warning: 'asu:text-warning',
-  error: 'asu:text-destructive-text',
-  loading: 'asu:text-info',
+  success: 'text-success',
+  info: 'text-info',
+  warning: 'text-warning',
+  error: 'text-destructive-text',
+  loading: 'text-info',
 };
 
 export const TOAST_BACKGROUND_CLASSNAME: Record<ToastType, string> = {
-  success: 'asu:bg-success-subtle',
-  info: 'asu:bg-info-subtle',
-  warning: 'asu:bg-warning-subtle',
-  error: 'asu:bg-destructive-subtle',
-  loading: 'asu:bg-info-subtle',
+  success: 'bg-success-subtle',
+  info: 'bg-info-subtle',
+  warning: 'bg-warning-subtle',
+  error: 'bg-destructive-subtle',
+  loading: 'bg-info-subtle',
 };
 
 const toastManager = ToastPrimitive.createToastManager();
@@ -133,29 +133,25 @@ function ToastItem({ toast: toastObject }: { toast: ToastObject<object> }) {
     <ToastPrimitive.Root
       toast={toastObject}
       className={cn(
-        'asu:relative asu:flex asu:gap-2 asu:rounded-md asu:p-2 asu:pr-8 asu:text-sm asu:text-foreground asu:shadow-lg asu:dark:ring-1 asu:dark:ring-border asu:data-limited:hidden',
+        'relative flex gap-2 rounded-md p-2 pr-8 text-sm text-foreground shadow-lg dark:ring-1 dark:ring-border data-limited:hidden',
         TOAST_BACKGROUND_CLASSNAME[type]
       )}
       data-slot="toast"
     >
-      <ToastPrimitive.Content className="asu:flex asu:flex-1 asu:gap-2">
+      <ToastPrimitive.Content className="flex flex-1 gap-2">
         <Icon
           aria-hidden="true"
-          className={cn(
-            'asu:size-4 asu:shrink-0',
-            TOAST_ICON_CLASSNAME[type],
-            type === 'loading' && 'asu:animate-spin'
-          )}
+          className={cn('size-4 shrink-0', TOAST_ICON_CLASSNAME[type], type === 'loading' && 'animate-spin')}
         />
-        <div className="asu:flex asu:flex-1 asu:flex-col asu:gap-0.5">
-          <ToastPrimitive.Title className="asu:font-medium" />
+        <div className="flex flex-1 flex-col gap-0.5">
+          <ToastPrimitive.Title className="font-medium" />
           <ToastPrimitive.Description />
           {toastObject.actionProps && (
             <ToastPrimitive.Action
               {...toastObject.actionProps}
               className={cn(
                 buttonVariants({ variant: 'outline', size: 'sm' }),
-                'asu:mt-1 asu:self-start',
+                'mt-1 self-start',
                 toastObject.actionProps.className
               )}
             />
@@ -164,10 +160,7 @@ function ToastItem({ toast: toastObject }: { toast: ToastObject<object> }) {
       </ToastPrimitive.Content>
       <ToastPrimitive.Close
         aria-label={messages.toast.close}
-        className={cn(
-          buttonVariants({ variant: 'ghost', size: 'icon' }),
-          'asu:absolute asu:top-1 asu:right-1 asu:size-6'
-        )}
+        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'absolute top-1 right-1 size-6')}
       >
         <X aria-hidden="true" />
       </ToastPrimitive.Close>
@@ -233,7 +226,7 @@ function Toaster({ limit = 3 }: ToasterProps) {
         <ToastPrimitive.Viewport
           // The one intentional z-index in this package: toasts must sit above modal
           // Dialog/Drawer backdrops, mirroring the legacy antd message layer.
-          className="asu:fixed asu:top-4 asu:right-4 asu:z-[1010] asu:flex asu:w-90 asu:max-w-[calc(100vw-2rem)] asu:flex-col asu:gap-2"
+          className="fixed top-4 right-4 z-[1010] flex w-90 max-w-[calc(100vw-2rem)] flex-col gap-2"
           data-slot="toaster"
         >
           <ToastList />

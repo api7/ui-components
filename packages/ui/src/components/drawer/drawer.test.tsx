@@ -228,7 +228,7 @@ describe('Drawer', () => {
           <Drawer open modal={modal}>
             <DrawerTrigger>Open</DrawerTrigger>
             {/* Narrowed so the popup cannot fill the whole viewport width, leaving room to click outside it. */}
-            <DrawerContent className="asu:w-40">
+            <DrawerContent className="w-40">
               <DrawerHeader>
                 <DrawerTitle>Title</DrawerTitle>
               </DrawerHeader>

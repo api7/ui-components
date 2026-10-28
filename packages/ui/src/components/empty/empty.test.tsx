@@ -22,7 +22,7 @@ describe('Empty', () => {
     await expect.element(screen.getByRole('button', { name: 'Contact support' })).toBeVisible();
     const root = screen.container.querySelector('[data-slot="empty"]');
     expect(root).not.toBeNull();
-    expect(root).toHaveClass('asu:border-dashed', 'asu:items-center', 'asu:justify-center', 'asu:text-center');
+    expect(root).toHaveClass('border-dashed', 'items-center', 'justify-center', 'text-center');
   });
 
   it('sizes the default media to 76px, the legacy empty card illustration', async () => {
@@ -37,7 +37,7 @@ describe('Empty', () => {
     );
     const media = screen.container.querySelector('[data-slot="empty-media"]');
     expect(media).toHaveAttribute('data-variant', 'default');
-    expect(media).toHaveClass('asu:size-[76px]');
+    expect(media).toHaveClass('size-[76px]');
   });
 
   it('wraps an icon in a small rounded square for the icon variant', async () => {
@@ -52,7 +52,7 @@ describe('Empty', () => {
     );
     const media = screen.container.querySelector('[data-slot="empty-media"]');
     expect(media).toHaveAttribute('data-variant', 'icon');
-    expect(media).toHaveClass('asu:bg-muted', 'asu:rounded-sm');
+    expect(media).toHaveClass('bg-muted', 'rounded-sm');
   });
 
   it('forwards className to every part', async () => {
@@ -80,8 +80,8 @@ describe('Empty', () => {
   });
 
   it('keeps a user supplied class from being dropped by the base classes', async () => {
-    const screen = await render(<Empty className="asu:py-10">content</Empty>);
-    expect(screen.container.querySelector('[data-slot="empty"]')).toHaveClass('asu:py-10');
-    expect(screen.container.querySelector('[data-slot="empty"]')).not.toHaveClass('asu:py-4');
+    const screen = await render(<Empty className="py-10">content</Empty>);
+    expect(screen.container.querySelector('[data-slot="empty"]')).toHaveClass('py-10');
+    expect(screen.container.querySelector('[data-slot="empty"]')).not.toHaveClass('py-4');
   });
 });

@@ -4,14 +4,14 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
 const alertVariants = cva(
-  'asu:relative asu:flex asu:w-full asu:gap-2 asu:rounded-sm asu:px-3 asu:py-2 asu:text-sm asu:text-foreground asu:[&>svg]:mt-0.5 asu:[&>svg]:size-4 asu:[&>svg]:shrink-0',
+  'relative flex w-full gap-2 rounded-sm px-3 py-2 text-sm text-foreground [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0',
   {
     variants: {
       variant: {
-        info: 'asu:bg-info-subtle asu:[&>svg]:text-info',
-        success: 'asu:bg-success-subtle asu:[&>svg]:text-success',
-        warning: 'asu:bg-warning-subtle asu:[&>svg]:text-warning',
-        destructive: 'asu:bg-destructive-subtle asu:[&>svg]:text-destructive-text',
+        info: 'bg-info-subtle [&>svg]:text-info',
+        success: 'bg-success-subtle [&>svg]:text-success',
+        warning: 'bg-warning-subtle [&>svg]:text-warning',
+        destructive: 'bg-destructive-subtle [&>svg]:text-destructive-text',
       },
     },
     defaultVariants: { variant: 'info' },
@@ -40,13 +40,13 @@ function Alert({ variant, icon, className, children, ...props }: AlertProps) {
       data-slot="alert"
     >
       {icon === undefined ? <Icon aria-hidden="true" /> : icon || null}
-      <div className="asu:flex asu:min-w-0 asu:flex-col asu:gap-0.5">{children}</div>
+      <div className="flex min-w-0 flex-col gap-0.5">{children}</div>
     </div>
   );
 }
 
 function AlertTitle({ className, ...props }: AlertTitleProps) {
-  return <div className={cn('asu:font-medium', className)} {...props} data-slot="alert-title" />;
+  return <div className={cn('font-medium', className)} {...props} data-slot="alert-title" />;
 }
 
 function AlertDescription({ className, ...props }: AlertDescriptionProps) {

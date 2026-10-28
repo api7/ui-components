@@ -3,7 +3,7 @@
 import { useMessages } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
 import { controlFocus, controlFocusWithin, controlSurface } from '@/lib/control';
-import { listboxClassName, listItemClassName } from '@/lib/popup';
+import { listboxClassName, listItemClassName, popupLayerClassName } from '@/lib/popup';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
@@ -27,26 +27,26 @@ function ComboboxInput({ className, clearLabel, toggleLabel, ...props }: Combobo
   const messages = useMessages();
 
   return (
-    <div className="asu:relative" data-slot="combobox-input-group">
+    <div className="relative" data-slot="combobox-input-group">
       <ComboboxPrimitive.Input
-        className={cn(controlSurface, controlFocus, 'asu:h-8 asu:w-full asu:pr-16 asu:pl-3', className)}
+        className={cn(controlSurface, controlFocus, 'h-8 w-full pr-16 pl-3', className)}
         {...props}
         data-slot="combobox-input"
       />
-      <span className="asu:absolute asu:top-1/2 asu:right-2 asu:flex asu:-translate-y-1/2 asu:items-center asu:gap-2">
+      <span className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-2">
         <ComboboxPrimitive.Clear
           aria-label={clearLabel ?? messages.combobox.clear}
-          className="asu:text-muted-foreground asu:hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground"
           data-slot="combobox-clear"
         >
-          <XIcon className="asu:size-3" />
+          <XIcon className="size-3" />
         </ComboboxPrimitive.Clear>
         <ComboboxPrimitive.Trigger
           aria-label={toggleLabel ?? messages.combobox.toggle}
-          className="asu:flex asu:items-center"
+          className="flex items-center"
           data-slot="combobox-trigger"
         >
-          <ChevronDownIcon aria-hidden="true" className="asu:size-5 asu:shrink-0 asu:text-foreground" />
+          <ChevronDownIcon aria-hidden="true" className="size-5 shrink-0 text-foreground" />
         </ComboboxPrimitive.Trigger>
       </span>
     </div>
@@ -73,9 +73,9 @@ function ComboboxContent({
 }: ComboboxContentProps) {
   return (
     <ComboboxPrimitive.Portal>
-      <ComboboxPrimitive.Positioner side={side} sideOffset={sideOffset} align={align}>
+      <ComboboxPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
         <ComboboxPrimitive.Popup
-          className={cn(listboxClassName, 'asu:min-w-(--anchor-width) asu:outline-none', className)}
+          className={cn(listboxClassName, 'min-w-(--anchor-width) outline-none', className)}
           {...props}
           data-slot="combobox-content"
         >
@@ -92,13 +92,13 @@ export type ComboboxItemProps = WithClassName<ComboboxPrimitive.Item.Props>;
 function ComboboxItem({ className, children, ...props }: ComboboxItemProps) {
   return (
     <ComboboxPrimitive.Item
-      className={cn(listItemClassName, 'asu:border-b asu:border-border asu:last:border-b-0', className)}
+      className={cn(listItemClassName, 'border-b border-border last:border-b-0', className)}
       {...props}
       data-slot="combobox-item"
     >
-      <span className="asu:min-w-0 asu:flex-1 asu:truncate">{children}</span>
-      <ComboboxPrimitive.ItemIndicator className="asu:flex asu:size-4 asu:shrink-0 asu:items-center asu:justify-center">
-        <CheckIcon className="asu:size-4" />
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <ComboboxPrimitive.ItemIndicator className="flex size-4 shrink-0 items-center justify-center">
+        <CheckIcon className="size-4" />
       </ComboboxPrimitive.ItemIndicator>
     </ComboboxPrimitive.Item>
   );
@@ -111,7 +111,7 @@ function ComboboxEmpty({ className, children, ...props }: ComboboxEmptyProps) {
 
   return (
     <ComboboxPrimitive.Empty
-      className={cn('asu:px-4 asu:py-2.5 asu:text-sm asu:text-muted-foreground asu:empty:p-0', className)}
+      className={cn('px-4 py-2.5 text-sm text-muted-foreground empty:p-0', className)}
       {...props}
       data-slot="combobox-empty"
     >
@@ -131,7 +131,7 @@ export type ComboboxGroupLabelProps = WithClassName<ComboboxPrimitive.GroupLabel
 function ComboboxGroupLabel({ className, ...props }: ComboboxGroupLabelProps) {
   return (
     <ComboboxPrimitive.GroupLabel
-      className={cn('asu:px-4 asu:py-2 asu:text-xs asu:font-medium asu:text-muted-foreground', className)}
+      className={cn('px-4 py-2 text-xs font-medium text-muted-foreground', className)}
       {...props}
       data-slot="combobox-group-label"
     />
@@ -156,25 +156,20 @@ function ComboboxChips({ className, clearLabel, ...props }: ComboboxChipsProps) 
     // The chips wrap inside their own box, which takes the room that is left, so the clear-all button stays at the right
     // end of the first row. A group that wrapped itself would put the button under the chips, at the left.
     <ComboboxPrimitive.InputGroup
-      className={cn(
-        controlSurface,
-        controlFocusWithin,
-        'asu:flex asu:min-h-8 asu:items-start asu:gap-1 asu:px-2 asu:py-1',
-        className
-      )}
+      className={cn(controlSurface, controlFocusWithin, 'flex min-h-8 items-start gap-1 px-2 py-1', className)}
       data-slot="combobox-chips-group"
     >
       <ComboboxPrimitive.Chips
-        className="asu:flex asu:min-w-0 asu:flex-1 asu:flex-wrap asu:items-center asu:gap-1"
+        className="flex min-w-0 flex-1 flex-wrap items-center gap-1"
         {...props}
         data-slot="combobox-chips"
       />
       <ComboboxPrimitive.Clear
         aria-label={clearLabel ?? messages.combobox.clear}
-        className="asu:flex asu:h-6 asu:shrink-0 asu:items-center asu:text-muted-foreground asu:hover:text-foreground"
+        className="flex h-6 shrink-0 items-center text-muted-foreground hover:text-foreground"
         data-slot="combobox-chips-clear"
       >
-        <XIcon className="asu:size-3" />
+        <XIcon className="size-3" />
       </ComboboxPrimitive.Clear>
     </ComboboxPrimitive.InputGroup>
   );
@@ -193,7 +188,7 @@ function ComboboxChip({ className, children, removeLabel, ...props }: ComboboxCh
     <ComboboxPrimitive.Chip
       aria-label={defaultLabel}
       className={cn(
-        'asu:inline-flex asu:h-6 asu:items-center asu:gap-1 asu:rounded-full asu:bg-secondary asu:px-2 asu:text-sm asu:text-secondary-foreground',
+        'inline-flex h-6 items-center gap-1 rounded-full bg-secondary px-2 text-sm text-secondary-foreground',
         className
       )}
       {...props}
@@ -204,10 +199,10 @@ function ComboboxChip({ className, children, removeLabel, ...props }: ComboboxCh
         aria-label={
           removeLabel ?? (defaultLabel ? `${messages.combobox.remove} ${defaultLabel}` : messages.combobox.remove)
         }
-        className="asu:flex asu:items-center asu:text-secondary-foreground/70 asu:hover:text-secondary-foreground"
+        className="flex items-center text-secondary-foreground/70 hover:text-secondary-foreground"
         data-slot="combobox-chip-remove"
       >
-        <XIcon aria-hidden="true" className="asu:size-3" />
+        <XIcon aria-hidden="true" className="size-3" />
       </ComboboxPrimitive.ChipRemove>
     </ComboboxPrimitive.Chip>
   );
@@ -219,7 +214,7 @@ function ComboboxChipsInput({ className, ...props }: ComboboxChipsInputProps) {
   return (
     <ComboboxPrimitive.Input
       className={cn(
-        'asu:h-6 asu:min-w-16 asu:flex-1 asu:bg-transparent asu:text-sm asu:text-foreground asu:outline-none asu:placeholder:text-muted-foreground asu:disabled:cursor-not-allowed asu:disabled:opacity-50',
+        'h-6 min-w-16 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
         className
       )}
       {...props}

@@ -12,6 +12,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "style": "./dist/theme.css",
       "default": "./dist/index.js"
     },
     "./form": {
@@ -26,7 +27,7 @@
       "types": "./dist/tokens/index.d.ts",
       "default": "./dist/tokens/index.js"
     },
-    "./styles.css": "./dist/styles.css",
+    "./theme.css": "./dist/theme.css",
     "./package.json": "./package.json"
   },
   "dependencies": {
@@ -41,7 +42,8 @@
     "lucide-react": "^1",
     "react": "^19",
     "react-day-picker": "^10.0.1",
-    "react-dom": "^19"
+    "react-dom": "^19",
+    "tailwindcss": "^4.1.0"
   },
   "peerDependenciesMeta": {
     "@tanstack/react-form": {
@@ -91,8 +93,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsdown && tailwindcss -i src/styles.css -o dist/styles.css --minify",
-    "check-package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./styles.css",
+    "build": "tsdown && cp src/theme.css src/animations.css dist/",
+    "check-package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./theme.css",
     "typecheck": "tsc -b tsconfig.json",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run --project unit --maxWorkers=2 && vitest run --project browser --maxWorkers=2",

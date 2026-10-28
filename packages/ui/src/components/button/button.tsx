@@ -7,26 +7,25 @@ import { type VariantProps, cva } from 'class-variance-authority';
 import { LoaderCircle } from 'lucide-react';
 
 const buttonVariants = cva(
-  "asu:inline-flex asu:shrink-0 asu:items-center asu:justify-center asu:gap-2 asu:rounded-md asu:border asu:border-transparent asu:text-sm asu:font-medium asu:whitespace-nowrap asu:transition-colors asu:outline-none asu:select-none asu:focus-visible:ring-2 asu:focus-visible:ring-ring/40 asu:disabled:pointer-events-none asu:disabled:opacity-50 asu:data-disabled:pointer-events-none asu:data-disabled:opacity-50 asu:[&_svg]:pointer-events-none asu:[&_svg]:shrink-0 asu:[&_svg:not([class*='size-'])]:size-3.5",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
   {
     variants: {
       variant: {
-        primary: 'asu:bg-primary asu:text-primary-foreground asu:hover:bg-primary-hover',
-        secondary: 'asu:bg-secondary asu:text-secondary-foreground asu:hover:bg-secondary-hover',
-        outline:
-          'asu:border-input asu:bg-background asu:text-foreground asu:hover:bg-accent asu:hover:text-accent-foreground',
-        ghost: 'asu:text-foreground asu:hover:bg-accent asu:hover:text-accent-foreground',
-        destructive: 'asu:bg-destructive asu:text-destructive-foreground asu:hover:bg-destructive-hover',
-        link: 'asu:text-primary-text asu:underline-offset-4 asu:hover:underline',
+        primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
+        outline: 'border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground',
+        ghost: 'text-foreground hover:bg-accent hover:text-accent-foreground',
+        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover',
+        link: 'text-primary-text underline-offset-4 hover:underline',
       },
       size: {
-        sm: 'asu:h-6 asu:px-2 asu:text-xs',
-        md: 'asu:h-8 asu:px-3',
-        lg: 'asu:h-10 asu:px-4',
-        icon: 'asu:size-8 asu:px-0',
+        sm: 'h-6 px-2 text-xs',
+        md: 'h-8 px-3',
+        lg: 'h-10 px-4',
+        icon: 'size-8 px-0',
       },
     },
-    compoundVariants: [{ variant: 'link', className: 'asu:h-auto asu:px-0' }],
+    compoundVariants: [{ variant: 'link', className: 'h-auto px-0' }],
     defaultVariants: { variant: 'primary', size: 'md' },
   }
 );
@@ -35,8 +34,7 @@ const buttonVariants = cva(
  * Base UI's Button enforces button semantics (`role="button"`, keyboard
  * interaction, disabled state) on whatever `render` points at, so links must
  * not be rendered through it. Style the anchor or router link element
- * directly with `buttonVariants()` instead, and give it `data-slot="button"` so the
- * library's scoped CSS reset applies to it.
+ * directly with `buttonVariants()` instead.
  */
 export interface ButtonProps extends Omit<ButtonPrimitive.Props, 'className'>, VariantProps<typeof buttonVariants> {
   className?: string;
@@ -66,8 +64,8 @@ function Button({
       data-slot="button"
       data-variant={variant === null ? undefined : (variant ?? 'primary')}
     >
-      {loading && <LoaderCircle aria-hidden="true" className="asu:animate-spin" />}
-      {loading && <span className="asu:sr-only">{`${loadingLabel ?? messages.button.loading} `}</span>}
+      {loading && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+      {loading && <span className="sr-only">{`${loadingLabel ?? messages.button.loading} `}</span>}
       {children}
     </ButtonPrimitive>
   );
