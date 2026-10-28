@@ -19,14 +19,13 @@ function setRootTheme(value: string | null) {
 afterEach(() => setRootTheme(null));
 
 describe('Badge', () => {
-  it.each(FAMILIES)('maps %s to its 100/700 pair', async (family) => {
+  it.each(FAMILIES)('takes the colors of %s from its private theme variables', async (family) => {
     const screen = await render(<Badge color={family}>{family}</Badge>);
     await expect.element(screen.getByText(family)).toBeInTheDocument();
     const badge = screen.container.querySelector('[data-slot="badge"]');
-    expect(badge?.className).toContain(`asu:bg-${family}-100`);
-    expect(badge?.className).toContain(`asu:text-${family}-700`);
-    expect(badge?.className).toContain(`asu:dark:bg-${family}-${BADGE_STEPS.dark.background}`);
-    expect(badge?.className).toContain(`asu:dark:text-${family}-${BADGE_STEPS.dark.foreground}`);
+    expect(badge?.className).toContain(`asu:bg-(--badge-${family}-bg)`);
+    expect(badge?.className).toContain(`asu:text-(color:--badge-${family}-fg)`);
+    expect(badge?.className).not.toContain('asu:dark:');
   });
 
   describe.each(['light', 'dark'] as const)('in the %s theme', (theme) => {
@@ -75,8 +74,8 @@ describe('Badge', () => {
 
   it('exposes badgeVariants as the same classes Badge renders internally', () => {
     const classes = badgeVariants({ color: 'blue' });
-    expect(classes).toContain('asu:bg-blue-100');
-    expect(classes).toContain('asu:text-blue-700');
+    expect(classes).toContain('asu:bg-(--badge-blue-bg)');
+    expect(classes).toContain('asu:text-(color:--badge-blue-fg)');
     expect(classes).toContain('asu:rounded-full');
   });
 

@@ -1,3 +1,4 @@
+import { BADGE_STEPS } from './contrast';
 import { FAMILIES, palette, STEPS } from './palette';
 import { renderStoryThemeCss, renderThemeCss } from './render-css';
 import { SEMANTIC_TOKENS, themes } from './semantic';
@@ -43,6 +44,17 @@ describe('renderThemeCss', () => {
     expect(css).toMatch(/\[data-theme=dark\] \{\n {2}color-scheme: dark;\n {2}--asu-background: #[0-9A-F]{6};/);
     expect(css).toMatch(/\[data-theme=dark\] \{[^}]*--asu-border: #FFFFFF1A;/);
     expect(css).toMatch(/\[data-theme=dark\] \{[^}]*--asu-input: #FFFFFF26;/);
+  });
+
+  it('defines a private badge background and text variable per family in both themes', () => {
+    const light = css.slice(css.indexOf(':root, [data-theme=light] {'), css.indexOf('[data-theme=dark] {'));
+    const dark = css.slice(css.indexOf('[data-theme=dark] {'), css.indexOf('@layer base'));
+    for (const family of FAMILIES) {
+      expect(light).toContain(`--badge-${family}-bg: ${palette[family][BADGE_STEPS.light.background]};`);
+      expect(light).toContain(`--badge-${family}-fg: ${palette[family][BADGE_STEPS.light.foreground]};`);
+      expect(dark).toContain(`--badge-${family}-bg: ${palette[family][BADGE_STEPS.dark.background]};`);
+      expect(dark).toContain(`--badge-${family}-fg: ${palette[family][BADGE_STEPS.dark.foreground]};`);
+    }
   });
 
   it('emits the dark block after the light block, since both match <html data-theme=dark> with equal specificity', () => {

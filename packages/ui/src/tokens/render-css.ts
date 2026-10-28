@@ -1,4 +1,5 @@
 import type { Palette } from './palette';
+import { BADGE_STEPS } from './contrast';
 import { FAMILIES, STEPS } from './palette';
 import type { SemanticMap, SemanticToken } from './semantic';
 import { SEMANTIC_TOKENS, resolveRef } from './semantic';
@@ -15,6 +16,16 @@ function block(selector: string, lines: string[]): string {
 // blocks.
 function semanticVars(map: SemanticMap, p: Palette): string[] {
   return SEMANTIC_TOKENS.map((token) => `--asu-${token}: ${resolveRef(map[token], p)};`);
+}
+
+// Private variables of Badge, one background and one text color per palette family. They are
+// not registered in the Tailwind theme, so Badge reads them with arbitrary-value classes.
+function badgeVars(theme: 'light' | 'dark', p: Palette): string[] {
+  const { background, foreground } = BADGE_STEPS[theme];
+  return FAMILIES.flatMap((family) => [
+    `--badge-${family}-bg: ${p[family][background]};`,
+    `--badge-${family}-fg: ${p[family][foreground]};`,
+  ]);
 }
 
 export function renderThemeCss(p: Palette, t: { light: SemanticMap; dark: SemanticMap }): string {
@@ -47,8 +58,8 @@ export function renderThemeCss(p: Palette, t: { light: SemanticMap; dark: Semant
     ),
     // Both blocks match <html data-theme=dark> with equal specificity, so the dark block must stay
     // after the light block. `color-scheme` makes native controls and scrollbars follow the theme.
-    block(':root, [data-theme=light]', ['color-scheme: light;', ...semanticVars(t.light, p)]),
-    block('[data-theme=dark]', ['color-scheme: dark;', ...semanticVars(t.dark, p)]),
+    block(':root, [data-theme=light]', ['color-scheme: light;', ...semanticVars(t.light, p), ...badgeVars('light', p)]),
+    block('[data-theme=dark]', ['color-scheme: dark;', ...semanticVars(t.dark, p), ...badgeVars('dark', p)]),
     // Base rules sit in `@layer base`, the layer Tailwind apps use for their own base styles, so an
     // app's layered Tailwind utilities still style app content placed inside library components.
     // Library utilities stay unlayered and win over both. Scoped to `[data-slot]` elements (and

@@ -46,11 +46,11 @@ const FORBIDDEN = [
   /(?<![\w-])asu:(?:bg|text|border|ring)-(?:sidebar(?!-(?:accent|indicator)(?![\w-]))|chart)(?:-|\b)/,
 ];
 
-// Raw palette classes are reserved for Badge, the one component allowed to bypass semantic tokens.
+// Raw palette classes are not allowed anywhere, a component uses semantic tokens or private theme variables.
 const RAW_PALETTE =
   /(?<![\w-])asu:(?:bg|text|border|ring|fill|stroke|outline)-(?:gray|slate|blue|green|red|yellow|orange|cyan|indigo|purple|pink)-\d/;
 
-// A dark variant may combine with semantic tokens anywhere, but a raw palette step behind it is Badge's alone.
+// A dark variant may combine with semantic tokens anywhere, but a raw palette step behind it is not allowed.
 const RAW_PALETTE_DARK =
   /(?<![\w-])asu:dark:(?:bg|text|border|ring|fill|stroke|outline)-(?:gray|slate|blue|green|red|yellow|orange|cyan|indigo|purple|pink)-\d/;
 
@@ -62,10 +62,8 @@ describe('component class names', () => {
   it.each(scanned.map(({ dir, file }) => [dir, file]))('%s/%s only uses classes defined by the theme', (dir, file) => {
     const source = readFileSync(join(dir, file), 'utf8');
     for (const pattern of FORBIDDEN) expect(source).not.toMatch(pattern);
-    if (file !== 'badge.tsx') {
-      expect(source).not.toMatch(RAW_PALETTE);
-      expect(source).not.toMatch(RAW_PALETTE_DARK);
-    }
+    expect(source).not.toMatch(RAW_PALETTE);
+    expect(source).not.toMatch(RAW_PALETTE_DARK);
   });
 
   it('flags a forbidden bare rounded class', () => {
@@ -98,13 +96,13 @@ describe('component class names', () => {
     expect('asu:bg-chart-1').toMatch(sidebarRule);
   });
 
-  it('flags a raw palette class outside Badge', () => {
+  it('flags a raw palette class', () => {
     expect('asu:bg-blue-100').toMatch(RAW_PALETTE);
     expect('asu:text-red-700').toMatch(RAW_PALETTE);
     expect('asu:bg-primary').not.toMatch(RAW_PALETTE);
   });
 
-  it('flags a raw palette class behind the dark variant outside Badge', () => {
+  it('flags a raw palette class behind the dark variant', () => {
     expect('asu:dark:bg-blue-900').toMatch(RAW_PALETTE_DARK);
     expect('asu:dark:text-red-300').toMatch(RAW_PALETTE_DARK);
     expect('asu:dark:bg-input/30').not.toMatch(RAW_PALETTE_DARK);

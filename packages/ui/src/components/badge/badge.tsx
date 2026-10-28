@@ -2,26 +2,27 @@ import { cn } from '@/lib/cn';
 import { type VariantProps, cva } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 
-// Full class strings so Tailwind can see every color. The steps are the ones in BADGE_STEPS in
-// src/tokens/contrast.ts, which checks each pair for WCAG AA (badgePairs), and badge.test.tsx
-// compares the rendered colors with them in both themes. Mirrors the palette families in
-// src/tokens/types.ts; display.test.tsx iterates FAMILIES so the two cannot drift apart.
+// Each color reads its background and text from the private theme variables `--badge-<color>-bg`
+// and `--badge-<color>-fg`, which hold the palette steps in BADGE_STEPS in src/tokens/contrast.ts
+// for the current theme. badgePairs there checks each pair for WCAG AA, and badge.test.tsx compares
+// the rendered colors with the steps in both themes. The colors mirror the palette families in
+// src/tokens/types.ts, display.test.tsx iterates FAMILIES so the two cannot drift apart.
 const badgeVariants = cva(
   'asu:inline-flex asu:min-h-5 asu:max-w-[500px] asu:items-center asu:gap-1.5 asu:rounded-full asu:px-2 asu:text-xs asu:font-medium',
   {
     variants: {
       color: {
-        gray: 'asu:bg-gray-100 asu:text-gray-700 asu:dark:bg-gray-700 asu:dark:text-gray-100',
-        slate: 'asu:bg-slate-100 asu:text-slate-700 asu:dark:bg-slate-700 asu:dark:text-slate-100',
-        blue: 'asu:bg-blue-100 asu:text-blue-700 asu:dark:bg-blue-700 asu:dark:text-blue-100',
-        green: 'asu:bg-green-100 asu:text-green-700 asu:dark:bg-green-700 asu:dark:text-green-100',
-        red: 'asu:bg-red-100 asu:text-red-700 asu:dark:bg-red-700 asu:dark:text-red-100',
-        yellow: 'asu:bg-yellow-100 asu:text-yellow-700 asu:dark:bg-yellow-700 asu:dark:text-yellow-100',
-        orange: 'asu:bg-orange-100 asu:text-orange-700 asu:dark:bg-orange-700 asu:dark:text-orange-100',
-        cyan: 'asu:bg-cyan-100 asu:text-cyan-700 asu:dark:bg-cyan-700 asu:dark:text-cyan-100',
-        indigo: 'asu:bg-indigo-100 asu:text-indigo-700 asu:dark:bg-indigo-700 asu:dark:text-indigo-100',
-        purple: 'asu:bg-purple-100 asu:text-purple-700 asu:dark:bg-purple-700 asu:dark:text-purple-100',
-        pink: 'asu:bg-pink-100 asu:text-pink-700 asu:dark:bg-pink-700 asu:dark:text-pink-100',
+        gray: 'asu:bg-(--badge-gray-bg) asu:text-(color:--badge-gray-fg)',
+        slate: 'asu:bg-(--badge-slate-bg) asu:text-(color:--badge-slate-fg)',
+        blue: 'asu:bg-(--badge-blue-bg) asu:text-(color:--badge-blue-fg)',
+        green: 'asu:bg-(--badge-green-bg) asu:text-(color:--badge-green-fg)',
+        red: 'asu:bg-(--badge-red-bg) asu:text-(color:--badge-red-fg)',
+        yellow: 'asu:bg-(--badge-yellow-bg) asu:text-(color:--badge-yellow-fg)',
+        orange: 'asu:bg-(--badge-orange-bg) asu:text-(color:--badge-orange-fg)',
+        cyan: 'asu:bg-(--badge-cyan-bg) asu:text-(color:--badge-cyan-fg)',
+        indigo: 'asu:bg-(--badge-indigo-bg) asu:text-(color:--badge-indigo-fg)',
+        purple: 'asu:bg-(--badge-purple-bg) asu:text-(color:--badge-purple-fg)',
+        pink: 'asu:bg-(--badge-pink-bg) asu:text-(color:--badge-pink-fg)',
       },
     },
     defaultVariants: { color: 'gray' },

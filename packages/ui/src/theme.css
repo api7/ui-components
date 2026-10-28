@@ -222,6 +222,28 @@
   --asu-overlay: #2C2C2C73;
   --asu-sidebar-accent: #F0F0F0;
   --asu-sidebar-indicator: #F84037;
+  --badge-gray-bg: #F7F7F7;
+  --badge-gray-fg: #484848;
+  --badge-slate-bg: #EAECF3;
+  --badge-slate-fg: #44506F;
+  --badge-blue-bg: #D6EAFF;
+  --badge-blue-fg: #084BA4;
+  --badge-green-bg: #E1FAE5;
+  --badge-green-fg: #11701F;
+  --badge-red-bg: #FFE2E0;
+  --badge-red-fg: #910601;
+  --badge-yellow-bg: #FFF8D6;
+  --badge-yellow-fg: #665202;
+  --badge-orange-bg: #FFEFD6;
+  --badge-orange-fg: #995F06;
+  --badge-cyan-bg: #D6F3FF;
+  --badge-cyan-fg: #1E6E8F;
+  --badge-indigo-bg: #E4E4F5;
+  --badge-indigo-fg: #201F99;
+  --badge-purple-bg: #F4E3FD;
+  --badge-purple-fg: #65188C;
+  --badge-pink-bg: #FFE0ED;
+  --badge-pink-fg: #991147;
 }
 
 [data-theme=dark] {
@@ -268,6 +290,28 @@
   --asu-overlay: #00000099;
   --asu-sidebar-accent: #2C2C2C;
   --asu-sidebar-indicator: #F84037;
+  --badge-gray-bg: #484848;
+  --badge-gray-fg: #F7F7F7;
+  --badge-slate-bg: #44506F;
+  --badge-slate-fg: #EAECF3;
+  --badge-blue-bg: #084BA4;
+  --badge-blue-fg: #D6EAFF;
+  --badge-green-bg: #11701F;
+  --badge-green-fg: #E1FAE5;
+  --badge-red-bg: #910601;
+  --badge-red-fg: #FFE2E0;
+  --badge-yellow-bg: #665202;
+  --badge-yellow-fg: #FFF8D6;
+  --badge-orange-bg: #995F06;
+  --badge-orange-fg: #FFEFD6;
+  --badge-cyan-bg: #1E6E8F;
+  --badge-cyan-fg: #D6F3FF;
+  --badge-indigo-bg: #201F99;
+  --badge-indigo-fg: #E4E4F5;
+  --badge-purple-bg: #65188C;
+  --badge-purple-fg: #F4E3FD;
+  --badge-pink-bg: #991147;
+  --badge-pink-fg: #FFE0ED;
 }
 
 @layer base {
