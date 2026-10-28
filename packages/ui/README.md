@@ -131,6 +131,30 @@ Things worth knowing before you build on it:
 - It stops spinning when the user prefers reduced motion, and then shows the static icon.
 - It does not position itself. A loading overlay over a table or a card is built where you use it, with the layout that place needs. `Button` has its own `loading` prop, use that for a button.
 
+## Progress bars
+
+`Progress` shows how far a task has come. It takes a `value` between `min` (0) and `max` (100), and a `null` value makes the bar indeterminate, for a task whose length is unknown. It takes a `size`: `xs`, `sm` (the default) or `md`, which are 4, 6 and 8px high. It takes a `variant`: `default`, `success`, `warning` or `destructive`, the colour of the fill. The bar fills the width of its container, so set the width on the container or with `className`.
+
+```tsx
+import { Progress } from '@api7/ui-components';
+
+<div className="flex flex-col gap-1">
+  <div className="flex justify-between text-xs">
+    <span id="cores-label">Cores</span>
+    <span>45 / 100</span>
+  </div>
+  <Progress value={45} aria-labelledby="cores-label" />
+</div>;
+```
+
+Things worth knowing before you build on it:
+
+- There is no default accessible name, because only you know what is progressing. Give the bar an `aria-label`, or an `aria-labelledby` that points at the text next to it, as above.
+- The label and the numbers around a bar are laid out where you use it. There is no label or value part.
+- The variant is a fixed colour. A bar that changes colour as it fills, such as a quota that turns red near its limit, is a `variant` that you compute from the value where you use it.
+- An indeterminate bar slides a segment along the track. When the user prefers reduced motion it shows the whole track at half opacity instead of a static segment, so it is not read as a partial value. The width of a determinate bar is animated too, and that stops as well.
+- The fill uses the text colour of each tone (`primary-text`, `success-foreground`, `warning-foreground` and `destructive-text`), because those stay 3:1 against the track in both themes, and the plain tone colours do not.
+
 ## Forms
 
 `@api7/ui-components/form` wraps TanStack Form. `useAppForm` returns a form whose `AppField` hands you ready made fields: `TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `DatePickerField`, `DateRangePickerField`, `CheckboxField`, `SwitchField` and `RadioGroupField`:

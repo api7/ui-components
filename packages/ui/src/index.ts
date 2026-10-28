@@ -198,6 +198,7 @@ export {
   type SelectTriggerProps,
   type SelectValueProps,
 } from '@/components/select/select';
+export { Progress, type ProgressProps } from '@/components/progress/progress';
 export { Separator, type SeparatorProps } from '@/components/separator/separator';
 export {
   Sidebar,
