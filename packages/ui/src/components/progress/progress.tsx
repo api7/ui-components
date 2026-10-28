@@ -37,7 +37,7 @@ const indicatorVariants = cva(
  */
 export interface ProgressProps
   extends
-    Omit<ProgressPrimitive.Root.Props, 'className'>,
+    Omit<ProgressPrimitive.Root.Props, 'className' | 'children'>,
     VariantProps<typeof trackVariants>,
     VariantProps<typeof indicatorVariants> {
   className?: string;
