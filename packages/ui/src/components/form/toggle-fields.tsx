@@ -1,9 +1,9 @@
 'use client';
 
 import { Checkbox, type CheckboxProps } from '@/components/checkbox/checkbox';
-import { Field, FieldDescription, FieldError, FieldLabel, Fieldset, FieldsetLegend } from '@/components/field/field';
+import { FieldLabel } from '@/components/field/field';
 import { useFieldContext } from '@/components/form/form-context';
-import { FormItem, type FormItemProps, LabelTooltip, OptionalMarker, useFieldState } from '@/components/form/form-item';
+import { FormItem, type FormItemProps } from '@/components/form/form-item';
 import { RadioGroup, RadioGroupItem } from '@/components/radio-group/radio-group';
 import { Switch, type SwitchProps } from '@/components/switch/switch';
 import { cn } from '@/lib/cn';
@@ -89,48 +89,26 @@ export function RadioGroupField({
   orientation,
 }: RadioGroupFieldProps) {
   const field = useFieldContext<string>();
-  const { name, invalid, errors, touched, dirty } = useFieldState();
   return (
-    <Field name={name} invalid={invalid} touched={touched} dirty={dirty} className={className} data-slot="form-item">
-      <Fieldset>
-        {label && (
-          <div className="flex items-center gap-1">
-            <FieldsetLegend>
-              {label}
-              {optional && <OptionalMarker label={optionalLabel} />}
-            </FieldsetLegend>
-            {labelTooltip && <LabelTooltip content={labelTooltip} label={moreInfoLabel} />}
-          </div>
-        )}
-        <RadioGroup
-          value={field.state.value ?? null}
-          onValueChange={(value) => field.handleChange(value as string)}
-          onBlur={field.handleBlur}
-          disabled={disabled}
-          aria-orientation={orientation}
-          className={cn(orientation === 'horizontal' && 'flex-row flex-wrap gap-6')}
-        >
-          {options.map((option) => (
-            // Field.Item keeps each option inside the outer Field, so the group shares its
-            // invalid state, description and error.
-            <FieldPrimitive.Item key={option.value} disabled={option.disabled}>
-              <FieldLabel className="font-normal">
-                <RadioGroupItem value={option.value} /> {option.label}
-              </FieldLabel>
-            </FieldPrimitive.Item>
-          ))}
-        </RadioGroup>
-      </Fieldset>
-      {description && <FieldDescription>{description}</FieldDescription>}
-      {invalid && (
-        <FieldError match>
-          {errors.map((message) => (
-            <span key={message} className="block">
-              {message}
-            </span>
-          ))}
-        </FieldError>
-      )}
-    </Field>
+    <FormItem {...{ label, description, labelTooltip, optional, optionalLabel, moreInfoLabel, className }} group>
+      <RadioGroup
+        value={field.state.value ?? null}
+        onValueChange={(value) => field.handleChange(value as string)}
+        onBlur={field.handleBlur}
+        disabled={disabled}
+        aria-orientation={orientation}
+        className={cn(orientation === 'horizontal' && 'flex-row flex-wrap gap-6')}
+      >
+        {options.map((option) => (
+          // Field.Item keeps each option inside the outer Field, so the group shares its
+          // invalid state, description and error.
+          <FieldPrimitive.Item key={option.value} disabled={option.disabled}>
+            <FieldLabel className="font-normal">
+              <RadioGroupItem value={option.value} /> {option.label}
+            </FieldLabel>
+          </FieldPrimitive.Item>
+        ))}
+      </RadioGroup>
+    </FormItem>
   );
 }

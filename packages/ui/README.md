@@ -94,7 +94,7 @@ Add the optional ones only if you import those entry points.
 | Import                           | Contents                                                                                                                                         |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `@api7/ui-components`            | Components, `toast` and `Toaster`, `ConfigProvider`, `useLocale` and `useMessages`, and in CSS the theme for the Tailwind CSS of the application |
-| `@api7/ui-components/form`       | Form components built on TanStack Form                                                                                                           |
+| `@api7/ui-components/form`       | Form fields built on TanStack Form. Their form row, `LabeledField`, is in the main entry and works with any form library                         |
 | `@api7/ui-components/data-table` | The data table built on TanStack Table                                                                                                           |
 | `@api7/ui-components/tokens`     | Design token data (`palette`, `themes`, `FAMILIES`, `STEPS` and the contrast helpers) for documentation pages                                    |
 
@@ -212,6 +212,35 @@ export function NameForm({ onSave }: { onSave: (name: string) => void }) {
 ```
 
 Validators are the ones of TanStack Form, so a function or a Standard Schema such as a zod schema both work. A string returned by a validator is shown under the field.
+
+### With another form library
+
+The form row that these fields draw is `LabeledField` from the main entry, and it does not depend on TanStack Form. It takes the label, `labelTooltip`, `optional`, `description` and `layout` like the fields above, and the state of the field as props: `name`, `invalid`, `touched`, `dirty` and `errors`, a list of messages shown while `invalid` is true. The control inside it gets its id, `aria-invalid` and `aria-describedby` from the field, so it is wired the same way as in a TanStack form. `group` renders a fieldset with the label as its legend, for a group of controls such as radio buttons.
+
+With react-hook-form, read the state with `useController` and pass it in:
+
+```tsx
+import { Input, LabeledField } from '@api7/ui-components';
+import { useController } from 'react-hook-form';
+
+export function NameField() {
+  const { field, fieldState } = useController({ name: 'name', rules: { required: 'Name is required' } });
+  return (
+    <LabeledField
+      label="Name"
+      name={field.name}
+      invalid={fieldState.invalid}
+      touched={fieldState.isTouched}
+      dirty={fieldState.isDirty}
+      errors={fieldState.error?.message ? [fieldState.error.message] : []}
+    >
+      <Input ref={field.ref} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} />
+    </LabeledField>
+  );
+}
+```
+
+`invalid` decides when the error shows. The fields of `/form` show it once the field is touched, and react-hook-form sets `fieldState.invalid` after its own validation mode runs, on submit by default.
 
 ## Joining a field and a button
 

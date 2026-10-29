@@ -6,9 +6,11 @@ import {
   FieldLabel,
   Fieldset,
   FieldsetLegend,
+  LabeledField,
   type FieldProps,
 } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { expect } from 'storybook/test';
 
 type FieldPlaygroundArgs = FieldProps & {
@@ -120,6 +122,55 @@ export const Interactions: Story = {
       const input = canvas.getByRole('textbox', { name: 'Confirm route name' });
       await expect(input).toHaveAttribute('aria-invalid', 'true');
       await expect(canvas.getByText('Name is required.')).toBeVisible();
+    });
+  },
+};
+
+// The field state lives in plain React state here. A form library other than TanStack Form,
+// such as react-hook-form through useController, passes its state in the same way.
+function LabeledRouteName() {
+  const [value, setValue] = useState('');
+  const [touched, setTouched] = useState(false);
+  const errors = value ? [] : ['Name is required.'];
+  return (
+    <LabeledField
+      label="Route name"
+      labelTooltip="Unique within the gateway group."
+      description="Lowercase letters, digits and hyphens."
+      name="route-name"
+      invalid={touched && errors.length > 0}
+      touched={touched}
+      errors={errors}
+    >
+      <Input placeholder="my-route" value={value} onValueChange={setValue} onBlur={() => setTouched(true)} />
+    </LabeledField>
+  );
+}
+
+export const Labeled: Story = {
+  render: () => (
+    <div className="flex w-72 flex-col gap-6">
+      <LabeledRouteName />
+      <LabeledField label="Description" optional>
+        <Input />
+      </LabeledField>
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+  play: async ({ canvas, userEvent, step }) => {
+    const input = canvas.getByRole('textbox', { name: 'Route name' });
+    await step('Leaving the empty field shows its error', async () => {
+      await userEvent.click(input);
+      await userEvent.tab();
+      await expect(input).toHaveAttribute('aria-invalid', 'true');
+      await expect(canvas.getByText('Name is required.')).toBeVisible();
+    });
+    await step('Typing a name clears the error', async () => {
+      await userEvent.type(input, 'my-route');
+      await expect(input).not.toHaveAttribute('aria-invalid');
+    });
+    await step('The optional field reads its marker in the label', async () => {
+      await expect(canvas.getByRole('textbox', { name: /Description\s+Optional/ })).toBeVisible();
     });
   },
 };
