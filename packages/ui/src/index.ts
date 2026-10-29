@@ -86,6 +86,7 @@ export {
   type FieldsetProps,
   type FieldsetLegendProps,
 } from '@/components/field/field';
+export { LabeledField, type LabeledFieldLayout, type LabeledFieldProps } from '@/components/field/labeled-field';
 export {
   Dialog,
   DialogBody,
