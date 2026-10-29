@@ -3,7 +3,7 @@ packages:
 
 catalog:
   '@eslint/js': ^10.0.1
-  '@types/node': ^24.19.0
+  '@types/node': ^26.0.0
   '@vitest/browser': ~4.1.11
   '@vitest/browser-playwright': ~4.1.11
   jiti: 2.7.0
