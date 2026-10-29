@@ -1,21 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
+  "extends": ["config:recommended"],
   "minimumReleaseAge": "1 day",
   "timezone": "UTC",
   "platformAutomerge": false,
-  "automergeSchedule": [
-    "* 18-21 * * *"
-  ],
+  "automergeSchedule": ["* 18-21 * * *"],
   "packageRules": [
     {
       "description": "Automerge minor and patch updates, in the automerge schedule only. Major updates keep waiting for a review.",
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
+      "matchUpdateTypes": ["minor", "patch"],
       "automerge": true
     },
     {
