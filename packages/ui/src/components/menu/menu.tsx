@@ -26,6 +26,8 @@ export type MenuContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
   align?: MenuPrimitive.Positioner.Props['align'];
   /** Additional positioning options, including alignment offset and fixed positioning. */
   positionerProps?: Omit<MenuPrimitive.Positioner.Props, 'children'>;
+  /** Preserve child state while the menu is closed. */
+  keepMounted?: MenuPrimitive.Portal.Props['keepMounted'];
 };
 
 function MenuContent({
@@ -34,10 +36,11 @@ function MenuContent({
   sideOffset = 4,
   align = 'end',
   positionerProps,
+  keepMounted,
   ...props
 }: MenuContentProps) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal keepMounted={keepMounted}>
       <MenuPrimitive.Positioner
         className={popupLayerClassName}
         side={side}
@@ -150,11 +153,21 @@ export type MenuSubContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
   align?: MenuPrimitive.Positioner.Props['align'];
   /** Additional positioning options, including alignment offset and fixed positioning. */
   positionerProps?: Omit<MenuPrimitive.Positioner.Props, 'children'>;
+  /** Preserve child state while the menu is closed. */
+  keepMounted?: MenuPrimitive.Portal.Props['keepMounted'];
 };
 
-function MenuSubContent({ className, side, sideOffset, align, positionerProps, ...props }: MenuSubContentProps) {
+function MenuSubContent({
+  className,
+  side,
+  sideOffset,
+  align,
+  positionerProps,
+  keepMounted,
+  ...props
+}: MenuSubContentProps) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal keepMounted={keepMounted}>
       <MenuPrimitive.Positioner
         className={popupLayerClassName}
         side={side}

@@ -57,6 +57,26 @@ describe('Menu', () => {
     expect(getComputedStyle(menu.element().parentElement!).zIndex).toBe('1500');
   });
 
+  it('preserves child state when keepMounted is enabled', async () => {
+    const screen = await render(
+      <Menu>
+        <MenuTrigger>Open persistent menu</MenuTrigger>
+        <MenuContent keepMounted data-testid="persistent-menu">
+          <input aria-label="Draft" />
+          <MenuItem>Close menu</MenuItem>
+        </MenuContent>
+      </Menu>
+    );
+    const trigger = screen.getByRole('button', { name: 'Open persistent menu' });
+    await userEvent.click(trigger);
+    await page.getByRole('textbox', { name: 'Draft' }).fill('unsaved draft');
+    await userEvent.click(page.getByRole('menuitem', { name: 'Close menu' }));
+    await expect.element(page.getByTestId('persistent-menu')).toBeInTheDocument();
+    await expect.element(page.getByTestId('persistent-menu')).not.toBeVisible();
+    await userEvent.click(trigger);
+    await expect.element(page.getByRole('textbox', { name: 'Draft' })).toHaveValue('unsaved draft');
+  });
+
   it('highlights the next item with ArrowDown and activates it with Enter', async () => {
     const onClick = vi.fn();
     const screen = await render(
