@@ -24,12 +24,27 @@ export type MenuContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
   side?: MenuPrimitive.Positioner.Props['side'];
   sideOffset?: MenuPrimitive.Positioner.Props['sideOffset'];
   align?: MenuPrimitive.Positioner.Props['align'];
+  /** Additional positioning options, including alignment offset and fixed positioning. */
+  positionerProps?: Omit<MenuPrimitive.Positioner.Props, 'children'>;
 };
 
-function MenuContent({ className, side = 'bottom', sideOffset = 4, align = 'end', ...props }: MenuContentProps) {
+function MenuContent({
+  className,
+  side = 'bottom',
+  sideOffset = 4,
+  align = 'end',
+  positionerProps,
+  ...props
+}: MenuContentProps) {
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
+      <MenuPrimitive.Positioner
+        className={popupLayerClassName}
+        side={side}
+        sideOffset={sideOffset}
+        align={align}
+        {...positionerProps}
+      >
         <MenuPrimitive.Popup
           className={cn(popupClassName, 'min-w-40 py-1', className)}
           {...props}
@@ -133,12 +148,20 @@ export type MenuSubContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
   side?: MenuPrimitive.Positioner.Props['side'];
   sideOffset?: MenuPrimitive.Positioner.Props['sideOffset'];
   align?: MenuPrimitive.Positioner.Props['align'];
+  /** Additional positioning options, including alignment offset and fixed positioning. */
+  positionerProps?: Omit<MenuPrimitive.Positioner.Props, 'children'>;
 };
 
-function MenuSubContent({ className, side, sideOffset, align, ...props }: MenuSubContentProps) {
+function MenuSubContent({ className, side, sideOffset, align, positionerProps, ...props }: MenuSubContentProps) {
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
+      <MenuPrimitive.Positioner
+        className={popupLayerClassName}
+        side={side}
+        sideOffset={sideOffset}
+        align={align}
+        {...positionerProps}
+      >
         <MenuPrimitive.Popup
           className={cn(popupClassName, 'min-w-40 py-1', className)}
           {...props}

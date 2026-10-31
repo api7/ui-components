@@ -29,6 +29,34 @@ describe('Menu', () => {
     await expect.element(page.getByRole('menu')).toBeVisible();
   });
 
+  it('positions a menu with an alignment offset and fixed positioning', async () => {
+    const screen = await render(
+      <div style={{ padding: 100 }}>
+        <Menu>
+          <MenuTrigger>Open positioned menu</MenuTrigger>
+          <MenuContent
+            align="start"
+            sideOffset={0}
+            positionerProps={{ alignOffset: 80, positionMethod: 'fixed', style: { zIndex: 1500 } }}
+          >
+            <MenuItem>Rename</MenuItem>
+          </MenuContent>
+        </Menu>
+      </div>
+    );
+    const trigger = screen.getByRole('button', { name: 'Open positioned menu' });
+    await userEvent.click(trigger);
+    const menu = page.getByRole('menu');
+    await expect.element(menu).toBeVisible();
+    await expect
+      .poll(() =>
+        Math.round(menu.element().getBoundingClientRect().left - trigger.element().getBoundingClientRect().left)
+      )
+      .toBe(80);
+    expect(getComputedStyle(menu.element().parentElement!).position).toBe('fixed');
+    expect(getComputedStyle(menu.element().parentElement!).zIndex).toBe('1500');
+  });
+
   it('highlights the next item with ArrowDown and activates it with Enter', async () => {
     const onClick = vi.fn();
     const screen = await render(
@@ -127,7 +155,7 @@ describe('Menu', () => {
         <MenuContent>
           <MenuSub>
             <MenuSubTrigger>More actions</MenuSubTrigger>
-            <MenuSubContent>
+            <MenuSubContent positionerProps={{ positionMethod: 'fixed', style: { zIndex: 1501 } }}>
               <MenuItem>Archive</MenuItem>
             </MenuSubContent>
           </MenuSub>
@@ -138,6 +166,10 @@ describe('Menu', () => {
     await expect.element(page.getByRole('menuitem', { name: 'More actions' })).toBeVisible();
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard('{ArrowRight}');
-    await expect.element(page.getByRole('menuitem', { name: 'Archive' })).toBeVisible();
+    const item = page.getByRole('menuitem', { name: 'Archive' });
+    await expect.element(item).toBeVisible();
+    const positioner = item.element().closest('[data-slot=menu-sub-content]')!.parentElement!;
+    expect(getComputedStyle(positioner).position).toBe('fixed');
+    expect(getComputedStyle(positioner).zIndex).toBe('1501');
   });
 });
