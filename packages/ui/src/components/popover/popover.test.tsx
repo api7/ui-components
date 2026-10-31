@@ -1,4 +1,5 @@
 import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from './popover';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
@@ -59,6 +60,43 @@ describe('Popover', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open settings' }));
     await expect.element(page.getByText('Settings panel')).toHaveAttribute('data-side', 'left');
+  });
+
+  it.each([
+    ['ltr', 'inline-start', 'right'],
+    ['ltr', 'inline-end', 'left'],
+    ['rtl', 'inline-start', 'left'],
+    ['rtl', 'inline-end', 'right'],
+  ] as const)('places a %s %s arrow on the content %s edge', async (direction, side, edge) => {
+    const originalDirection = document.documentElement.dir;
+    document.documentElement.dir = direction;
+    try {
+      const screen = await render(
+        <DirectionProvider direction={direction}>
+          <div style={{ position: 'fixed', top: 200, left: '50%', transform: 'translateX(-50%)' }}>
+            <Popover>
+              <PopoverTrigger>Open</PopoverTrigger>
+              <PopoverContent side={side} sideOffset={12} style={{ width: 80 }}>
+                Logical panel
+                <PopoverArrow data-testid="logical-arrow" />
+              </PopoverContent>
+            </Popover>
+          </div>
+        </DirectionProvider>
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+      const arrow = page.getByTestId('logical-arrow');
+      await expect.element(arrow).toHaveAttribute('data-side', side);
+      await expect
+        .poll(() => {
+          const contentBounds = page.getByText('Logical panel').element().getBoundingClientRect();
+          const arrowBounds = arrow.element().getBoundingClientRect();
+          return Math.abs(arrowBounds.x + arrowBounds.width / 2 - contentBounds[edge]);
+        })
+        .toBeLessThan(2);
+    } finally {
+      document.documentElement.dir = originalDirection;
+    }
   });
 
   it('keeps the arrow aligned to a trigger near the viewport edge', async () => {

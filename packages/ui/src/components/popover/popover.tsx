@@ -46,7 +46,7 @@ function PopoverArrow({ className, ...props }: PopoverArrowProps) {
   return (
     <PopoverPrimitive.Arrow
       className={cn(
-        'size-3 rotate-45 bg-popover data-[side=bottom]:-top-1.5 data-[side=left]:-right-1.5 data-[side=right]:-left-1.5 data-[side=top]:-bottom-1.5',
+        'size-3 rotate-45 bg-popover data-[side=bottom]:-top-1.5 data-[side=left]:-right-1.5 data-[side=right]:-left-1.5 data-[side=top]:-bottom-1.5 data-[side=inline-start]:-end-1.5 data-[side=inline-end]:-start-1.5',
         className
       )}
       {...props}
