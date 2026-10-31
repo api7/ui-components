@@ -20,6 +20,12 @@ function MenuTrigger({ className, ...props }: MenuTriggerProps) {
   return <MenuPrimitive.Trigger className={className} {...props} data-slot="menu-trigger" />;
 }
 
+function positionerClassName(className: MenuPrimitive.Positioner.Props['className']) {
+  return typeof className === 'function'
+    ? (state: MenuPrimitive.Positioner.State) => cn(popupLayerClassName, className(state))
+    : cn(popupLayerClassName, className);
+}
+
 export type MenuContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
   side?: MenuPrimitive.Positioner.Props['side'];
   sideOffset?: MenuPrimitive.Positioner.Props['sideOffset'];
@@ -42,11 +48,11 @@ function MenuContent({
   return (
     <MenuPrimitive.Portal keepMounted={keepMounted}>
       <MenuPrimitive.Positioner
-        className={popupLayerClassName}
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
         {...positionerProps}
+        className={positionerClassName(positionerProps?.className)}
+        side={positionerProps?.side ?? side}
+        sideOffset={positionerProps?.sideOffset ?? sideOffset}
+        align={positionerProps?.align ?? align}
       >
         <MenuPrimitive.Popup
           className={cn(popupClassName, 'min-w-40 py-1', className)}
@@ -169,11 +175,11 @@ function MenuSubContent({
   return (
     <MenuPrimitive.Portal keepMounted={keepMounted}>
       <MenuPrimitive.Positioner
-        className={popupLayerClassName}
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
         {...positionerProps}
+        className={positionerClassName(positionerProps?.className)}
+        side={positionerProps?.side ?? side}
+        sideOffset={positionerProps?.sideOffset ?? sideOffset}
+        align={positionerProps?.align ?? align}
       >
         <MenuPrimitive.Popup
           className={cn(popupClassName, 'min-w-40 py-1', className)}

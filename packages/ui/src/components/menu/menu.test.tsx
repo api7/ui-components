@@ -19,14 +19,26 @@ describe('Menu', () => {
     const screen = await render(
       <Menu>
         <MenuTrigger>Open menu</MenuTrigger>
-        <MenuContent>
+        <MenuContent
+          positionerProps={{ sideOffset: undefined, className: (state) => (state.open ? 'open-layer' : undefined) }}
+        >
           <MenuItem>Rename</MenuItem>
         </MenuContent>
       </Menu>
     );
     await expect.element(page.getByRole('menu')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
-    await expect.element(page.getByRole('menu')).toBeVisible();
+    const menu = page.getByRole('menu');
+    await expect.element(menu).toBeVisible();
+    expect(menu.element().parentElement).toHaveClass('z-50', 'open-layer');
+    await expect
+      .poll(() =>
+        Math.round(
+          menu.element().getBoundingClientRect().top -
+            screen.getByRole('button', { name: 'Open menu' }).element().getBoundingClientRect().bottom
+        )
+      )
+      .toBe(4);
   });
 
   it('positions a menu with an alignment offset and fixed positioning', async () => {
@@ -37,7 +49,13 @@ describe('Menu', () => {
           <MenuContent
             align="start"
             sideOffset={0}
-            positionerProps={{ alignOffset: 80, positionMethod: 'fixed', style: { zIndex: 1500 } }}
+            positionerProps={{
+              alignOffset: 80,
+              positionMethod: 'fixed',
+              align: undefined,
+              className: 'custom-layer',
+              style: { zIndex: 1500 },
+            }}
           >
             <MenuItem>Rename</MenuItem>
           </MenuContent>
@@ -53,6 +71,7 @@ describe('Menu', () => {
         Math.round(menu.element().getBoundingClientRect().left - trigger.element().getBoundingClientRect().left)
       )
       .toBe(80);
+    expect(menu.element().parentElement).toHaveClass('z-50', 'custom-layer');
     expect(getComputedStyle(menu.element().parentElement!).position).toBe('fixed');
     expect(getComputedStyle(menu.element().parentElement!).zIndex).toBe('1500');
   });
