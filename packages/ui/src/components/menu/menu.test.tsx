@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle } from '../dialog/dialog';
 import {
   Menu,
   MenuCheckboxItem,
@@ -10,9 +11,24 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from './menu';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
+
+function SubmenuDialogAction() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <MenuItem onClick={() => setOpen(true)}>Delete item</MenuItem>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogTitle>Confirm deletion</DialogTitle>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
 
 describe('Menu', () => {
   it('opens the menu on trigger click', async () => {
@@ -94,6 +110,28 @@ describe('Menu', () => {
     await expect.element(page.getByTestId('persistent-menu')).not.toBeVisible();
     await userEvent.click(trigger);
     await expect.element(page.getByRole('textbox', { name: 'Draft' })).toHaveValue('unsaved draft');
+  });
+
+  it('keeps a submenu-owned dialog when the submenu and its ancestor stay mounted', async () => {
+    const screen = await render(
+      <Menu>
+        <MenuTrigger>Open persistent menu</MenuTrigger>
+        <MenuContent keepMounted data-testid="persistent-parent">
+          <MenuSub>
+            <MenuSubTrigger>More actions</MenuSubTrigger>
+            <MenuSubContent keepMounted data-testid="persistent-submenu">
+              <SubmenuDialogAction />
+            </MenuSubContent>
+          </MenuSub>
+        </MenuContent>
+      </Menu>
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Open persistent menu' }));
+    await userEvent.keyboard('{ArrowDown}{ArrowRight}');
+    await userEvent.click(page.getByRole('menuitem', { name: 'Delete item' }));
+    await expect.element(page.getByTestId('persistent-parent')).not.toBeVisible();
+    await expect.element(page.getByTestId('persistent-submenu')).not.toBeVisible();
+    await expect.element(page.getByRole('dialog', { name: 'Confirm deletion' })).toBeVisible();
   });
 
   it('highlights the next item with ArrowDown and activates it with Enter', async () => {

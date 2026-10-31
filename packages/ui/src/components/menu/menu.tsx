@@ -159,7 +159,11 @@ export type MenuSubContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
   align?: MenuPrimitive.Positioner.Props['align'];
   /** Additional positioning options, including alignment offset and fixed positioning. */
   positionerProps?: Omit<MenuPrimitive.Positioner.Props, 'children'>;
-  /** Preserve child state while the menu is closed. */
+  /**
+   * Preserve child state while the submenu is closed. Every ancestor menu content
+   * must also use keepMounted to preserve this subtree (including dialogs it
+   * opens) when selecting an item closes the parent menu.
+   */
   keepMounted?: MenuPrimitive.Portal.Props['keepMounted'];
 };
 
