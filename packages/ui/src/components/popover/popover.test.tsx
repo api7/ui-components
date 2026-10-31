@@ -1,4 +1,4 @@
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from './popover';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
@@ -59,5 +59,31 @@ describe('Popover', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open settings' }));
     await expect.element(page.getByText('Settings panel')).toHaveAttribute('data-side', 'left');
+  });
+
+  it('keeps the arrow aligned to a trigger near the viewport edge', async () => {
+    const screen = await render(
+      <div style={{ position: 'fixed', top: 100, right: 12 }}>
+        <Popover>
+          <PopoverTrigger>Edge anchor</PopoverTrigger>
+          <PopoverContent side="bottom" align="center" sideOffset={12} style={{ width: 320 }}>
+            Settings panel
+            <PopoverArrow data-testid="arrow" />
+          </PopoverContent>
+        </Popover>
+      </div>
+    );
+    const trigger = screen.getByRole('button', { name: 'Edge anchor' });
+    await userEvent.click(trigger);
+    const arrow = page.getByTestId('arrow');
+    await expect.element(arrow).toBeVisible();
+    await expect.element(arrow).toHaveAttribute('data-side', 'bottom');
+    await expect
+      .poll(() => {
+        const anchorBounds = trigger.element().getBoundingClientRect();
+        const arrowBounds = arrow.element().getBoundingClientRect();
+        return Math.abs(anchorBounds.x + anchorBounds.width / 2 - arrowBounds.x - arrowBounds.width / 2);
+      })
+      .toBeLessThan(2);
   });
 });

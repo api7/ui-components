@@ -40,6 +40,21 @@ function PopoverContent({
   );
 }
 
+export type PopoverArrowProps = WithClassName<PopoverPrimitive.Arrow.Props>;
+
+function PopoverArrow({ className, ...props }: PopoverArrowProps) {
+  return (
+    <PopoverPrimitive.Arrow
+      className={cn(
+        'size-3 rotate-45 bg-popover data-[side=bottom]:-top-1.5 data-[side=left]:-right-1.5 data-[side=right]:-left-1.5 data-[side=top]:-bottom-1.5',
+        className
+      )}
+      {...props}
+      data-slot="popover-arrow"
+    />
+  );
+}
+
 export type PopoverTitleProps = WithClassName<PopoverPrimitive.Title.Props>;
 
 function PopoverTitle({ className, ...props }: PopoverTitleProps) {
@@ -66,4 +81,4 @@ function PopoverClose({ className, ...props }: PopoverCloseProps) {
   return <PopoverPrimitive.Close className={className} {...props} data-slot="popover-close" />;
 }
 
-export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger };
+export { Popover, PopoverArrow, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger };
