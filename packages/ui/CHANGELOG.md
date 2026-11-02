@@ -1,5 +1,16 @@
 # @api7/ui-components
 
+## 0.6.0
+
+### Minor Changes
+
+- 2a5d524: feat: add LabeledField, the form row of FormItem without TanStack Form, so any form library can use it
+- ce422a6: Expose positionerProps on MenuContent and MenuSubContent for alignment offsets, fixed positioning, and custom popup layer styles.
+
+  Add keepMounted to menu content so stateful children and portalled dialogs can stay mounted after closing a menu.
+
+- 9449f82: Add an optional PopoverArrow component that follows the trigger when viewport collision handling shifts or flips the popup.
+
 ## 0.5.0
 
 ### Minor Changes
