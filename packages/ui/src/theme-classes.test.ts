@@ -11,8 +11,8 @@ const FAMILIES = 'gray|slate|blue|green|red|yellow|orange|cyan|indigo|purple|pin
 // matches one utility, with its variants already removed.
 const FORBIDDEN = [
   /^rounded$/,
-  /^rounded-(?:xs|lg|xl|[2-4]xl)$/,
-  new RegExp(`^rounded-(?:${SIDES.join('|')})-(?:xs|lg|xl|[2-4]xl)$`),
+  /^rounded-(?:xs|xl|[2-4]xl)$/,
+  new RegExp(`^rounded-(?:${SIDES.join('|')})-(?:xs|xl|[2-4]xl)$`),
   new RegExp(`^rounded-(?:${SIDES.join('|')})$`),
   /^rounded-\[/,
   // shadcn's sidebar and chart tokens are not part of this theme; only the two sidebar tokens the
@@ -61,13 +61,16 @@ describe('component class names', () => {
     }
   );
 
-  it('flags a forbidden bare rounded class', () => {
-    expect(matches(FORBIDDEN[1], 'rounded-lg')).toBe(true);
+  it('allows owned radius sizes and flags unowned ones', () => {
+    expect(matches(FORBIDDEN[1], 'rounded-xl')).toBe(true);
+    expect(matches(FORBIDDEN[1], 'rounded-lg')).toBe(false);
     expect(matches(FORBIDDEN[1], 'rounded-md')).toBe(false);
   });
 
   it('flags a disallowed side radius size', () => {
-    expect(matches(FORBIDDEN[2], 'rounded-l-lg')).toBe(true);
+    expect(matches(FORBIDDEN[2], 'rounded-l-lg')).toBe(false);
+    expect(matches(FORBIDDEN[2], 'rounded-tr-lg')).toBe(false);
+    expect(matches(FORBIDDEN[2], 'rounded-l-xl')).toBe(true);
     expect(matches(FORBIDDEN[2], 'rounded-tr-xl')).toBe(true);
     expect(matches(FORBIDDEN[2], 'rounded-b-2xl')).toBe(true);
     expect(matches(FORBIDDEN[2], 'rounded-l-sm')).toBe(false);
