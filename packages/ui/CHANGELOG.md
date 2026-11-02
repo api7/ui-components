@@ -1,5 +1,11 @@
 # @api7/ui-components
 
+## 0.7.0
+
+### Minor Changes
+
+- 2713fa3: Add the shared 8px container radius token, exposed as `--radius-lg` and `rounded-lg`, while preserving the existing 2px and 4px control radii. Document the size in the Radius foundation and permit it in the component class policy.
+
 ## 0.6.0
 
 ### Minor Changes
