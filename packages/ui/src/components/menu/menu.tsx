@@ -20,16 +20,40 @@ function MenuTrigger({ className, ...props }: MenuTriggerProps) {
   return <MenuPrimitive.Trigger className={className} {...props} data-slot="menu-trigger" />;
 }
 
+function positionerClassName(className: MenuPrimitive.Positioner.Props['className']) {
+  return typeof className === 'function'
+    ? (state: MenuPrimitive.Positioner.State) => cn(popupLayerClassName, className(state))
+    : cn(popupLayerClassName, className);
+}
+
 export type MenuContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
   side?: MenuPrimitive.Positioner.Props['side'];
   sideOffset?: MenuPrimitive.Positioner.Props['sideOffset'];
   align?: MenuPrimitive.Positioner.Props['align'];
+  /** Additional positioning options, including alignment offset and fixed positioning. */
+  positionerProps?: Omit<MenuPrimitive.Positioner.Props, 'children'>;
+  /** Preserve child state while the menu is closed. */
+  keepMounted?: MenuPrimitive.Portal.Props['keepMounted'];
 };
 
-function MenuContent({ className, side = 'bottom', sideOffset = 4, align = 'end', ...props }: MenuContentProps) {
+function MenuContent({
+  className,
+  side = 'bottom',
+  sideOffset = 4,
+  align = 'end',
+  positionerProps,
+  keepMounted,
+  ...props
+}: MenuContentProps) {
   return (
-    <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
+    <MenuPrimitive.Portal keepMounted={keepMounted}>
+      <MenuPrimitive.Positioner
+        {...positionerProps}
+        className={positionerClassName(positionerProps?.className)}
+        side={positionerProps?.side ?? side}
+        sideOffset={positionerProps?.sideOffset ?? sideOffset}
+        align={positionerProps?.align ?? align}
+      >
         <MenuPrimitive.Popup
           className={cn(popupClassName, 'min-w-40 py-1', className)}
           {...props}
@@ -133,12 +157,34 @@ export type MenuSubContentProps = WithClassName<MenuPrimitive.Popup.Props> & {
   side?: MenuPrimitive.Positioner.Props['side'];
   sideOffset?: MenuPrimitive.Positioner.Props['sideOffset'];
   align?: MenuPrimitive.Positioner.Props['align'];
+  /** Additional positioning options, including alignment offset and fixed positioning. */
+  positionerProps?: Omit<MenuPrimitive.Positioner.Props, 'children'>;
+  /**
+   * Preserve child state while the submenu is closed. Every ancestor menu content
+   * must also use keepMounted to preserve this subtree (including dialogs it
+   * opens) when selecting an item closes the parent menu.
+   */
+  keepMounted?: MenuPrimitive.Portal.Props['keepMounted'];
 };
 
-function MenuSubContent({ className, side, sideOffset, align, ...props }: MenuSubContentProps) {
+function MenuSubContent({
+  className,
+  side,
+  sideOffset,
+  align,
+  positionerProps,
+  keepMounted,
+  ...props
+}: MenuSubContentProps) {
   return (
-    <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
+    <MenuPrimitive.Portal keepMounted={keepMounted}>
+      <MenuPrimitive.Positioner
+        {...positionerProps}
+        className={positionerClassName(positionerProps?.className)}
+        side={positionerProps?.side ?? side}
+        sideOffset={positionerProps?.sideOffset ?? sideOffset}
+        align={positionerProps?.align ?? align}
+      >
         <MenuPrimitive.Popup
           className={cn(popupClassName, 'min-w-40 py-1', className)}
           {...props}
