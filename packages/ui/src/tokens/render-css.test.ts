@@ -25,9 +25,10 @@ describe('renderThemeCss', () => {
     expect(css).not.toContain('--color-white');
   });
 
-  it('registers the two radii and the font family', () => {
+  it('registers control and container radii and the font family', () => {
     expect(css).toContain('--radius-sm: 2px;');
     expect(css).toContain('--radius-md: 4px;');
+    expect(css).toContain('--radius-lg: 8px;');
     expect(css).not.toContain('--radius-*: initial');
     expect(css).toContain('--font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;');
   });

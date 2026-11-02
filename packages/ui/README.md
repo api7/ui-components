@@ -358,7 +358,7 @@ The components are ordinary Tailwind utilities, so there is one stylesheet and o
 What the theme changes in the application:
 
 - It adds the semantic colors to the Tailwind theme: `background`, `foreground`, `card`, `popover`, `primary`, `primary-text`, `muted`, `accent`, `destructive`, `success`, `warning`, `info`, `border`, `input`, `ring` and the others listed in `src/tokens/semantic.ts`. The names are common, so an application that already defines `--color-primary` or `--color-muted` gets the value of whichever declaration comes last.
-- It sets `rounded-sm` to 2px and `rounded-md` to 4px, for the application's own markup as well. Other radii and the whole color palette stay as Tailwind defines them.
+- It sets `rounded-sm` to 2px, `rounded-md` to 4px and `rounded-lg` to 8px, for the application's own markup as well. The 8px size is for outer containers, while the existing control sizes stay unchanged. Other radii and the whole color palette stay as Tailwind defines them.
 - It sets `--font-sans`. Tailwind's theme points `--default-font-family` at it, so Inter becomes the default font of the whole application, not only of the `font-sans` utility.
 - It defines the `dark` variant, as described in [Dark mode](#dark-mode).
 

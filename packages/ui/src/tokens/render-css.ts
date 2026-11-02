@@ -51,6 +51,7 @@ export function renderThemeCss(p: Palette, t: { light: SemanticMap; dark: Semant
       ...semanticVars(t.light, p),
       '--radius-sm: 2px;',
       '--radius-md: 4px;',
+      '--radius-lg: 8px;',
       `--font-sans: ${FONT_SANS};`,
       ...badgeVars('light', p),
     ]),
