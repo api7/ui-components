@@ -164,11 +164,13 @@ export { NumberField, type NumberFieldProps } from '@/components/number-field/nu
 export { getPageItems, Pagination, type PaginationProps } from '@/components/pagination/pagination';
 export {
   Popover,
+  PopoverArrow,
   PopoverClose,
   PopoverContent,
   PopoverDescription,
   PopoverTitle,
   PopoverTrigger,
+  type PopoverArrowProps,
   type PopoverCloseProps,
   type PopoverContentProps,
   type PopoverDescriptionProps,

@@ -4,6 +4,7 @@ import {
   FieldLabel,
   Input,
   Popover,
+  PopoverArrow,
   PopoverContent,
   PopoverDescription,
   PopoverTitle,
@@ -127,4 +128,20 @@ export const Interactions: Story = {
       await expect(args.onOpenChange).toHaveBeenCalledWith(false, expect.anything());
     });
   },
+};
+
+export const WithArrow: Story = {
+  render: () => (
+    <Popover open>
+      <PopoverTrigger className={buttonVariants({ variant: 'outline' })}>Anchor</PopoverTrigger>
+      <PopoverContent align="center" sideOffset={12} initialFocus={false}>
+        <PopoverArrow />
+        <PopoverTitle>Workspace settings</PopoverTitle>
+        <PopoverDescription>
+          The arrow follows the trigger when the popup shifts near a viewport edge.
+        </PopoverDescription>
+      </PopoverContent>
+    </Popover>
+  ),
+  parameters: { controls: { disable: true } },
 };
