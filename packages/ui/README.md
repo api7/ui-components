@@ -219,6 +219,10 @@ Things worth knowing before you build on it:
 - An indeterminate bar slides a segment along the track. When the user prefers reduced motion it shows the whole track at half opacity instead of a static segment, so it is not read as a partial value. The width of a determinate bar is animated too, and that stops as well.
 - The fill uses the text colour of each tone (`primary-text`, `success-foreground`, `warning-foreground` and `destructive-text`), because those stay 3:1 against the track in both themes, and the plain tone colours do not.
 
+## Combobox
+
+`Combobox` filters local options. `AsyncCombobox` uses the same parts with a `loadItems` callback for debounced remote search and paginated loading, including loading states and retry actions. See the [Combobox guide](src/components/combobox/README.md) for the loader contract, selection, and changing data sources.
+
 ## Forms
 
 `@api7/ui-components/form` wraps TanStack Form. `useAppForm` returns a form whose `AppField` hands you ready made fields: `TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `DatePickerField`, `DateRangePickerField`, `CheckboxField`, `SwitchField` and `RadioGroupField`:

@@ -25,6 +25,16 @@ describe('resolveMessages', () => {
     expect(messages.button).toEqual(zhCN.button);
   });
 
+  it('fills async combobox messages for existing dictionaries and accepts partial overrides', () => {
+    const { asyncCombobox, ...existingMessages } = enUS;
+    const messages: Messages = existingMessages;
+    expect(resolveMessages('zh-CN', messages).asyncCombobox).toEqual(zhCN.asyncCombobox);
+    expect(resolveMessages('en-US', { asyncCombobox: { retry: 'Try again' } }).asyncCombobox).toEqual({
+      ...asyncCombobox,
+      retry: 'Try again',
+    });
+  });
+
   it('keeps both dictionaries structurally identical', () => {
     const shape = (m: object) => Object.entries(m).map(([k, v]) => [k, Object.keys(v as object).sort()]);
     expect(shape(zhCN)).toEqual(shape(enUS));

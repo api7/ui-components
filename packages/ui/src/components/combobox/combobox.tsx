@@ -1,5 +1,6 @@
 'use client';
 
+import { AsyncComboboxStatus, useAsyncComboboxContext, useAsyncComboboxInputRef } from './async-combobox';
 import { useMessages } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
 import { controlFocus, controlFocusWithin, controlSurface } from '@/lib/control';
@@ -23,12 +24,14 @@ export type ComboboxInputProps = WithClassName<ComboboxPrimitive.Input.Props> & 
   toggleLabel?: string;
 };
 
-function ComboboxInput({ className, clearLabel, toggleLabel, ...props }: ComboboxInputProps) {
+function ComboboxInput({ className, clearLabel, toggleLabel, ref, ...props }: ComboboxInputProps) {
   const messages = useMessages();
+  const inputRef = useAsyncComboboxInputRef(ref);
 
   return (
     <div className="relative" data-slot="combobox-input-group">
       <ComboboxPrimitive.Input
+        ref={inputRef}
         className={cn(controlSurface, controlFocus, 'h-8 w-full pr-16 pl-3', className)}
         {...props}
         data-slot="combobox-input"
@@ -69,18 +72,30 @@ function ComboboxContent({
   align = 'start',
   children,
   empty = <ComboboxEmpty />,
+  onScroll,
   ...props
 }: ComboboxContentProps) {
+  const asyncState = useAsyncComboboxContext();
+
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
         <ComboboxPrimitive.Popup
           className={cn(listboxClassName, 'min-w-(--anchor-width) outline-none', className)}
           {...props}
+          onScroll={(event) => {
+            onScroll?.(event);
+            if (event.defaultPrevented || !asyncState || asyncState.loading || asyncState.failed) return;
+            const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+            if (scrollHeight - scrollTop - clientHeight <= 32) asyncState.loadMore();
+          }}
           data-slot="combobox-content"
         >
-          <ComboboxPrimitive.List data-slot="combobox-list">{children}</ComboboxPrimitive.List>
-          {empty}
+          <ComboboxPrimitive.List aria-busy={asyncState?.loading} data-slot="combobox-list">
+            {children}
+          </ComboboxPrimitive.List>
+          {!asyncState?.loading && !asyncState?.failed && !asyncState?.hasMore && empty}
+          <AsyncComboboxStatus />
         </ComboboxPrimitive.Popup>
       </ComboboxPrimitive.Positioner>
     </ComboboxPrimitive.Portal>
@@ -210,9 +225,11 @@ function ComboboxChip({ className, children, removeLabel, ...props }: ComboboxCh
 
 export type ComboboxChipsInputProps = WithClassName<ComboboxPrimitive.Input.Props>;
 
-function ComboboxChipsInput({ className, ...props }: ComboboxChipsInputProps) {
+function ComboboxChipsInput({ className, ref, ...props }: ComboboxChipsInputProps) {
+  const inputRef = useAsyncComboboxInputRef(ref);
   return (
     <ComboboxPrimitive.Input
+      ref={inputRef}
       className={cn(
         'h-6 min-w-16 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
         className
