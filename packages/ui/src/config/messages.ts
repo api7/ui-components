@@ -1,6 +1,7 @@
 export type Locale = 'en-US' | 'zh-CN';
 
 export interface Messages {
+  readonly code: { readonly copy: string; readonly copied: string; readonly copyError: string };
   readonly button: { readonly loading: string };
   /** Accessible name of a Spinner, announced as a status. */
   readonly spinner: { readonly label: string };
@@ -61,6 +62,7 @@ function deepFreeze<T extends object>(value: T): Readonly<T> {
 }
 
 export const enUS: Messages = deepFreeze({
+  code: { copy: 'Copy code', copied: 'Copied', copyError: 'Copy failed. Try again.' },
   button: { loading: 'Loading' },
   spinner: { label: 'Loading' },
   numberField: { increment: 'Increase', decrement: 'Decrease' },
@@ -97,6 +99,7 @@ export const enUS: Messages = deepFreeze({
 });
 
 export const zhCN: Messages = deepFreeze({
+  code: { copy: '复制代码', copied: '已复制', copyError: '复制失败，请重试。' },
   button: { loading: '加载中' },
   spinner: { label: '加载中' },
   numberField: { increment: '增加', decrement: '减少' },

@@ -100,6 +100,10 @@ Add the optional ones only if you import those entry points.
 
 The package is ESM only. Component modules keep their `"use client"` directive, so the components work in a React Server Components setup such as the Next.js app router.
 
+## Code
+
+For inline code, highlighted code blocks, line numbers, wrapping and localized copy feedback, see [Code and CodeBlock](src/components/code/README.md). Both components and the reusable `useClipboard` hook are exported from the package root.
+
 ## Buttons
 
 `Button` takes a `variant`: `primary` (the default), `secondary`, `outline`, `ghost`, `destructive` or `link`. It takes a `size`: `sm`, `md` (the default), `lg` or `icon`. `loading` disables the button and shows a spinner, and `loadingLabel` sets the text that screen readers announce.
