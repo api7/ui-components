@@ -221,7 +221,7 @@ Things worth knowing before you build on it:
 
 ## Combobox
 
-`Combobox` filters local options. `AsyncCombobox` uses the same parts with a `loadItems` callback for debounced remote search and paginated loading, including loading states and retry actions. See the [Combobox guide](src/components/combobox/README.md) for the loader contract, selection, and changing data sources.
+`Combobox` filters local options or accepts a `loadItems` callback for debounced remote search and paginated loading, including loading states and retry actions. Both modes use the same input, content, and selection parts. See the [Combobox guide](src/components/combobox/README.md) for the loader contract, selection, and changing data sources.
 
 ## Collapsible
 

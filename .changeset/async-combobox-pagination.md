@@ -2,4 +2,4 @@
 '@api7/ui-components': minor
 ---
 
-Add AsyncCombobox with debounced remote search, paginated loading, request cancellation, and localized loading and retry states, using the existing Combobox parts.
+Extend Combobox with an optional loadItems callback for debounced remote search, paginated loading, request cancellation, and localized loading and retry states. Preserve existing local and externally controlled usage.

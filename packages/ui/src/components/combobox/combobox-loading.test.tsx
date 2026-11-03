@@ -1,5 +1,7 @@
-import { AsyncCombobox, type AsyncComboboxPage, type AsyncComboboxProps } from './async-combobox';
 import {
+  Combobox,
+  type ComboboxPage,
+  type ComboboxProps,
   ComboboxChip,
   ComboboxChips,
   ComboboxChipsInput,
@@ -22,21 +24,21 @@ interface Item {
 const alpha = { id: 'a', label: 'Alpha' };
 const beta = { id: 'b', label: 'Beta' };
 const gamma = { id: 'c', label: 'Gamma' };
-type Loader = AsyncComboboxProps<Item>['loadItems'];
+type Loader = NonNullable<ComboboxProps<Item>['loadItems']>;
 
 function deferred() {
-  let resolve!: (value: AsyncComboboxPage<Item>) => void;
+  let resolve!: (value: ComboboxPage<Item>) => void;
   let reject!: (reason: Error) => void;
-  const promise = new Promise<AsyncComboboxPage<Item>>((res, rej) => {
+  const promise = new Promise<ComboboxPage<Item>>((res, rej) => {
     resolve = res;
     reject = rej;
   });
   return { promise, resolve, reject };
 }
 
-function Example(props: AsyncComboboxProps<Item, boolean>) {
+function Example(props: ComboboxProps<Item, boolean>) {
   return (
-    <AsyncCombobox itemToStringLabel={(item) => item.label} isItemEqualToValue={(a, b) => a.id === b.id} {...props}>
+    <Combobox itemToStringLabel={(item) => item.label} isItemEqualToValue={(a, b) => a.id === b.id} {...props}>
       {props.multiple ? (
         <ComboboxValue>
           {(value: Item[]) => (
@@ -58,7 +60,7 @@ function Example(props: AsyncComboboxProps<Item, boolean>) {
           </ComboboxItem>
         )}
       </ComboboxContent>
-    </AsyncCombobox>
+    </Combobox>
   );
 }
 
@@ -68,7 +70,7 @@ function scrollToEnd() {
   popup.dispatchEvent(new Event('scroll'));
 }
 
-describe('AsyncCombobox', () => {
+describe('Combobox async loading', () => {
   it('loads on opening, shows loading instead of empty, and selects with the keyboard', async () => {
     const pending = deferred();
     const loadItems = vi.fn<Loader>(() => pending.promise);
@@ -156,15 +158,37 @@ describe('AsyncCombobox', () => {
 
   it('forwards input refs and their React cleanup functions', async () => {
     const cleanup = vi.fn();
-    const ref = vi.fn(() => cleanup);
+    const ref = vi.fn<(node: HTMLInputElement | null) => () => void>(() => cleanup);
     const screen = await render(
-      <AsyncCombobox loadItems={async () => ({ items: [], hasMore: false })}>
+      <Combobox loadItems={async () => ({ items: [], hasMore: false })}>
         <ComboboxInput aria-label="Items" ref={ref} />
-      </AsyncCombobox>
+      </Combobox>
     );
     expect(ref).toHaveBeenCalledWith(screen.getByRole('combobox').element());
     await screen.unmount();
     expect(cleanup).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([false, true])('updates forwarded refs when a custom input remounts, async=%s', async (async) => {
+    const cleanup = vi.fn();
+    const ref = vi.fn<(node: HTMLInputElement | null) => () => void>(() => cleanup);
+    const loadItems = async () => ({ items: [alpha], hasMore: true });
+    function CustomInput({ inputKey }: { inputKey: string }) {
+      return (
+        <Combobox {...(async ? { loadItems } : { items: [alpha] })}>
+          <ComboboxInput aria-label="Items" ref={ref} render={<input key={inputKey} />} />
+        </Combobox>
+      );
+    }
+    const screen = await render(<CustomInput inputKey="first" />);
+    const first = screen.getByRole('combobox').element();
+    await screen.rerender(<CustomInput inputKey="second" />);
+    const second = screen.getByRole('combobox').element();
+    expect(second).not.toBe(first);
+    expect(ref.mock.calls.at(-1)?.[0]).toBe(second);
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    await screen.unmount();
+    expect(cleanup).toHaveBeenCalledTimes(2);
   });
 
   it('offers a keyboard accessible next-page action even when a page has no items', async () => {

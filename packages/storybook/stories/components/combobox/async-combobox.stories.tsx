@@ -1,6 +1,6 @@
 import {
-  AsyncCombobox,
-  type AsyncComboboxRequest,
+  Combobox,
+  type ComboboxLoadRequest,
   ComboboxChip,
   ComboboxChips,
   ComboboxChipsInput,
@@ -21,7 +21,7 @@ const ITEMS = Array.from({ length: 24 }, (_, index) => ({
 }));
 type Item = (typeof ITEMS)[number];
 
-async function loadItems({ search, page, signal }: AsyncComboboxRequest) {
+async function loadItems({ search, page, signal }: ComboboxLoadRequest) {
   await new Promise<void>((resolve, reject) => {
     const abort = () => {
       clearTimeout(timeout);
@@ -39,10 +39,10 @@ async function loadItems({ search, page, signal }: AsyncComboboxRequest) {
 
 const meta = {
   title: 'Combobox/Async',
-  component: AsyncCombobox,
+  component: Combobox,
   args: { loadItems },
   parameters: { controls: { disable: true } },
-} satisfies Meta<typeof AsyncCombobox>;
+} satisfies Meta<typeof Combobox>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -51,7 +51,7 @@ export const SearchAndPagination: Story = {
   render: () => (
     <Field className="w-80">
       <FieldLabel>Workspace</FieldLabel>
-      <AsyncCombobox loadItems={loadItems}>
+      <Combobox loadItems={loadItems}>
         <ComboboxInput placeholder="Search workspaces" />
         <ComboboxContent>
           {(item: Item) => (
@@ -60,7 +60,7 @@ export const SearchAndPagination: Story = {
             </ComboboxItem>
           )}
         </ComboboxContent>
-      </AsyncCombobox>
+      </Combobox>
       <FieldDescription>Search by name or scroll to load more workspaces.</FieldDescription>
     </Field>
   ),
@@ -94,7 +94,7 @@ export const Multiple: Story = {
   render: () => (
     <Field className="w-80">
       <FieldLabel>Workspaces</FieldLabel>
-      <AsyncCombobox
+      <Combobox
         loadItems={loadItems}
         multiple
         defaultValue={[ITEMS[0], ITEMS[23]]}
@@ -117,7 +117,7 @@ export const Multiple: Story = {
             </ComboboxItem>
           )}
         </ComboboxContent>
-      </AsyncCombobox>
+      </Combobox>
       <FieldDescription>Selected workspaces remain available while searching.</FieldDescription>
     </Field>
   ),
@@ -139,7 +139,7 @@ export const Options: Story = {
   render: () => (
     <Field className="w-80">
       <FieldLabel>Workspace</FieldLabel>
-      <AsyncCombobox loadItems={loadItems} defaultOpen>
+      <Combobox loadItems={loadItems} defaultOpen>
         <ComboboxInput placeholder="Search workspaces" />
         <ComboboxContent>
           {(item: Item) => (
@@ -148,7 +148,7 @@ export const Options: Story = {
             </ComboboxItem>
           )}
         </ComboboxContent>
-      </AsyncCombobox>
+      </Combobox>
     </Field>
   ),
   play: async ({ canvasElement }) => {
@@ -162,7 +162,7 @@ export const Loading: Story = {
   render: () => (
     <Field className="w-80">
       <FieldLabel>Workspace</FieldLabel>
-      <AsyncCombobox loadItems={() => new Promise<never>(() => {})} defaultOpen>
+      <Combobox loadItems={() => new Promise<never>(() => {})} defaultOpen>
         <ComboboxInput placeholder="Search workspaces" />
         <ComboboxContent>
           {(item: Item) => (
@@ -171,7 +171,7 @@ export const Loading: Story = {
             </ComboboxItem>
           )}
         </ComboboxContent>
-      </AsyncCombobox>
+      </Combobox>
     </Field>
   ),
 };
@@ -180,7 +180,7 @@ export const Error: Story = {
   render: () => (
     <Field className="w-80">
       <FieldLabel>Workspace</FieldLabel>
-      <AsyncCombobox
+      <Combobox
         loadItems={async () => {
           throw new globalThis.Error('Unavailable');
         }}
@@ -194,7 +194,7 @@ export const Error: Story = {
             </ComboboxItem>
           )}
         </ComboboxContent>
-      </AsyncCombobox>
+      </Combobox>
     </Field>
   ),
   play: async ({ canvasElement }) => {
@@ -206,7 +206,7 @@ export const Empty: Story = {
   render: () => (
     <Field className="w-80">
       <FieldLabel>Workspace</FieldLabel>
-      <AsyncCombobox loadItems={async () => ({ items: [], hasMore: false })} defaultOpen>
+      <Combobox loadItems={async () => ({ items: [], hasMore: false })} defaultOpen>
         <ComboboxInput placeholder="Search workspaces" />
         <ComboboxContent>
           {(item: Item) => (
@@ -215,7 +215,7 @@ export const Empty: Story = {
             </ComboboxItem>
           )}
         </ComboboxContent>
-      </AsyncCombobox>
+      </Combobox>
     </Field>
   ),
   play: async ({ canvasElement }) => {

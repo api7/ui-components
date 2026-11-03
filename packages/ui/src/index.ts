@@ -46,12 +46,6 @@ export {
   type DateRangePreset,
 } from '@/components/date-picker/date-picker';
 export {
-  AsyncCombobox,
-  type AsyncComboboxProps,
-  type AsyncComboboxRequest,
-  type AsyncComboboxPage,
-} from '@/components/combobox/async-combobox';
-export {
   Combobox,
   ComboboxChip,
   ComboboxChips,
@@ -73,6 +67,8 @@ export {
   type ComboboxInputProps,
   type ComboboxItemProps,
   type ComboboxProps,
+  type ComboboxLoadRequest,
+  type ComboboxPage,
   type ComboboxValueProps,
 } from '@/components/combobox/combobox';
 export {

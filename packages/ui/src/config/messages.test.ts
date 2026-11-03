@@ -25,12 +25,14 @@ describe('resolveMessages', () => {
     expect(messages.button).toEqual(zhCN.button);
   });
 
-  it('fills async combobox messages for existing dictionaries and accepts partial overrides', () => {
-    const { asyncCombobox, ...existingMessages } = enUS;
-    const messages: Messages = existingMessages;
-    expect(resolveMessages('zh-CN', messages).asyncCombobox).toEqual(zhCN.asyncCombobox);
-    expect(resolveMessages('en-US', { asyncCombobox: { retry: 'Try again' } }).asyncCombobox).toEqual({
-      ...asyncCombobox,
+  it.each(['en-US', 'zh-CN'] as const)('fills new combobox messages for existing %s dictionaries', (locale) => {
+    const { loading, error, retry, loadMore, ...existingCombobox } = enUS.combobox;
+    const messages: Messages = { ...enUS, combobox: existingCombobox };
+    const resolved = resolveMessages(locale, messages);
+    const defaults = locale === 'en-US' ? { loading, error, retry, loadMore } : zhCN.combobox;
+    expect(resolved.combobox).toEqual({ ...defaults, ...existingCombobox });
+    expect(resolveMessages(locale, { combobox: { retry: 'Try again' } }).combobox).toEqual({
+      ...(locale === 'en-US' ? enUS.combobox : zhCN.combobox),
       retry: 'Try again',
     });
   });

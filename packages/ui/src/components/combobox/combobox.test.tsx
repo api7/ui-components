@@ -11,7 +11,8 @@ import {
 } from './combobox';
 import { Field, FieldError, FieldLabel } from '@/components/field/field';
 import { ConfigProvider } from '@/config/config-provider';
-import { describe, expect, it } from 'vitest';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 
@@ -57,6 +58,88 @@ describe('Combobox', () => {
     await expect.element(page.getByRole('listbox')).toBeVisible();
     await expect.element(page.getByRole('option', { name: 'gRPC' })).toBeVisible();
     await expect.element(page.getByRole('option', { name: 'HTTP' })).not.toBeInTheDocument();
+  });
+
+  it('preserves controlled input, custom filtering, selection, and popup state', async () => {
+    const filter = vi.fn((item: string, query: string) => item.endsWith(query));
+    const onValueChange = vi.fn();
+    function Controlled() {
+      const [inputValue, setInputValue] = useState('');
+      const [open, setOpen] = useState(false);
+      const [value, setValue] = useState<string | null>(null);
+      return (
+        <Combobox
+          items={OPTIONS}
+          inputValue={inputValue}
+          onInputValueChange={setInputValue}
+          value={value}
+          onValueChange={(next) => {
+            setValue(next);
+            onValueChange(next);
+          }}
+          open={open}
+          onOpenChange={setOpen}
+          filter={filter}
+        >
+          <ComboboxInput aria-label="Protocol" />
+          <ComboboxContent>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxContent>
+        </Combobox>
+      );
+    }
+    const screen = await render(<Controlled />);
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.fill(screen.getByRole('combobox'), 'PC');
+    await expect.element(page.getByRole('option', { name: 'gRPC' })).toBeVisible();
+    await expect.element(page.getByRole('option', { name: 'HTTP' })).not.toBeInTheDocument();
+    expect(filter.mock.calls.some(([item, query]) => item === 'gRPC' && query === 'PC')).toBe(true);
+    await userEvent.click(page.getByRole('option', { name: 'gRPC' }));
+    expect(onValueChange).toHaveBeenCalledWith('gRPC');
+    await expect.element(screen.getByRole('combobox')).toHaveValue('gRPC');
+    await expect.element(page.getByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('preserves externally filtered items and default input text', async () => {
+    function External({ items }: { items: string[] }) {
+      return (
+        <Combobox items={OPTIONS} filteredItems={items} defaultInputValue="remote query" defaultOpen>
+          <ComboboxInput aria-label="Protocol" />
+          <ComboboxContent>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxContent>
+        </Combobox>
+      );
+    }
+    const screen = await render(<External items={['gRPC']} />);
+    await expect.element(screen.getByRole('combobox')).toHaveValue('remote query');
+    await expect.element(page.getByRole('option', { name: 'gRPC' })).toBeVisible();
+    await expect.element(page.getByRole('option', { name: 'HTTP' })).not.toBeInTheDocument();
+    await screen.rerender(<External items={['HTTP']} />);
+    await expect.element(page.getByRole('option', { name: 'HTTP' })).toBeVisible();
+    await expect.element(page.getByRole('option', { name: 'gRPC' })).not.toBeInTheDocument();
+    await expect.element(page.getByText('Loading options')).not.toBeInTheDocument();
+  });
+
+  it('preserves declarative options without an items array', async () => {
+    const screen = await render(
+      <Combobox defaultOpen>
+        <ComboboxInput aria-label="Protocol" />
+        <ComboboxContent>
+          <ComboboxItem value="HTTP">HTTP</ComboboxItem>
+        </ComboboxContent>
+      </Combobox>
+    );
+    await userEvent.click(page.getByRole('option', { name: 'HTTP' }));
+    await expect.element(screen.getByRole('combobox')).toHaveValue('HTTP');
   });
 
   it('shows the empty message when there is no match, overridable by empty prop', async () => {
@@ -152,7 +235,7 @@ describe('Combobox', () => {
   it('clears the value with an accessible Clear button', async () => {
     const values: (string | null)[] = [];
     const screen = await render(
-      <Combobox items={OPTIONS} defaultValue="HTTP" onValueChange={(value) => values.push(value as string | null)}>
+      <Combobox items={OPTIONS} defaultValue="HTTP" onValueChange={(value) => values.push(value)}>
         <ComboboxInput aria-label="Protocol" />
         <ComboboxContent>
           {(item: string) => (
@@ -237,7 +320,7 @@ describe('Combobox', () => {
     const values: string[][] = [];
 
     const screen = await render(
-      <Combobox items={OPTIONS} multiple defaultValue={OPTIONS} onValueChange={(next) => values.push(next as string[])}>
+      <Combobox items={OPTIONS} multiple defaultValue={OPTIONS} onValueChange={(next) => values.push(next)}>
         <ComboboxValue>
           {(value: string[]) => (
             <ComboboxChips>

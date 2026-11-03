@@ -2,12 +2,6 @@ export type Locale = 'en-US' | 'zh-CN';
 
 export interface Messages {
   readonly breadcrumb?: { readonly label: string };
-  readonly asyncCombobox?: {
-    readonly loading: string;
-    readonly error: string;
-    readonly retry: string;
-    readonly loadMore: string;
-  };
   readonly button: { readonly loading: string };
   /** Accessible name of a Spinner, announced as a status. */
   readonly spinner: { readonly label: string };
@@ -27,6 +21,10 @@ export interface Messages {
     readonly clear: string;
     readonly toggle: string;
     readonly remove: string;
+    readonly loading?: string;
+    readonly error?: string;
+    readonly retry?: string;
+    readonly loadMore?: string;
   };
   readonly select: { readonly clear: string };
   readonly fileUpload?: {
@@ -100,7 +98,7 @@ export interface Messages {
   };
 }
 
-export type ResolvedMessages = Required<Messages>;
+export type ResolvedMessages = { [K in keyof Messages]-?: Required<NonNullable<Messages[K]>> };
 
 export type MessagesOverride = { [K in keyof ResolvedMessages]?: Partial<ResolvedMessages[K]> };
 
@@ -115,12 +113,6 @@ function deepFreeze<T extends object>(value: T): Readonly<T> {
 
 export const enUS: ResolvedMessages = deepFreeze({
   breadcrumb: { label: 'Breadcrumb' },
-  asyncCombobox: {
-    loading: 'Loading options',
-    error: 'Could not load options.',
-    retry: 'Retry',
-    loadMore: 'Load more',
-  },
   button: { loading: 'Loading' },
   spinner: { label: 'Loading' },
   steps: { label: 'Steps', wait: 'Not started', process: 'In progress', finish: 'Completed', error: 'Error' },
@@ -128,7 +120,16 @@ export const enUS: ResolvedMessages = deepFreeze({
   dialog: { close: 'Close' },
   drawer: { close: 'Close' },
   toast: { close: 'Close' },
-  combobox: { empty: 'No results', clear: 'Clear', toggle: 'Show options', remove: 'Remove' },
+  combobox: {
+    empty: 'No results',
+    clear: 'Clear',
+    toggle: 'Show options',
+    remove: 'Remove',
+    loading: 'Loading options',
+    error: 'Could not load options.',
+    retry: 'Retry',
+    loadMore: 'Load more',
+  },
   select: { clear: 'Clear' },
   fileUpload: {
     selectFile: 'Select file',
@@ -195,7 +196,6 @@ export const enUS: ResolvedMessages = deepFreeze({
 
 export const zhCN: ResolvedMessages = deepFreeze({
   breadcrumb: { label: '面包屑导航' },
-  asyncCombobox: { loading: '正在加载选项', error: '无法加载选项。', retry: '重试', loadMore: '加载更多' },
   button: { loading: '加载中' },
   spinner: { label: '加载中' },
   steps: { label: '步骤', wait: '未开始', process: '进行中', finish: '已完成', error: '错误' },
@@ -203,7 +203,16 @@ export const zhCN: ResolvedMessages = deepFreeze({
   dialog: { close: '关闭' },
   drawer: { close: '关闭' },
   toast: { close: '关闭' },
-  combobox: { empty: '无匹配结果', clear: '清除', toggle: '显示选项', remove: '移除' },
+  combobox: {
+    empty: '无匹配结果',
+    clear: '清除',
+    toggle: '显示选项',
+    remove: '移除',
+    loading: '正在加载选项',
+    error: '无法加载选项。',
+    retry: '重试',
+    loadMore: '加载更多',
+  },
   select: { clear: '清除' },
   fileUpload: {
     selectFile: '选择文件',

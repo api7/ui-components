@@ -10,34 +10,31 @@ import {
   type RefObject,
   useContext,
   useEffect,
-  useImperativeHandle,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 
-export interface AsyncComboboxRequest {
+export interface ComboboxLoadRequest {
   search: string;
   /** Starts at 1 and advances after each successful page, including empty pages. */
   page: number;
   signal: AbortSignal;
 }
 
-export interface AsyncComboboxPage<Item> {
+export interface ComboboxPage<Item> {
   items: Item[];
   hasMore: boolean;
 }
 
-export type AsyncComboboxProps<Item, Multiple extends boolean | undefined = false> = Omit<
-  ComboboxPrimitive.Root.Props<Item, Multiple>,
-  'items' | 'filteredItems' | 'filter' | 'inputValue' | 'defaultInputValue'
-> & {
-  loadItems: (request: AsyncComboboxRequest) => Promise<AsyncComboboxPage<Item>>;
+export interface ComboboxLoadingOptions<Item> {
+  loadItems: (request: ComboboxLoadRequest) => Promise<ComboboxPage<Item>>;
   /** Delay before a nonempty search. An empty search loads immediately. */
   debounceMs?: number;
   /** Change this when the data source changes. Selection stays under the caller's control. */
   resetKey?: unknown;
-};
+}
 
 interface AsyncState {
   loading: boolean;
@@ -46,24 +43,47 @@ interface AsyncState {
   loadMore: () => void;
 }
 
-const AsyncComboboxContext = createContext<(AsyncState & { inputRef: RefObject<HTMLInputElement | null> }) | null>(
-  null
-);
+export const ComboboxLoadingContext = createContext<
+  (AsyncState & { inputRef: RefObject<HTMLInputElement | null> }) | null
+>(null);
 
-export function useAsyncComboboxContext() {
-  return useContext(AsyncComboboxContext);
+export function useComboboxLoadingContext() {
+  return useContext(ComboboxLoadingContext);
 }
 
-export function useAsyncComboboxInputRef(ref: Ref<HTMLInputElement> | undefined) {
-  const asyncInputRef = useAsyncComboboxContext()?.inputRef;
-  const inputRef = useRef<HTMLInputElement>(null);
-  useImperativeHandle(ref, () => inputRef.current!, []);
-  useImperativeHandle(asyncInputRef, () => inputRef.current!, []);
-  return inputRef;
+function attachInputRef(ref: Ref<HTMLInputElement> | undefined, node: HTMLInputElement | null) {
+  if (typeof ref === 'function') {
+    const cleanup = ref(node);
+    return typeof cleanup === 'function'
+      ? cleanup
+      : () => {
+          ref(null);
+        };
+  }
+  if (!ref) return () => {};
+  ref.current = node;
+  return () => {
+    ref.current = null;
+  };
 }
 
-function useAsyncItems<Item>(
-  loadItems: AsyncComboboxProps<Item>['loadItems'],
+export function useComboboxInputRef(ref: Ref<HTMLInputElement> | undefined) {
+  const inputRef = useComboboxLoadingContext()?.inputRef;
+  return useMemo(() => {
+    if (!inputRef) return ref;
+    return (node: HTMLInputElement | null) => {
+      const cleanupExternal = attachInputRef(ref, node);
+      const cleanupInternal = attachInputRef(inputRef, node);
+      return () => {
+        cleanupExternal();
+        cleanupInternal();
+      };
+    };
+  }, [ref, inputRef]);
+}
+
+export function useComboboxLoading<Item>(
+  loadItems: ComboboxLoadingOptions<Item>['loadItems'] | undefined,
   search: string,
   enabled: boolean,
   debounceMs: number,
@@ -92,7 +112,7 @@ function useAsyncItems<Item>(
     let loading = false;
 
     async function loadMore() {
-      if (controller.signal.aborted || loading || !hasMore) return;
+      if (!loader.current || controller.signal.aborted || loading || !hasMore) return;
       loading = true;
       setState({ items, loading: true, hasMore, failed: false, loadMore });
 
@@ -122,56 +142,8 @@ function useAsyncItems<Item>(
   return state;
 }
 
-function AsyncCombobox<Item, Multiple extends boolean | undefined = false>({
-  loadItems,
-  debounceMs = 300,
-  resetKey,
-  open: openProp,
-  defaultOpen = false,
-  disabled,
-  onOpenChange,
-  onInputValueChange,
-  ...props
-}: AsyncComboboxProps<Item, Multiple>) {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-  const open = openProp ?? uncontrolledOpen;
-  const [search, setSearch] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
-  const state = useAsyncItems(loadItems, search, open && !disabled, debounceMs, resetKey);
-
-  return (
-    <AsyncComboboxContext.Provider value={{ ...state, inputRef }}>
-      <ComboboxPrimitive.Root
-        {...props}
-        disabled={disabled}
-        items={state.items}
-        filter={null}
-        open={open}
-        onOpenChange={(nextOpen, details) => {
-          onOpenChange?.(nextOpen, details);
-          if (details.isCanceled) return;
-          setUncontrolledOpen(nextOpen);
-        }}
-        onInputValueChange={(value, details) => {
-          onInputValueChange?.(value, details);
-          if (details.isCanceled) return;
-          if (
-            details.reason === 'input-change' ||
-            details.reason === 'input-clear' ||
-            details.reason === 'clear-press'
-          ) {
-            setSearch(value);
-          } else if (details.reason === 'item-press' || details.reason === 'none') {
-            setSearch('');
-          }
-        }}
-      />
-    </AsyncComboboxContext.Provider>
-  );
-}
-
-export function AsyncComboboxStatus() {
-  const state = useAsyncComboboxContext();
+export function ComboboxLoadingStatus() {
+  const state = useComboboxLoadingContext();
   const messages = useMessages();
   if (!state) return null;
 
@@ -184,10 +156,10 @@ export function AsyncComboboxStatus() {
         {state.loading ? (
           <>
             <Spinner size="sm" aria-hidden="true" />
-            {messages.asyncCombobox.loading}
+            {messages.combobox.loading}
           </>
         ) : state.failed ? (
-          messages.asyncCombobox.error
+          messages.combobox.error
         ) : null}
       </ComboboxPrimitive.Status>
       {!state.loading && (state.failed || state.hasMore) && (
@@ -200,12 +172,10 @@ export function AsyncComboboxStatus() {
               state.loadMore();
             }}
           >
-            {state.failed ? messages.asyncCombobox.retry : messages.asyncCombobox.loadMore}
+            {state.failed ? messages.combobox.retry : messages.combobox.loadMore}
           </Button>
         </div>
       )}
     </>
   );
 }
-
-export { AsyncCombobox };
