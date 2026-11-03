@@ -25,13 +25,17 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 /** Keeps its own value so the story stays interactive, and shows what the range resolves to at this moment. */
 function Demo({
   initial,
+  presets,
+  maxSpanSeconds,
   onChange,
 }: {
   initial: RelativeDateRangeValue;
+  presets: readonly RelativeDateRangePreset[];
+  maxSpanSeconds: number;
   onChange: (value: RelativeDateRangeValue) => void;
 }) {
   const [value, setValue] = useState(initial);
-  const resolved = resolveRelativeDateRange(value, nowSeconds(), 30 * DAY_SECONDS);
+  const resolved = resolveRelativeDateRange(value, nowSeconds(), maxSpanSeconds);
   return (
     <div className="flex flex-col items-start gap-3">
       <RelativeDateRangePicker
@@ -41,7 +45,7 @@ function Demo({
           onChange(next);
         }}
         presets={presets}
-        maxSpanSeconds={30 * DAY_SECONDS}
+        maxSpanSeconds={maxSpanSeconds}
         now={nowSeconds}
       />
       <p className="text-sm text-muted-foreground">
@@ -69,7 +73,16 @@ const meta = {
     maxSpanSeconds: { control: { type: 'number', min: 60 }, description: 'The longest range that can be chosen.' },
     now: { control: false, description: 'The moment a range is checked against, in seconds.' },
   },
-  render: (args) => <Demo initial={args.value} onChange={args.onChange} />,
+  // The value is the one the demo starts from, so a change of the control starts it again.
+  render: (args) => (
+    <Demo
+      key={`${args.value.from}|${args.value.to}`}
+      initial={args.value}
+      presets={args.presets}
+      maxSpanSeconds={args.maxSpanSeconds}
+      onChange={args.onChange}
+    />
+  ),
 } satisfies Meta<typeof RelativeDateRangePicker>;
 
 export default meta;
