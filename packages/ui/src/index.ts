@@ -263,3 +263,10 @@ export {
   type TooltipProviderProps,
   type TooltipTriggerProps,
 } from '@/components/tooltip/tooltip';
+
+export {
+  TreeSelect,
+  type TreeSelectNode,
+  type TreeSelectProps,
+  type TreeSelectTagProps,
+} from '@/components/tree-select/tree-select';

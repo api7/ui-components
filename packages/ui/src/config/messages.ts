@@ -14,6 +14,16 @@ export interface Messages {
     readonly toggle: string;
     readonly remove: string;
   };
+  readonly treeSelect: {
+    readonly placeholder: string;
+    readonly search: string;
+    readonly options: string;
+    readonly empty: string;
+    readonly clear: string;
+    readonly remove: string;
+    readonly expand: string;
+    readonly collapse: string;
+  };
   readonly select: { readonly clear: string };
   readonly form: { readonly optional: string; readonly moreInfo: string };
   readonly dataTable: {
@@ -68,6 +78,16 @@ export const enUS: Messages = deepFreeze({
   drawer: { close: 'Close' },
   toast: { close: 'Close' },
   combobox: { empty: 'No results', clear: 'Clear', toggle: 'Show options', remove: 'Remove' },
+  treeSelect: {
+    placeholder: 'Select options',
+    search: 'Search options',
+    options: 'Options',
+    empty: 'No results',
+    clear: 'Clear',
+    remove: 'Remove',
+    expand: 'Expand',
+    collapse: 'Collapse',
+  },
   select: { clear: 'Clear' },
   form: { optional: 'Optional', moreInfo: 'More information' },
   dataTable: {
@@ -104,6 +124,16 @@ export const zhCN: Messages = deepFreeze({
   drawer: { close: '关闭' },
   toast: { close: '关闭' },
   combobox: { empty: '无匹配结果', clear: '清除', toggle: '显示选项', remove: '移除' },
+  treeSelect: {
+    placeholder: '选择选项',
+    search: '搜索选项',
+    options: '选项',
+    empty: '无匹配结果',
+    clear: '清除',
+    remove: '移除',
+    expand: '展开',
+    collapse: '折叠',
+  },
   select: { clear: '清除' },
   form: { optional: '可选', moreInfo: '更多信息' },
   dataTable: {
