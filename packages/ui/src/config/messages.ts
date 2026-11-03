@@ -47,6 +47,32 @@ export interface Messages {
     /** Accessible name of DateRangePicker's preset button group. */
     readonly presetsLabel: string;
   };
+  readonly relativeDateRangePicker: {
+    readonly absolute: string;
+    readonly from: string;
+    readonly to: string;
+    readonly apply: string;
+    readonly search: string;
+    readonly presets: string;
+    readonly none: string;
+    /** Label of the line that names the zone the fields are read and shown in. */
+    readonly browserTime: string;
+    readonly calendar: string;
+    readonly closeCalendar: string;
+    /** Accessible name of the button that opens the calendar for one end, with the label of that end. */
+    readonly openCalendarFor: (args: { label: string }) => string;
+    /** The same for the button that closes it while it is open. */
+    readonly closeCalendarFor: (args: { label: string }) => string;
+    /** Said under the fields for an end that cannot be read. */
+    readonly understood: string;
+    /** The reason of an end that cannot be read, with the label of the end in front. */
+    readonly endError: (args: { label: string; reason: string }) => string;
+    readonly future: string;
+    readonly endBeforeStart: string;
+    readonly tooLong: (args: { days: string }) => string;
+    /** The words for a range that ends now, such as "Last 5 minutes". */
+    readonly last: (args: { count: string; unit: 'm' | 'h' | 'd' | 'w' }) => string;
+  };
 }
 
 export type MessagesOverride = { [K in keyof Messages]?: Partial<Messages[K]> };
@@ -94,6 +120,29 @@ export const enUS: Messages = deepFreeze({
     endTime: 'End time',
     presetsLabel: 'Quick ranges',
   },
+  relativeDateRangePicker: {
+    absolute: 'Absolute time range',
+    from: 'From',
+    to: 'To',
+    apply: 'Apply',
+    search: 'Search quick ranges',
+    presets: 'Quick ranges',
+    none: 'No quick range matches',
+    browserTime: 'Browser time',
+    calendar: 'Select time range',
+    closeCalendar: 'Close the calendar',
+    openCalendarFor: ({ label }) => `Open the calendar, ${label}`,
+    closeCalendarFor: ({ label }) => `Close the calendar, ${label}`,
+    understood: 'Write a time as now, now-5m (the units are m, h, d and w), or as a date such as 2026-10-01 08:30.',
+    endError: ({ label, reason }) => `${label}: ${reason}`,
+    future: 'The range cannot end in the future.',
+    endBeforeStart: 'The range must end after it begins.',
+    tooLong: ({ days }) => `The range cannot be longer than ${days} days.`,
+    last: ({ count, unit }) => {
+      const name = { m: 'minute', h: 'hour', d: 'day', w: 'week' }[unit];
+      return `Last ${count} ${name}${count === '1' ? '' : 's'}`;
+    },
+  },
 });
 
 export const zhCN: Messages = deepFreeze({
@@ -129,6 +178,26 @@ export const zhCN: Messages = deepFreeze({
     startTime: '开始时间',
     endTime: '结束时间',
     presetsLabel: '快捷区间',
+  },
+  relativeDateRangePicker: {
+    absolute: '绝对时间范围',
+    from: '开始',
+    to: '结束',
+    apply: '应用',
+    search: '搜索快捷范围',
+    presets: '快捷范围',
+    none: '没有匹配的快捷范围',
+    browserTime: '浏览器时区',
+    calendar: '选择时间范围',
+    closeCalendar: '关闭日历',
+    openCalendarFor: ({ label }) => `打开日历，${label}`,
+    closeCalendarFor: ({ label }) => `关闭日历，${label}`,
+    understood: '时间可写作 now、now-5m（单位为 m、h、d、w），或日期，如 2026-10-01 08:30。',
+    endError: ({ label, reason }) => `${label}：${reason}`,
+    future: '时间范围不能结束于未来。',
+    endBeforeStart: '结束时间必须晚于开始时间。',
+    tooLong: ({ days }) => `时间范围不能超过 ${days} 天。`,
+    last: ({ count, unit }) => `最近 ${count} ${{ m: '分钟', h: '小时', d: '天', w: '周' }[unit]}`,
   },
 });
 

@@ -184,6 +184,20 @@ export {
   type RadioGroupProps,
 } from '@/components/radio-group/radio-group';
 export {
+  describeRelativeDateRange,
+  normalizeRelativeTime,
+  parseRelativeTime,
+  resolveRelativeDateRange,
+  type ParsedRelativeTime,
+  type RelativeDateRangeMessages,
+  type RelativeDateRangeValue,
+} from '@/components/relative-date-range-picker/relative-date-range';
+export {
+  RelativeDateRangePicker,
+  type RelativeDateRangePickerProps,
+  type RelativeDateRangePreset,
+} from '@/components/relative-date-range-picker/relative-date-range-picker';
+export {
   Select,
   SelectContent,
   SelectGroup,
