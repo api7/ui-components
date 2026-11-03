@@ -49,6 +49,22 @@ describe('parseRelativeTime', () => {
     });
   });
 
+  it('reads the largest offsets from UTC a zone can have, and others in between', () => {
+    const utc = Date.UTC(2026, 9, 1, 8) / 1000;
+    expect(parseRelativeTime('2026-10-01T08:00:00+23:59')).toEqual({
+      kind: 'absolute',
+      seconds: utc - (23 * 60 + 59) * 60,
+    });
+    expect(parseRelativeTime('2026-10-01T08:00:00-23:59')).toEqual({
+      kind: 'absolute',
+      seconds: utc + (23 * 60 + 59) * 60,
+    });
+    expect(parseRelativeTime('2026-10-01T08:00:00+05:30')).toEqual({
+      kind: 'absolute',
+      seconds: utc - (5 * 60 + 30) * 60,
+    });
+  });
+
   it.each([
     '',
     'later',
@@ -66,6 +82,9 @@ describe('parseRelativeTime', () => {
     '0026-10-30 12:00',
     '0026-10-30T12:00:00Z',
     '1969-12-31 23:00',
+    '2026-10-01T08:00:00+99:99',
+    '2026-10-01T08:00:00+24:00',
+    '2026-10-01T08:00:00-08:60',
   ])('refuses %j and says what is understood', (text) => {
     const read = parseRelativeTime(text);
     expect('error' in read && read.error).toContain('now-5m');

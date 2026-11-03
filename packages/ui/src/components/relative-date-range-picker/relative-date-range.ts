@@ -20,7 +20,7 @@ type Unit = keyof typeof UNIT_SECONDS;
 const FUTURE_SLACK_SECONDS = 60;
 
 const NOW = /^now(?:\s*-\s*(\d+)\s*([mhdw]))?$/i;
-const WITH_ZONE = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?(Z|[+-]\d\d:\d\d)$/i;
+const WITH_ZONE = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/i;
 const LOCAL = /^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d)(?::(\d\d))?)?$/;
 
 export function parseRelativeTime(
