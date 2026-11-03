@@ -1,4 +1,4 @@
-import { enUS, resolveMessages, zhCN } from './messages';
+import { type Messages, enUS, resolveMessages, zhCN } from './messages';
 import { describe, expect, it } from 'vitest';
 
 describe('resolveMessages', () => {
@@ -7,12 +7,34 @@ describe('resolveMessages', () => {
     expect(resolveMessages('zh-CN')).toEqual(zhCN);
   });
 
+  it.each(['en-US', 'zh-CN'] as const)(
+    'fills the %s breadcrumb label for an existing Messages dictionary',
+    (locale) => {
+      const { breadcrumb, ...existingMessages } = enUS;
+      const messages: Messages = existingMessages;
+      const resolved = resolveMessages(locale, messages);
+      expect(resolved.breadcrumb.label).toBe(locale === 'en-US' ? breadcrumb.label : zhCN.breadcrumb.label);
+      expect(resolved.button).toEqual(messages.button);
+    }
+  );
+
   it('applies partial overrides on top of the locale dictionary', () => {
     const messages = resolveMessages('zh-CN', { numberField: { increment: 'Plus one' } });
     expect(messages.numberField.increment).toBe('Plus one');
     expect(messages.numberField.decrement).toBe(zhCN.numberField.decrement);
     expect(messages.button).toEqual(zhCN.button);
   });
+
+  it.each(['en-US', 'zh-CN'] as const)(
+    'fills the %s file upload messages for an existing Messages dictionary',
+    (locale) => {
+      const { fileUpload, ...existingMessages } = enUS;
+      const messages: Messages = existingMessages;
+      const resolved = resolveMessages(locale, messages);
+      expect(resolved.fileUpload).toEqual(locale === 'en-US' ? fileUpload : zhCN.fileUpload);
+      expect(resolved.button).toEqual(messages.button);
+    }
+  );
 
   it('keeps both dictionaries structurally identical', () => {
     const shape = (m: object) => Object.entries(m).map(([k, v]) => [k, Object.keys(v as object).sort()]);
