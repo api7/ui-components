@@ -1,0 +1,59 @@
+{
+  "results": [
+    {
+      "theme": "light",
+      "viewport": 320,
+      "pageWidth": 320,
+      "lists": [
+        {
+          "width": 288,
+          "scrollWidth": 288
+        },
+        {
+          "width": 288,
+          "scrollWidth": 288
+        },
+        {
+          "width": 288,
+          "scrollWidth": 288
+        },
+        {
+          "width": 288,
+          "scrollWidth": 288
+        },
+        {
+          "width": 288,
+          "scrollWidth": 288
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "viewport": 320,
+      "pageWidth": 320,
+      "lists": [
+        {
+          "width": 288,
+          "scrollWidth": 288
+        },
+        {
+          "width": 288,
+          "scrollWidth": 288
+        },
+        {
+          "width": 288,
+          "scrollWidth": 288
+        },
+        {
+          "width": 288,
+          "scrollWidth": 288
+        },
+        {
+          "width": 288,
+          "scrollWidth": 288
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
