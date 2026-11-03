@@ -231,6 +231,33 @@ describe('FileUpload', () => {
     await expect.element(trigger).toHaveAccessibleDescription(/Upload failed/);
   });
 
+  it('preserves field associations when the trigger has a custom id and description', async () => {
+    const screen = await render(
+      <>
+        <p id="certificate-help">Keep the private key secure.</p>
+        <LabeledField label="Certificate" description="PEM format">
+          <FileUpload
+            defaultValue={[file('saved.pem')]}
+            accept=".pem"
+            triggerProps={{ id: 'certificate-upload', 'aria-describedby': 'certificate-help' }}
+          />
+        </LabeledField>
+      </>
+    );
+    const trigger = screen.getByRole('button', { name: 'Certificate' });
+    await expect.element(screen.getByText('Certificate', { exact: true })).toHaveAttribute('for', 'certificate-upload');
+    await expect.element(trigger).toHaveAccessibleDescription(/Keep the private key secure/);
+    await expect.element(trigger).toHaveAccessibleDescription(/PEM format/);
+    await expect.element(trigger).toHaveAccessibleDescription(/Selected files/);
+    expect(trigger.element().getAttribute('aria-describedby')?.split(' ')).toContain(
+      screen.getByRole('list', { name: 'Selected files' }).element().id
+    );
+    await userEvent.upload(input(), file('bad.txt'));
+    await expect.element(trigger).toHaveAccessibleDescription(/bad.txt/);
+    await expect.element(trigger).toHaveAccessibleDescription(/PEM format/);
+    await expect.element(trigger).toHaveAccessibleDescription(/Keep the private key secure/);
+  });
+
   it('supports custom file previews, button-only display and Chinese message overrides', async () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN" messages={{ fileUpload: { selectFile: '选择证书' } }}>

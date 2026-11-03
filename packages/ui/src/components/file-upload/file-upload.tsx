@@ -105,6 +105,13 @@ function FileUpload(props: FileUploadProps) {
     triggerProps,
     className,
   } = props;
+  const {
+    id: triggerId,
+    ref: forwardedRef,
+    'aria-describedby': ariaDescribedby,
+    'aria-invalid': ariaInvalid,
+    ...buttonProps
+  } = triggerProps ?? {};
   const messages = useMessages().fileUpload;
   const [uncontrolledValue, setUncontrolledValue] = useState<readonly File[]>(defaultValue);
   const [rejections, setRejections] = useState<FileUploadRejection[]>([]);
@@ -182,23 +189,20 @@ function FileUpload(props: FileUploadProps) {
         }}
       />
       <FieldPrimitive.Control
-        ref={triggerProps?.ref}
+        id={triggerId}
+        ref={forwardedRef}
         value={files.map((file) => file.name).join(', ')}
         disabled={unavailable}
-        aria-invalid={hasError || triggerProps?.['aria-invalid'] || undefined}
+        aria-invalid={hasError || ariaInvalid || undefined}
         aria-describedby={
-          [
-            triggerProps?.['aria-describedby'],
-            showFileList && files.length ? listId : undefined,
-            hasError ? errorId : undefined,
-          ]
+          [ariaDescribedby, showFileList && files.length ? listId : undefined, hasError ? errorId : undefined]
             .filter(Boolean)
             .join(' ') || undefined
         }
         render={
           <Button
             variant="outline"
-            {...triggerProps}
+            {...buttonProps}
             ref={triggerRef}
             type="button"
             className={cn(
