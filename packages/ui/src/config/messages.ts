@@ -1,9 +1,17 @@
 export type Locale = 'en-US' | 'zh-CN';
 
 export interface Messages {
+  readonly breadcrumb?: { readonly label: string };
   readonly button: { readonly loading: string };
   /** Accessible name of a Spinner, announced as a status. */
   readonly spinner: { readonly label: string };
+  readonly steps: {
+    readonly label: string;
+    readonly wait: string;
+    readonly process: string;
+    readonly finish: string;
+    readonly error: string;
+  };
   readonly numberField: { readonly increment: string; readonly decrement: string };
   readonly dialog: { readonly close: string };
   readonly drawer: { readonly close: string };
@@ -15,6 +23,17 @@ export interface Messages {
     readonly remove: string;
   };
   readonly select: { readonly clear: string };
+  readonly fileUpload?: {
+    readonly selectFile: string;
+    readonly selectFiles: string;
+    readonly selectedFiles: string;
+    readonly progress: string;
+    readonly remove: (args: { name: string }) => string;
+    readonly invalidType: (args: { name: string; accept: string }) => string;
+    readonly tooLarge: (args: { name: string; maxSize: number }) => string;
+    readonly tooSmall: (args: { name: string; minSize: number }) => string;
+    readonly tooMany: (args: { maxFiles: number }) => string;
+  };
   readonly form: { readonly optional: string; readonly moreInfo: string };
   readonly dataTable: {
     readonly empty: string;
@@ -47,9 +66,37 @@ export interface Messages {
     /** Accessible name of DateRangePicker's preset button group. */
     readonly presetsLabel: string;
   };
+  readonly relativeDateRangePicker: {
+    readonly absolute: string;
+    readonly from: string;
+    readonly to: string;
+    readonly apply: string;
+    readonly search: string;
+    readonly presets: string;
+    readonly none: string;
+    /** Label of the line that names the zone the fields are read and shown in. */
+    readonly browserTime: string;
+    readonly calendar: string;
+    readonly closeCalendar: string;
+    /** Accessible name of the button that opens the calendar for one end, with the label of that end. */
+    readonly openCalendarFor: (args: { label: string }) => string;
+    /** The same for the button that closes it while it is open. */
+    readonly closeCalendarFor: (args: { label: string }) => string;
+    /** Said under the fields for an end that cannot be read. */
+    readonly understood: string;
+    /** The reason of an end that cannot be read, with the label of the end in front. */
+    readonly endError: (args: { label: string; reason: string }) => string;
+    readonly future: string;
+    readonly endBeforeStart: string;
+    readonly tooLong: (args: { days: string }) => string;
+    /** The words for a range that ends now, such as "Last 5 minutes". */
+    readonly last: (args: { count: string; unit: 'm' | 'h' | 'd' | 'w' }) => string;
+  };
 }
 
-export type MessagesOverride = { [K in keyof Messages]?: Partial<Messages[K]> };
+export type ResolvedMessages = Required<Messages>;
+
+export type MessagesOverride = { [K in keyof ResolvedMessages]?: Partial<ResolvedMessages[K]> };
 
 // Freezes both the top-level dictionary and its nested sections so consumers
 // cannot mutate the shared en-US/zh-CN objects at runtime.
@@ -60,15 +107,30 @@ function deepFreeze<T extends object>(value: T): Readonly<T> {
   return Object.freeze(value);
 }
 
-export const enUS: Messages = deepFreeze({
+export const enUS: ResolvedMessages = deepFreeze({
+  breadcrumb: { label: 'Breadcrumb' },
   button: { loading: 'Loading' },
   spinner: { label: 'Loading' },
+  steps: { label: 'Steps', wait: 'Not started', process: 'In progress', finish: 'Completed', error: 'Error' },
   numberField: { increment: 'Increase', decrement: 'Decrease' },
   dialog: { close: 'Close' },
   drawer: { close: 'Close' },
   toast: { close: 'Close' },
   combobox: { empty: 'No results', clear: 'Clear', toggle: 'Show options', remove: 'Remove' },
   select: { clear: 'Clear' },
+  fileUpload: {
+    selectFile: 'Select file',
+    selectFiles: 'Select files',
+    selectedFiles: 'Selected files',
+    progress: 'File upload progress',
+    remove: ({ name }) => `Remove ${name}`,
+    invalidType: ({ name, accept }) => `${name}: select a file matching ${accept}.`,
+    tooLarge: ({ name, maxSize }) =>
+      `${name}: the file must be ${maxSize} ${maxSize === 1 ? 'byte' : 'bytes'} or smaller.`,
+    tooSmall: ({ name, minSize }) =>
+      `${name}: the file must be at least ${minSize} ${minSize === 1 ? 'byte' : 'bytes'}.`,
+    tooMany: ({ maxFiles }) => `Select no more than ${maxFiles} files.`,
+  },
   form: { optional: 'Optional', moreInfo: 'More information' },
   dataTable: {
     empty: 'No Data',
@@ -94,17 +156,53 @@ export const enUS: Messages = deepFreeze({
     endTime: 'End time',
     presetsLabel: 'Quick ranges',
   },
+  relativeDateRangePicker: {
+    absolute: 'Absolute time range',
+    from: 'From',
+    to: 'To',
+    apply: 'Apply',
+    search: 'Search quick ranges',
+    presets: 'Quick ranges',
+    none: 'No quick range matches',
+    browserTime: 'Browser time',
+    calendar: 'Select time range',
+    closeCalendar: 'Close the calendar',
+    openCalendarFor: ({ label }) => `Open the calendar, ${label}`,
+    closeCalendarFor: ({ label }) => `Close the calendar, ${label}`,
+    understood: 'Write a time as now, now-5m (the units are m, h, d and w), or as a date such as 2026-10-01 08:30.',
+    endError: ({ label, reason }) => `${label}: ${reason}`,
+    future: 'The range cannot end in the future.',
+    endBeforeStart: 'The range must end after it begins.',
+    tooLong: ({ days }) => `The range cannot be longer than ${days} days.`,
+    last: ({ count, unit }) => {
+      const name = { m: 'minute', h: 'hour', d: 'day', w: 'week' }[unit];
+      return `Last ${count} ${name}${count === '1' ? '' : 's'}`;
+    },
+  },
 });
 
-export const zhCN: Messages = deepFreeze({
+export const zhCN: ResolvedMessages = deepFreeze({
+  breadcrumb: { label: '面包屑导航' },
   button: { loading: '加载中' },
   spinner: { label: '加载中' },
+  steps: { label: '步骤', wait: '未开始', process: '进行中', finish: '已完成', error: '错误' },
   numberField: { increment: '增加', decrement: '减少' },
   dialog: { close: '关闭' },
   drawer: { close: '关闭' },
   toast: { close: '关闭' },
   combobox: { empty: '无匹配结果', clear: '清除', toggle: '显示选项', remove: '移除' },
   select: { clear: '清除' },
+  fileUpload: {
+    selectFile: '选择文件',
+    selectFiles: '选择多个文件',
+    selectedFiles: '已选文件',
+    progress: '文件上传进度',
+    remove: ({ name }) => `移除 ${name}`,
+    invalidType: ({ name, accept }) => `${name}：请选择符合 ${accept} 的文件。`,
+    tooLarge: ({ name, maxSize }) => `${name}：文件不能超过 ${maxSize} 字节。`,
+    tooSmall: ({ name, minSize }) => `${name}：文件不能小于 ${minSize} 字节。`,
+    tooMany: ({ maxFiles }) => `最多选择 ${maxFiles} 个文件。`,
+  },
   form: { optional: '可选', moreInfo: '更多信息' },
   dataTable: {
     empty: '暂无数据',
@@ -130,9 +228,29 @@ export const zhCN: Messages = deepFreeze({
     endTime: '结束时间',
     presetsLabel: '快捷区间',
   },
+  relativeDateRangePicker: {
+    absolute: '绝对时间范围',
+    from: '开始',
+    to: '结束',
+    apply: '应用',
+    search: '搜索快捷范围',
+    presets: '快捷范围',
+    none: '没有匹配的快捷范围',
+    browserTime: '浏览器时区',
+    calendar: '选择时间范围',
+    closeCalendar: '关闭日历',
+    openCalendarFor: ({ label }) => `打开日历，${label}`,
+    closeCalendarFor: ({ label }) => `关闭日历，${label}`,
+    understood: '时间可写作 now、now-5m（单位为 m、h、d、w），或日期，如 2026-10-01 08:30。',
+    endError: ({ label, reason }) => `${label}：${reason}`,
+    future: '时间范围不能结束于未来。',
+    endBeforeStart: '结束时间必须晚于开始时间。',
+    tooLong: ({ days }) => `时间范围不能超过 ${days} 天。`,
+    last: ({ count, unit }) => `最近 ${count} ${{ m: '分钟', h: '小时', d: '天', w: '周' }[unit]}`,
+  },
 });
 
-const dictionaries: Record<Locale, Messages> = { 'en-US': enUS, 'zh-CN': zhCN };
+const dictionaries: Record<Locale, ResolvedMessages> = { 'en-US': enUS, 'zh-CN': zhCN };
 
 // A plain object spread would overwrite a key with `undefined` for an override leaf like
 // `{ loading: undefined }`, dropping the dictionary value instead of leaving it untouched.
@@ -145,9 +263,11 @@ function mergeSection<T extends object>(base: T, override?: Partial<T>): T {
   return merged;
 }
 
-export function resolveMessages(locale: Locale, override?: MessagesOverride): Messages {
+export function resolveMessages(locale: Locale, override?: MessagesOverride): ResolvedMessages {
   const base = dictionaries[locale];
   if (!override) return base;
-  const keys = Object.keys(base) as (keyof Messages)[];
-  return Object.fromEntries(keys.map((key) => [key, mergeSection(base[key], override[key])])) as unknown as Messages;
+  const keys = Object.keys(base) as (keyof ResolvedMessages)[];
+  return Object.fromEntries(
+    keys.map((key) => [key, mergeSection(base[key], override[key])])
+  ) as unknown as ResolvedMessages;
 }

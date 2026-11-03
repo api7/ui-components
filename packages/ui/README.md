@@ -16,14 +16,14 @@ yarn add @api7/ui-components tailwindcss react-day-picker lucide-react
 
 `tailwindcss` is already there if the application uses Tailwind. Install the integration of Tailwind for your build tool as well (`@tailwindcss/vite`, `@tailwindcss/postcss` or `@tailwindcss/cli`). The import of the theme works with the Vite plugin, the PostCSS plugin and the CLI, which are the ones tested. Other build tools, such as webpack, are not tested. The package expects these peer dependencies in the application:
 
-| Package                 | Version   | Needed for                                                                                                                                                    |
-| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `react`, `react-dom`    | `^19`     | Everything                                                                                                                                                    |
-| `tailwindcss`           | `^4.1.0`  | Compiles the classes of the components and registers the theme. See [Quick start](#quick-start)                                                               |
-| `lucide-react`          | `^1`      | Icons used inside components                                                                                                                                  |
-| `react-day-picker`      | `^10.0.1` | Required. `Calendar`, `DatePicker` and `DateRangePicker` import it, and the package declares it as a required peer, so install it even if you do not use them |
-| `@tanstack/react-form`  | `^1.33.0` | `@api7/ui-components/form` (optional)                                                                                                                         |
-| `@tanstack/react-table` | `^9.0.0`  | `@api7/ui-components/data-table` (optional)                                                                                                                   |
+| Package                 | Version   | Needed for                                                                                                                                                                               |
+| ----------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react`, `react-dom`    | `^19`     | Everything                                                                                                                                                                               |
+| `tailwindcss`           | `^4.1.0`  | Compiles the classes of the components and registers the theme. See [Quick start](#quick-start)                                                                                          |
+| `lucide-react`          | `^1`      | Icons used inside components                                                                                                                                                             |
+| `react-day-picker`      | `^10.0.1` | Required. `Calendar`, `DatePicker`, `DateRangePicker` and `RelativeDateRangePicker` import it, and the package declares it as a required peer, so install it even if you do not use them |
+| `@tanstack/react-form`  | `^1.33.0` | `@api7/ui-components/form` (optional)                                                                                                                                                    |
+| `@tanstack/react-table` | `^9.0.0`  | `@api7/ui-components/data-table` (optional)                                                                                                                                              |
 
 Add the optional ones only if you import those entry points.
 
@@ -136,6 +136,45 @@ export function DocsLink() {
 }
 ```
 
+## Breadcrumbs
+
+Compose a `Breadcrumb` navigation region from `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage` and `BreadcrumbSeparator`. Links use muted text, the current page uses foreground text, and the list uses 14px text with 8px gaps.
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@api7/ui-components';
+
+<Breadcrumb>
+  <BreadcrumbList>
+    <BreadcrumbItem>
+      <BreadcrumbLink href="/docs">Docs</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbLink href="/docs/components">Components</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
+    </BreadcrumbItem>
+  </BreadcrumbList>
+</Breadcrumb>;
+```
+
+`BreadcrumbLink` renders an anchor. For a router link, pass `render={<Link to="/docs" />}` with your router's `Link`; it must forward props and its ref to an anchor. The render prop composes the link's handlers, styles and refs. `BreadcrumbPage` is noninteractive text with `aria-current="page"`. To keep the current page clickable, use `BreadcrumbLink` with `aria-current="page"` and `className="text-foreground"` instead.
+
+`BreadcrumbSeparator` defaults to a chevron and is hidden from assistive technology. Pass children to replace it, such as `<BreadcrumbSeparator>/</BreadcrumbSeparator>`, and place separators only between items. The navigation label comes from `ConfigProvider`'s `breadcrumb.label` message; override it with `aria-label` or `aria-labelledby` to distinguish multiple trails.
+
+Existing dictionaries typed as `Messages` can omit `breadcrumb`. `ConfigProvider` fills in the localized default, and `useMessages()` returns the complete messages.
+
+The list and long labels wrap within the available width. Each part accepts native props, a ref and `className`. Put icons, menus or loading placeholders inside an item as needed. Padding, background, sticky positioning and deciding when to show the trail belong to the application.
+
 ## Spinners
 
 `Spinner` is an SVG that spins, and it is a status, so a screen reader announces it. It takes a `size`: `xs`, `sm`, `md` (the default) or `lg`. Its colour is the text colour, so set it with a `text-*` class, and any other `className` is merged onto the SVG.
@@ -216,6 +255,10 @@ import { Anchor } from '@api7/ui-components';
 - The first visible target is active before scrolling reaches it. The last target becomes active at the bottom, even if its section is short. Missing and hidden targets are skipped; changes to the items or document layout refresh the active section. `onActiveChange(href)` reports changes, including an empty string when no target remains.
 - Links remain keyboard accessible, use `aria-current="location"` for the active section, and move focus to the destination after navigation. `onNavigate(event, item)` can cancel a jump with `event.preventDefault()`.
 - The root accepts native `nav` props, including `ref`, `className` and `style`. Use the `anchor`, `anchor-list` and `anchor-link` data slots for more specific overrides. Width and surrounding layout belong to the application.
+
+## File selection and uploads
+
+`FileUpload` selects local files with type, size and custom validation, displays removable file rows, and shows loading or upload progress. It supports controlled and uncontrolled selections, multiple files, custom previews and a button-only layout. The application owns file reading and network requests. See the [FileUpload guide](src/components/file-upload/README.md) for the API and examples.
 
 ## Forms
 
@@ -363,6 +406,52 @@ Things worth knowing before you build on it:
 - The label column is 160px wide, as in the legacy console. Set `--description-list-label-width` in `style` or `className` on the list to change it.
 - A value can hold any content. It grows with its content and long text wraps, so do not give a value a fixed height.
 - A tooltip in a label is a `Tooltip` you place there, and its trigger needs an accessible name, as it does anywhere else.
+
+## Steps
+
+`Steps` shows progress through an ordered sequence. It uses 24px indicators with dots for waiting and active steps, a check for completed steps and a cross for errors. Horizontal lists place labels below the indicators; `orientation="vertical"` places them beside the indicators.
+
+```tsx
+import { Button, Steps } from '@api7/ui-components';
+import { useState } from 'react';
+
+const items = [{ title: 'Details' }, { title: 'Review' }, { title: 'Publish' }];
+
+export function DocumentWizard() {
+  const [current, setCurrent] = useState(0);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Steps items={items} current={current} aria-label="Document publishing" />
+      <div hidden={current !== 0}>Document details</div>
+      <div hidden={current !== 1}>Review the document</div>
+      <div hidden={current !== 2}>Ready to publish</div>
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" disabled={current === 0} onClick={() => setCurrent(current - 1)}>
+          Previous
+        </Button>
+        <Button disabled={current === items.length - 1} onClick={() => setCurrent(current + 1)}>
+          Next
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+| Prop              | Meaning                                                                                                                                                                                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`           | A readonly array of `StepsItem`: `title`, optional `description`, decorative `icon`, `status`, `disabled` and stable React `key`. Titles and descriptions accept non-interactive React content.                                                                                                |
+| `current`         | Zero-based active index, default 0. Earlier steps are complete and later steps are waiting. Set it to `items.length` after the operation succeeds to show completion without a current step. Finite indexes are rounded down and clamped to 0 through `items.length`; non-finite values use 0. |
+| `status`          | Status of the current step: `process` (default), `wait`, `finish` or `error`. An item's explicit status overrides the inferred status.                                                                                                                                                         |
+| `orientation`     | `horizontal` (default) or `vertical`. Choose vertical for long sequences in narrow containers.                                                                                                                                                                                                 |
+| `onStepChange`    | Optional `(index: number) => void`. Enables step buttons and requests a different index without changing `current` internally. The current step does not request a change.                                                                                                                     |
+| `disabled`        | Disables all step buttons. An individual item's `disabled` disables only that button. These props do not change progress status.                                                                                                                                                               |
+| Native list props | `className`, `style`, `ref`, `aria-label`, `aria-labelledby` and other ordered-list attributes are forwarded to the root.                                                                                                                                                                      |
+
+Without `onStepChange`, Steps is a read-only ordered list. With it, every step is a native button, reachable with Tab and activated with Enter or Space; disabled steps are skipped. The current step carries `aria-current="step"`. The list name and status descriptions come from `ConfigProvider` messages under `steps` (`label`, `wait`, `process`, `finish`, `error`), with English and Chinese defaults. Give each flow a meaningful `aria-label` or `aria-labelledby`.
+
+Steps does not own panels, validation or submission. Compose these with `Button`, using `disabled` and `loading` while validating or saving, and update `current` only when a transition succeeds. Keep panels mounted with `hidden` to retain form state, or store their values in the parent. To allow revisiting completed steps, supply `onStepChange` and disable steps that are not yet available. The Storybook `Wizard` example includes required input, backward navigation, retained values, loading and successful completion.
 
 ## Theming
 

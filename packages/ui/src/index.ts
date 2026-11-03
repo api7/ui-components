@@ -12,6 +12,20 @@ export {
 } from '@/components/alert/alert';
 export { Avatar, type AvatarProps, type AvatarSize } from '@/components/avatar/avatar';
 export { Badge, badgeVariants, type BadgeColor, type BadgeProps } from '@/components/badge/badge';
+export {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  type BreadcrumbProps,
+  type BreadcrumbListProps,
+  type BreadcrumbItemProps,
+  type BreadcrumbLinkProps,
+  type BreadcrumbPageProps,
+  type BreadcrumbSeparatorProps,
+} from '@/components/breadcrumb/breadcrumb';
 export { Button, buttonVariants, type ButtonProps } from '@/components/button/button';
 export { Calendar, type CalendarProps } from '@/components/calendar/calendar';
 export { Checkbox, type CheckboxProps } from '@/components/checkbox/checkbox';
@@ -88,6 +102,12 @@ export {
   type FieldsetLegendProps,
 } from '@/components/field/field';
 export { LabeledField, type LabeledFieldLayout, type LabeledFieldProps } from '@/components/field/labeled-field';
+export {
+  FileUpload,
+  type FileUploadProps,
+  type FileUploadRejection,
+  type FileUploadRejectionCode,
+} from '@/components/file-upload/file-upload';
 export {
   Dialog,
   DialogBody,
@@ -190,6 +210,20 @@ export {
   type RadioGroupProps,
 } from '@/components/radio-group/radio-group';
 export {
+  describeRelativeDateRange,
+  normalizeRelativeTime,
+  parseRelativeTime,
+  resolveRelativeDateRange,
+  type ParsedRelativeTime,
+  type RelativeDateRangeMessages,
+  type RelativeDateRangeValue,
+} from '@/components/relative-date-range-picker/relative-date-range';
+export {
+  RelativeDateRangePicker,
+  type RelativeDateRangePickerProps,
+  type RelativeDateRangePreset,
+} from '@/components/relative-date-range-picker/relative-date-range-picker';
+export {
   Select,
   SelectContent,
   SelectGroup,
@@ -219,6 +253,7 @@ export {
 } from '@/components/sidebar/sidebar';
 export { Skeleton, type SkeletonProps } from '@/components/skeleton/skeleton';
 export { Spinner, spinnerVariants, type SpinnerProps } from '@/components/spinner/spinner';
+export { Steps, type StepsItem, type StepsProps, type StepsStatus } from '@/components/steps/steps';
 export { Switch, type SwitchProps } from '@/components/switch/switch';
 export {
   Table,
