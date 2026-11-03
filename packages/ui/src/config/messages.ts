@@ -1,6 +1,7 @@
 export type Locale = 'en-US' | 'zh-CN';
 
 export interface Messages {
+  readonly code: { readonly copy: string; readonly copied: string; readonly copyError: string };
   readonly breadcrumb?: { readonly label: string };
   readonly button: { readonly loading: string };
   /** Accessible name of a Spinner, announced as a status. */
@@ -108,6 +109,7 @@ function deepFreeze<T extends object>(value: T): Readonly<T> {
 }
 
 export const enUS: ResolvedMessages = deepFreeze({
+  code: { copy: 'Copy code', copied: 'Copied', copyError: 'Copy failed. Try again.' },
   breadcrumb: { label: 'Breadcrumb' },
   button: { loading: 'Loading' },
   spinner: { label: 'Loading' },
@@ -182,6 +184,7 @@ export const enUS: ResolvedMessages = deepFreeze({
 });
 
 export const zhCN: ResolvedMessages = deepFreeze({
+  code: { copy: '复制代码', copied: '已复制', copyError: '复制失败，请重试。' },
   breadcrumb: { label: '面包屑导航' },
   button: { loading: '加载中' },
   spinner: { label: '加载中' },

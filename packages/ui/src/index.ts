@@ -1,5 +1,8 @@
 export { ConfigProvider, useLocale, useMessages, type ConfigProviderProps } from '@/config/config-provider';
 export type { Locale, Messages, MessagesOverride } from '@/config/messages';
+export { Code, type CodeProps } from '@/components/code/code';
+export { CodeBlock, type CodeBlockProps } from '@/components/code-block/code-block';
+export { useClipboard, type ClipboardStatus, type UseClipboardOptions } from '@/hooks/use-clipboard';
 export { Anchor, type AnchorItem, type AnchorProps } from '@/components/anchor/anchor';
 export {
   Alert,
