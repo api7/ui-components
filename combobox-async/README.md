@@ -1,6 +1,6 @@
-# Async Combobox previews
+# Combobox async loading previews
 
-Actual Chromium renders of the Async Combobox stories at source commit `ff26d90`, with `data-theme="light"` and `data-theme="dark"`. Viewport: 480 × 460 CSS pixels at device scale factor 2. Captured on 2026-11-03.
+Actual Chromium renders of the Combobox stories using `loadItems` at source commit `1da5ff3b0c202a4ecfc6e6fc9c21396f5c0d523f`, with `data-theme="light"` and `data-theme="dark"`. Viewport: 480 × 460 CSS pixels at device scale factor 2. Captured on 2026-11-03.
 
 | State | Light | Dark |
 | --- | --- | --- |
