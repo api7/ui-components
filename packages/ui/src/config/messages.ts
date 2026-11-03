@@ -16,7 +16,7 @@ export interface Messages {
     readonly remove: string;
   };
   readonly select: { readonly clear: string };
-  readonly fileUpload: {
+  readonly fileUpload?: {
     readonly selectFile: string;
     readonly selectFiles: string;
     readonly selectedFiles: string;
