@@ -1,0 +1,162 @@
+[
+  {
+    "story": "playground",
+    "width": 320,
+    "textScale": 1,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": true,
+    "navigationWidth": 288,
+    "theme": "light"
+  },
+  {
+    "story": "playground",
+    "width": 320,
+    "textScale": 2,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": true,
+    "navigationWidth": 288,
+    "theme": "light"
+  },
+  {
+    "story": "playground",
+    "width": 1100,
+    "textScale": 1,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": false,
+    "navigationWidth": 200,
+    "theme": "light"
+  },
+  {
+    "story": "playground",
+    "width": 1100,
+    "textScale": 2,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": false,
+    "navigationWidth": 200,
+    "theme": "light"
+  },
+  {
+    "story": "scroll-container",
+    "width": 320,
+    "textScale": 1,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": true,
+    "navigationWidth": 288,
+    "theme": "light"
+  },
+  {
+    "story": "scroll-container",
+    "width": 320,
+    "textScale": 2,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": true,
+    "navigationWidth": 288,
+    "theme": "light"
+  },
+  {
+    "story": "scroll-container",
+    "width": 1100,
+    "textScale": 1,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": false,
+    "navigationWidth": 180,
+    "theme": "light"
+  },
+  {
+    "story": "scroll-container",
+    "width": 1100,
+    "textScale": 2,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": false,
+    "navigationWidth": 180,
+    "theme": "light"
+  },
+  {
+    "story": "playground",
+    "width": 320,
+    "textScale": 1,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": true,
+    "navigationWidth": 288,
+    "theme": "dark"
+  },
+  {
+    "story": "playground",
+    "width": 320,
+    "textScale": 2,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": true,
+    "navigationWidth": 288,
+    "theme": "dark"
+  },
+  {
+    "story": "playground",
+    "width": 1100,
+    "textScale": 1,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": false,
+    "navigationWidth": 200,
+    "theme": "dark"
+  },
+  {
+    "story": "playground",
+    "width": 1100,
+    "textScale": 2,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": false,
+    "navigationWidth": 200,
+    "theme": "dark"
+  },
+  {
+    "story": "scroll-container",
+    "width": 320,
+    "textScale": 1,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": true,
+    "navigationWidth": 288,
+    "theme": "dark"
+  },
+  {
+    "story": "scroll-container",
+    "width": 320,
+    "textScale": 2,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": true,
+    "navigationWidth": 288,
+    "theme": "dark"
+  },
+  {
+    "story": "scroll-container",
+    "width": 1100,
+    "textScale": 1,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": false,
+    "navigationWidth": 180,
+    "theme": "dark"
+  },
+  {
+    "story": "scroll-container",
+    "width": 1100,
+    "textScale": 2,
+    "pageOverflow": false,
+    "headingOverflow": false,
+    "stacked": false,
+    "navigationWidth": 180,
+    "theme": "dark"
+  }
+]
