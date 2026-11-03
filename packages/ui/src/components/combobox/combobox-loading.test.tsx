@@ -25,6 +25,7 @@ const alpha = { id: 'a', label: 'Alpha' };
 const beta = { id: 'b', label: 'Beta' };
 const gamma = { id: 'c', label: 'Gamma' };
 type Loader = NonNullable<ComboboxProps<Item>['loadItems']>;
+type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
 
 function deferred() {
   let resolve!: (value: ComboboxPage<Item>) => void;
@@ -36,7 +37,7 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
-function Example(props: ComboboxProps<Item, boolean>) {
+function Example(props: DistributiveOmit<ComboboxProps<Item, boolean>, 'children'>) {
   return (
     <Combobox itemToStringLabel={(item) => item.label} isItemEqualToValue={(a, b) => a.id === b.id} {...props}>
       {props.multiple ? (

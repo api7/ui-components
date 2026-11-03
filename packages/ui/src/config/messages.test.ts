@@ -1,5 +1,5 @@
-import { type Messages, enUS, resolveMessages, zhCN } from './messages';
-import { describe, expect, it } from 'vitest';
+import { type Messages, type ResolvedMessages, enUS, resolveMessages, zhCN } from './messages';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 describe('resolveMessages', () => {
   it('returns the dictionary of the locale', () => {
@@ -29,6 +29,8 @@ describe('resolveMessages', () => {
     const { loading, error, retry, loadMore, ...existingCombobox } = enUS.combobox;
     const messages: Messages = { ...enUS, combobox: existingCombobox };
     const resolved = resolveMessages(locale, messages);
+    expectTypeOf<typeof existingCombobox>().not.toExtend<ResolvedMessages['combobox']>();
+    expectTypeOf<typeof resolved.combobox>().toEqualTypeOf<ResolvedMessages['combobox']>();
     const defaults = locale === 'en-US' ? { loading, error, retry, loadMore } : zhCN.combobox;
     expect(resolved.combobox).toEqual({ ...defaults, ...existingCombobox });
     expect(resolveMessages(locale, { combobox: { retry: 'Try again' } }).combobox).toEqual({

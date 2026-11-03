@@ -63,3 +63,26 @@ Change `resetKey` when a parent selection or a data source changes, for example 
 When `loadItems` is provided, `Combobox` manages input text and server filtering, so that mode does not accept `inputValue`, `defaultInputValue`, `items`, `filteredItems`, or `filter`. `onInputValueChange` still observes input events, while `open` and `onOpenChange` support a controlled popup. Choosing an item does not search for its display label. Each component keeps its own loading state; no cache or networking dependency is installed.
 
 The data source modes are mutually exclusive in TypeScript. `debounceMs` and `resetKey` are only available with `loadItems`. `ComboboxProps<Item, Multiple>`, `ComboboxLoadRequest`, and `ComboboxPage<Item>` are exported for typed wrappers and loaders.
+
+## Type compatibility
+
+`ComboboxProps` is now a union of local and managed remote props. Direct forwarding of `ComboboxProps`, a boolean variable for `multiple`, and `Pick<ComboboxProps, 'items' | 'onValueChange'>` remain supported. Plain `Omit<ComboboxProps, 'children'>` combines the union's properties into one object type and loses the relationship between `loadItems` and the local props, so spreading that type into `Combobox` fails to compile. Apply `Omit` to each union member instead:
+
+```ts
+import type { ComboboxProps } from '@api7/ui-components';
+
+type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
+type PickerProps = DistributiveOmit<ComboboxProps, 'children'>;
+```
+
+Use `PickerProps` for a wrapper that provides its own children. It accepts either data source and continues to reject conflicting props, such as `items` together with `loadItems`.
+
+The complete dictionary returned by `useMessages()` now requires `combobox.loading`, `error`, `retry`, and `loadMore`. Code constructing that resolved type must provide these fields or spread an existing resolved `combobox` section before overriding individual keys. For custom `ConfigProvider` dictionaries, use the public `Messages` or `MessagesOverride` types instead; the new fields remain optional on those inputs and receive localized defaults:
+
+```ts
+import type { MessagesOverride } from '@api7/ui-components';
+
+const messages: MessagesOverride = {
+  combobox: { empty: 'Nothing matched', retry: 'Try again' },
+};
+```

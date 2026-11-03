@@ -7,6 +7,7 @@ interface Item {
 }
 
 type Loader = (request: ComboboxLoadRequest) => Promise<ComboboxPage<Item>>;
+type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
 
 it('keeps local and managed remote data sources mutually exclusive', () => {
   expectTypeOf<{ items: Item[]; inputValue: string }>().toExtend<ComboboxProps<Item>>();
@@ -25,4 +26,21 @@ it('types single and multiple selections and keeps unparameterized wrappers comp
   expectTypeOf<NonNullable<ComboboxProps<Item, true>['onValueChange']>>().parameter(0).toEqualTypeOf<Item[]>();
   expectTypeOf<ComboboxProps['value']>().toEqualTypeOf<unknown>();
   expectTypeOf<ComboboxProps['multiple']>().toEqualTypeOf<boolean | undefined>();
+  expectTypeOf<NonNullable<ComboboxProps<Item, boolean>['onValueChange']>>()
+    .parameter(0)
+    .toEqualTypeOf<Item | Item[] | null>();
+});
+
+it('preserves data-source constraints when a wrapper omits children distributively', () => {
+  type Props = DistributiveOmit<ComboboxProps<Item>, 'children'>;
+  expectTypeOf<Props>().toExtend<ComboboxProps<Item>>();
+  expectTypeOf<{ items: Item[]; multiple: boolean }>().toExtend<Props>();
+  expectTypeOf<{ loadItems: Loader; multiple: boolean }>().toExtend<Props>();
+  expectTypeOf<{ loadItems: Loader; items: Item[] }>().not.toExtend<Props>();
+  expectTypeOf<DistributiveOmit<ComboboxProps, 'children'>>().toExtend<ComboboxProps>();
+});
+
+it('identifies the unsupported plain Omit wrapper while preserving local Pick wrappers', () => {
+  expectTypeOf<Omit<ComboboxProps, 'children'>>().not.toExtend<ComboboxProps>();
+  expectTypeOf<Pick<ComboboxProps, 'items' | 'onValueChange'>>().toExtend<ComboboxProps>();
 });
