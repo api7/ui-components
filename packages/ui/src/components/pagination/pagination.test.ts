@@ -1,4 +1,4 @@
-import { getPageItems } from './pagination';
+import { getPageItems, type PaginationByPositionProps, type PaginationProps } from './pagination';
 import { describe, expect, it } from 'vitest';
 
 describe('getPageItems', () => {
@@ -28,5 +28,31 @@ describe('getPageItems', () => {
       expect(pages).toEqual([...pages].sort((a, b) => a - b));
       expect(new Set(pages).size).toBe(pages.length);
     }
+  });
+});
+
+// The props of the form with a total stay an interface, so a consumer can extend them, which cannot be done with a union. A union of the
+// two forms is what the component takes.
+describe('PaginationProps', () => {
+  it('can be extended, and the form read by position is a type of its own', () => {
+    interface ExtendedPaginationProps extends PaginationProps {
+      extra?: string;
+    }
+    const withTotal: ExtendedPaginationProps = {
+      pageIndex: 0,
+      pageSize: 10,
+      rowCount: 1,
+      onPageIndexChange: () => {},
+      onPageSizeChange: () => {},
+    };
+    const byPosition: PaginationByPositionProps = {
+      pageIndex: 0,
+      pageSize: 10,
+      hasNextPage: true,
+      onPageIndexChange: () => {},
+      onPageSizeChange: () => {},
+    };
+    expect(withTotal.rowCount).toBe(1);
+    expect(byPosition.hasNextPage).toBe(true);
   });
 });

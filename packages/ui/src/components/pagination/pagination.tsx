@@ -59,7 +59,7 @@ interface PaginationBaseProps {
  * A list with a known total: the range, a window of page numbers, Previous and Next, and the page size.
  * Renders nothing when `rowCount` is 0, matching the legacy footer's `total > 0` guard.
  */
-export interface PaginationWithTotalProps extends PaginationBaseProps {
+export interface PaginationProps extends PaginationBaseProps {
   rowCount: number;
   hasNextPage?: never;
 }
@@ -74,9 +74,7 @@ export interface PaginationByPositionProps extends PaginationBaseProps {
   rowCount?: never;
 }
 
-export type PaginationProps = PaginationWithTotalProps | PaginationByPositionProps;
-
-export function Pagination(props: PaginationProps) {
+export function Pagination(props: PaginationProps | PaginationByPositionProps) {
   return props.hasNextPage === undefined ? <PaginationWithTotal {...props} /> : <PaginationByPosition {...props} />;
 }
 
@@ -125,7 +123,7 @@ function PaginationWithTotal({
   onPageSizeChange,
   label,
   className,
-}: PaginationWithTotalProps) {
+}: PaginationProps) {
   const messages = useMessages();
   const locale = useLocale();
 
