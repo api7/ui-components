@@ -223,6 +223,68 @@ Things worth knowing before you build on it:
 
 `Combobox` filters local options. `AsyncCombobox` uses the same parts with a `loadItems` callback for debounced remote search and paginated loading, including loading states and retry actions. See the [Combobox guide](src/components/combobox/README.md) for the loader contract, selection, and changing data sources.
 
+## Collapsible
+
+`Collapsible` groups a disclosure trigger and its content. Use `defaultOpen` for local state, or `open` and `onOpenChange` to control it. The root also works without a trigger when another control owns its state.
+
+```tsx
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@api7/ui-components';
+
+<Collapsible defaultOpen>
+  <CollapsibleTrigger>Additional details</CollapsibleTrigger>
+  <CollapsibleContent>
+    <div className="pt-3">More information about this item.</div>
+  </CollapsibleContent>
+</Collapsible>;
+```
+
+`CollapsibleTrigger` renders a button with an automatically rotating chevron. It supports Enter and Space, exposes `aria-expanded` and `aria-controls`, and accepts `render={<Button variant="outline" />}` to compose with a button. `disabled` on the root or trigger prevents interaction. The root has no border or padding so it can fit within a navigation group, card or form.
+
+`CollapsibleContent` unmounts after closing by default. Set `keepMounted` on it to retain local state and uncontrolled form inputs while closed; hidden content is excluded from keyboard navigation. Put spacing on a child of the content, as in the example, so it collapses fully. The height and opacity transitions respect reduced motion. All parts accept native props, refs, `render` and a string `className`.
+
+For several sections, render one controlled `Collapsible` per item with a stable key. Store a single active ID to allow only one open section, or a list of IDs for independent expansion. The [Grouped Storybook example](../storybook/stories/components/collapsible/collapsible.stories.tsx) demonstrates independent panels, expand-all and collapse-all controls. When sections need headings, put each trigger inside a heading of the appropriate level and give its content `role="region"` and `aria-labelledby` pointing at the trigger's ID. Keep adjacent action buttons outside the heading and trigger.
+
+## Anchor navigation
+
+`Anchor` renders a table of contents as native links and follows the current section while scrolling. Each item has a unique same-document fragment `href`, a `title` (a React node) and optional nested `children`. Give the navigation an `aria-label` or `aria-labelledby`.
+
+The active link uses semibold primary text. The navigation has no vertical track, indicator bar or independent scrollbar; it stays alongside the scrolling page by default.
+
+```tsx
+import { Anchor } from '@api7/ui-components';
+
+const items = [
+  { href: '#overview', title: 'Overview' },
+  { href: '#settings', title: 'Settings', children: [{ href: '#notifications', title: 'Notifications' }] },
+];
+
+export function SettingsPage() {
+  return (
+    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[200px_minmax(0,1fr)]">
+      <Anchor aria-label="On this page" className="static md:sticky" offsetTop={64} targetOffset={80} items={items} />
+      <main className="min-w-0 break-words">
+        <section id="overview">Overview content</section>
+        <section id="settings">Settings content</section>
+        <section id="notifications">Notification preferences</section>
+      </main>
+    </div>
+  );
+}
+```
+
+- Scrolling defaults to the window. For a scrollable element, pass `getContainer={() => scrollRef.current}`. Targets must be inside that container. Its border is excluded when calculating offsets.
+- Keep `items` and `getContainer` stable across unrelated renders, using a module-level array or `useMemo` for items and `useCallback` for the container getter. Changes to these props rebuild the scroll observers. `onActiveChange` can be an inline callback; its identity does not rebuild observers.
+- `sticky` defaults to `true`; `offsetTop` sets its CSS sticky offset in pixels, and `targetOffset` sets the scroll destination and active section threshold. `targetOffset` defaults to `offsetTop`, which defaults to zero. Sticky positioning is limited by the navigation's containing block, so keep it alongside the full content column, as above.
+- Clicks scroll smoothly without changing the URL or adding history entries. Set `scrollBehavior="instant"` for immediate scrolling or `updateHash` to add a fragment history entry on navigation. Reduced motion always uses instant scrolling. Modified clicks retain native browser behavior.
+- The clicked link stays active during smooth navigation. Scroll tracking resumes when the animation ends or the user interrupts it with a pointer, touch, wheel or scrolling key.
+- The first visible target is active before scrolling reaches it. The last target becomes active at the bottom, even if its section is short. Missing and hidden targets are skipped; changes to the items or document layout refresh the active section. `onActiveChange(href)` reports changes, including an empty string when no target remains.
+- Links remain keyboard accessible, use `aria-current="location"` for the active section, and move focus to the destination after navigation. `onNavigate(event, item)` can cancel a jump with `event.preventDefault()`.
+- The root accepts native `nav` props, including `ref`, `className` and `style`. Use the `anchor`, `anchor-list` and `anchor-link` data slots for more specific overrides. Width and surrounding layout belong to the application.
+
+## File selection and uploads
+
+`FileUpload` selects local files with type, size and custom validation, displays removable file rows, and shows loading or upload progress. It supports controlled and uncontrolled selections, multiple files, custom previews and a button-only layout. The application owns file reading and network requests. See the [FileUpload guide](src/components/file-upload/README.md) for the API and examples.
+
 ## Forms
 
 `@api7/ui-components/form` wraps TanStack Form. `useAppForm` returns a form whose `AppField` hands you ready made fields: `TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `DatePickerField`, `DateRangePickerField`, `CheckboxField`, `SwitchField` and `RadioGroupField`:

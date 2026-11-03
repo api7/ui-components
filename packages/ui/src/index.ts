@@ -1,5 +1,6 @@
 export { ConfigProvider, useLocale, useMessages, type ConfigProviderProps } from '@/config/config-provider';
 export type { Locale, Messages, MessagesOverride } from '@/config/messages';
+export { Anchor, type AnchorItem, type AnchorProps } from '@/components/anchor/anchor';
 export {
   Alert,
   AlertDescription,
@@ -28,6 +29,14 @@ export {
 export { Button, buttonVariants, type ButtonProps } from '@/components/button/button';
 export { Calendar, type CalendarProps } from '@/components/calendar/calendar';
 export { Checkbox, type CheckboxProps } from '@/components/checkbox/checkbox';
+export {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+  type CollapsibleProps,
+  type CollapsibleTriggerProps,
+  type CollapsibleContentProps,
+} from '@/components/collapsible/collapsible';
 export {
   DatePicker,
   DateRangePicker,
@@ -107,6 +116,12 @@ export {
   type FieldsetLegendProps,
 } from '@/components/field/field';
 export { LabeledField, type LabeledFieldLayout, type LabeledFieldProps } from '@/components/field/labeled-field';
+export {
+  FileUpload,
+  type FileUploadProps,
+  type FileUploadRejection,
+  type FileUploadRejectionCode,
+} from '@/components/file-upload/file-upload';
 export {
   Dialog,
   DialogBody,

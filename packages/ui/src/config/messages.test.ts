@@ -35,6 +35,17 @@ describe('resolveMessages', () => {
     });
   });
 
+  it.each(['en-US', 'zh-CN'] as const)(
+    'fills the %s file upload messages for an existing Messages dictionary',
+    (locale) => {
+      const { fileUpload, ...existingMessages } = enUS;
+      const messages: Messages = existingMessages;
+      const resolved = resolveMessages(locale, messages);
+      expect(resolved.fileUpload).toEqual(locale === 'en-US' ? fileUpload : zhCN.fileUpload);
+      expect(resolved.button).toEqual(messages.button);
+    }
+  );
+
   it('keeps both dictionaries structurally identical', () => {
     const shape = (m: object) => Object.entries(m).map(([k, v]) => [k, Object.keys(v as object).sort()]);
     expect(shape(zhCN)).toEqual(shape(enUS));
