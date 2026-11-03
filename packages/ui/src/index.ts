@@ -70,6 +70,8 @@ export {
   type ComboboxInputProps,
   type ComboboxItemProps,
   type ComboboxProps,
+  type ComboboxLoadRequest,
+  type ComboboxPage,
   type ComboboxValueProps,
 } from '@/components/combobox/combobox';
 export {

@@ -1,19 +1,76 @@
 'use client';
 
+import {
+  ComboboxLoadingContext,
+  type ComboboxLoadingOptions,
+  ComboboxLoadingStatus,
+  useComboboxInputRef,
+  useComboboxLoading,
+  useComboboxLoadingContext,
+} from './combobox-loading';
 import { useMessages } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
 import { controlFocus, controlFocusWithin, controlSurface } from '@/lib/control';
 import { listboxClassName, listItemClassName, popupLayerClassName } from '@/lib/popup';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
-import { type ReactNode } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
+
+export type { ComboboxLoadRequest, ComboboxPage } from './combobox-loading';
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string };
 
-export type ComboboxProps = ComboboxPrimitive.Root.Props<unknown, boolean>;
+type LocalSource = { loadItems?: never; debounceMs?: never; resetKey?: never };
+type ManagedProps = 'items' | 'filteredItems' | 'filter' | 'inputValue' | 'defaultInputValue';
 
-function Combobox(props: ComboboxProps) {
-  return <ComboboxPrimitive.Root {...props} />;
+export type ComboboxProps<Item = unknown, Multiple extends boolean | undefined = boolean> =
+  | (ComboboxPrimitive.Root.Props<Item, Multiple> & LocalSource)
+  | (Omit<ComboboxPrimitive.Root.Props<Item, Multiple>, ManagedProps> &
+      ComboboxLoadingOptions<Item> & { [K in ManagedProps]?: never });
+
+function Combobox<Item, Multiple extends boolean | undefined = false>({
+  loadItems,
+  debounceMs = 300,
+  resetKey,
+  ...props
+}: ComboboxProps<Item, Multiple>) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(props.defaultOpen ?? false);
+  const open = props.open ?? uncontrolledOpen;
+  const [search, setSearch] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const state = useComboboxLoading(loadItems, search, !!loadItems && open && !props.disabled, debounceMs, resetKey);
+
+  const asyncProps: Partial<ComboboxPrimitive.Root.Props<Item, Multiple>> = loadItems
+    ? {
+        items: state.items,
+        filter: null,
+        open,
+        onOpenChange: (nextOpen, details) => {
+          props.onOpenChange?.(nextOpen, details);
+          if (details.isCanceled) return;
+          setUncontrolledOpen(nextOpen);
+        },
+        onInputValueChange: (value, details) => {
+          props.onInputValueChange?.(value, details);
+          if (details.isCanceled) return;
+          if (
+            details.reason === 'input-change' ||
+            details.reason === 'input-clear' ||
+            details.reason === 'clear-press'
+          ) {
+            setSearch(value);
+          } else if (details.reason === 'item-press' || details.reason === 'none') {
+            setSearch('');
+          }
+        },
+      }
+    : {};
+
+  return (
+    <ComboboxLoadingContext.Provider value={loadItems ? { ...state, inputRef } : null}>
+      <ComboboxPrimitive.Root {...props} {...asyncProps} />
+    </ComboboxLoadingContext.Provider>
+  );
 }
 
 export type ComboboxInputProps = WithClassName<ComboboxPrimitive.Input.Props> & {
@@ -23,12 +80,14 @@ export type ComboboxInputProps = WithClassName<ComboboxPrimitive.Input.Props> & 
   toggleLabel?: string;
 };
 
-function ComboboxInput({ className, clearLabel, toggleLabel, ...props }: ComboboxInputProps) {
+function ComboboxInput({ className, clearLabel, toggleLabel, ref, ...props }: ComboboxInputProps) {
   const messages = useMessages();
+  const inputRef = useComboboxInputRef(ref);
 
   return (
     <div className="relative" data-slot="combobox-input-group">
       <ComboboxPrimitive.Input
+        ref={inputRef}
         className={cn(controlSurface, controlFocus, 'h-8 w-full pr-16 pl-3', className)}
         {...props}
         data-slot="combobox-input"
@@ -69,18 +128,30 @@ function ComboboxContent({
   align = 'start',
   children,
   empty = <ComboboxEmpty />,
+  onScroll,
   ...props
 }: ComboboxContentProps) {
+  const asyncState = useComboboxLoadingContext();
+
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
         <ComboboxPrimitive.Popup
           className={cn(listboxClassName, 'min-w-(--anchor-width) outline-none', className)}
           {...props}
+          onScroll={(event) => {
+            onScroll?.(event);
+            if (event.defaultPrevented || !asyncState?.enabled || asyncState.loading || asyncState.failed) return;
+            const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+            if (scrollHeight - scrollTop - clientHeight <= 32) asyncState.loadMore();
+          }}
           data-slot="combobox-content"
         >
-          <ComboboxPrimitive.List data-slot="combobox-list">{children}</ComboboxPrimitive.List>
-          {empty}
+          <ComboboxPrimitive.List aria-busy={asyncState?.loading} data-slot="combobox-list">
+            {children}
+          </ComboboxPrimitive.List>
+          {!asyncState?.loading && !asyncState?.failed && !asyncState?.hasMore && empty}
+          <ComboboxLoadingStatus />
         </ComboboxPrimitive.Popup>
       </ComboboxPrimitive.Positioner>
     </ComboboxPrimitive.Portal>
@@ -210,9 +281,11 @@ function ComboboxChip({ className, children, removeLabel, ...props }: ComboboxCh
 
 export type ComboboxChipsInputProps = WithClassName<ComboboxPrimitive.Input.Props>;
 
-function ComboboxChipsInput({ className, ...props }: ComboboxChipsInputProps) {
+function ComboboxChipsInput({ className, ref, ...props }: ComboboxChipsInputProps) {
+  const inputRef = useComboboxInputRef(ref);
   return (
     <ComboboxPrimitive.Input
+      ref={inputRef}
       className={cn(
         'h-6 min-w-16 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
         className

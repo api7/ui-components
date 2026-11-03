@@ -22,6 +22,10 @@ export interface Messages {
     readonly clear: string;
     readonly toggle: string;
     readonly remove: string;
+    readonly loading?: string;
+    readonly error?: string;
+    readonly retry?: string;
+    readonly loadMore?: string;
   };
   readonly select: { readonly clear: string };
   readonly fileUpload?: {
@@ -95,7 +99,7 @@ export interface Messages {
   };
 }
 
-export type ResolvedMessages = Required<Messages>;
+export type ResolvedMessages = { [K in keyof Messages]-?: Required<NonNullable<Messages[K]>> };
 
 export type MessagesOverride = { [K in keyof ResolvedMessages]?: Partial<ResolvedMessages[K]> };
 
@@ -118,7 +122,16 @@ export const enUS: ResolvedMessages = deepFreeze({
   dialog: { close: 'Close' },
   drawer: { close: 'Close' },
   toast: { close: 'Close' },
-  combobox: { empty: 'No results', clear: 'Clear', toggle: 'Show options', remove: 'Remove' },
+  combobox: {
+    empty: 'No results',
+    clear: 'Clear',
+    toggle: 'Show options',
+    remove: 'Remove',
+    loading: 'Loading options',
+    error: 'Could not load options.',
+    retry: 'Retry',
+    loadMore: 'Load more',
+  },
   select: { clear: 'Clear' },
   fileUpload: {
     selectFile: 'Select file',
@@ -193,7 +206,16 @@ export const zhCN: ResolvedMessages = deepFreeze({
   dialog: { close: '关闭' },
   drawer: { close: '关闭' },
   toast: { close: '关闭' },
-  combobox: { empty: '无匹配结果', clear: '清除', toggle: '显示选项', remove: '移除' },
+  combobox: {
+    empty: '无匹配结果',
+    clear: '清除',
+    toggle: '显示选项',
+    remove: '移除',
+    loading: '正在加载选项',
+    error: '无法加载选项。',
+    retry: '重试',
+    loadMore: '加载更多',
+  },
   select: { clear: '清除' },
   fileUpload: {
     selectFile: '选择文件',
