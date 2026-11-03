@@ -1,7 +1,7 @@
 import { FileUpload } from './file-upload';
 import { LabeledField } from '@/components/field/labeled-field';
 import { ConfigProvider } from '@/config/config-provider';
-import { act, useState } from 'react';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
@@ -157,11 +157,11 @@ describe('FileUpload', () => {
     selection.items.add(original);
     selection.items.add(file('two.pem'));
     // A native change event retains lastModified, which the upload driver's file serialization omits.
-    await act(async () => {
-      input().files = selection.files;
-      input().dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    expect(onValueChange.mock.lastCall?.[0].map((file: File) => file.name)).toEqual(['one.pem', 'two.pem']);
+    input().files = selection.files;
+    input().dispatchEvent(new Event('change', { bubbles: true }));
+    await expect
+      .poll(() => onValueChange.mock.lastCall?.[0].map((file: File) => file.name))
+      .toEqual(['one.pem', 'two.pem']);
     expect(onFileReject).not.toHaveBeenCalled();
   });
 
