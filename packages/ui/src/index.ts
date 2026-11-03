@@ -30,6 +30,14 @@ export { Button, buttonVariants, type ButtonProps } from '@/components/button/bu
 export { Calendar, type CalendarProps } from '@/components/calendar/calendar';
 export { Checkbox, type CheckboxProps } from '@/components/checkbox/checkbox';
 export {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+  type CollapsibleProps,
+  type CollapsibleTriggerProps,
+  type CollapsibleContentProps,
+} from '@/components/collapsible/collapsible';
+export {
   DatePicker,
   DateRangePicker,
   type DatePickerProps,
