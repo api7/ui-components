@@ -1,4 +1,4 @@
-import { enUS, resolveMessages, zhCN } from './messages';
+import { type Messages, enUS, resolveMessages, zhCN } from './messages';
 import { describe, expect, it } from 'vitest';
 
 describe('resolveMessages', () => {
@@ -6,6 +6,17 @@ describe('resolveMessages', () => {
     expect(resolveMessages('en-US')).toEqual(enUS);
     expect(resolveMessages('zh-CN')).toEqual(zhCN);
   });
+
+  it.each(['en-US', 'zh-CN'] as const)(
+    'fills the %s breadcrumb label for an existing Messages dictionary',
+    (locale) => {
+      const { breadcrumb, ...existingMessages } = enUS;
+      const messages: Messages = existingMessages;
+      const resolved = resolveMessages(locale, messages);
+      expect(resolved.breadcrumb.label).toBe(locale === 'en-US' ? breadcrumb.label : zhCN.breadcrumb.label);
+      expect(resolved.button).toEqual(messages.button);
+    }
+  );
 
   it('applies partial overrides on top of the locale dictionary', () => {
     const messages = resolveMessages('zh-CN', { numberField: { increment: 'Plus one' } });
