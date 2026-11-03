@@ -1,9 +1,8 @@
-# DataTable console migration
+# DataTable
 
 Import the component and state types from `@api7/ui-components/data-table`.
-These APIs cover [console issue #2750](https://github.com/api7/api7ee-3-console/issues/2750).
-They are additive; unsized, unpinned tables retain natural table layout, and option
-filters still apply immediately by default. The corresponding Storybook examples
+Unsized, unpinned tables use natural table layout. Option filters apply
+immediately by default. The corresponding Storybook examples
 are `PinnedColumns`, `CustomFilterPanel`, `ExpandableRows`, and
 `RepeatedHeadersAndRefresh`.
 
@@ -22,8 +21,8 @@ are `PinnedColumns`, `CustomFilterPanel`, `ExpandableRows`, and
 ```
 
 Pinning uses TanStack v9's logical `start`/`end` regions. `end` is the right edge in
-LTR, matching console `fixed: 'right'`. Start pinning and RTL are additional
-supported cases. Multiple pinned columns follow their array order. Supply
+LTR. In RTL, it is the left edge. Use `start` to pin to the opposite edge.
+Multiple pinned columns follow their array order. Supply
 `defaultColumnPinning` for internal state, or pair `columnPinning` with
 `onColumnPinningChange` when a custom header calls `column.pin(...)`.
 
@@ -68,8 +67,8 @@ the committed column filter, not its pending draft.
 
 `applyOn: 'close'` captures current choices on open, keeps edits local, and calls
 `onColumnFiltersChange` once when a changed draft is dismissed by outside click,
-Escape, the trigger, or `close()`. Escape commits too, matching the legacy console
-close-to-apply contract. Reset changes the draft to `defaultValue` (or clears it)
+Escape, the trigger, or `close()`. Escape also commits the draft.
+Reset changes the draft to `defaultValue` (or clears it)
 and follows the same commit timing. Unchanged choices do not cause a request or
 page reset. Unmounting the filter discards its draft. A controlled update is
 reflected on the next open; an edited draft remains local while the panel is open.
@@ -111,7 +110,7 @@ not tree data.
 
 ## Repeated headers, initial loading, and background refresh
 
-Map the console wrapper explicitly:
+Show the header on the first group and distinguish initial loading from refresh:
 
 ```tsx
 <DataTable
@@ -123,11 +122,11 @@ Map the console wrapper explicitly:
 />
 ```
 
-`showHeader` defaults to `true`. Set it to `false` for later route-conflict groups.
+`showHeader` defaults to `true`. Set it to `false` for subsequent table groups.
 `loading` replaces rows with skeletons. `refreshing` sets `aria-busy` and shows an
 overlay spinner while preserving rows, links, and mounted expanded content;
 `loading` takes precedence if both are true. Keep the last fetched data in the
-console/SWR wrapper during refresh; the table does not cache prior `data` props.
+application during refresh; the table does not cache prior `data` props.
 
 ## Server state and page resets
 
@@ -145,7 +144,7 @@ filtering, or slicing them again.
   sorting={sorting}
   onSortingChange={(next) => {
     setSorting(next);
-    // Preserve the console page's reset policy for server sorting.
+    // Reset to the first page when changing server-side sorting.
     setPagination((previous) => ({ ...previous, pageIndex: 0 }));
   }}
   manualFiltering
@@ -157,17 +156,12 @@ filtering, or slicing them again.
 />
 ```
 
-Convert these states to the existing hook's API fields: zero-based `pageIndex`
+Convert these states to your API's request parameters: zero-based `pageIndex`
 to its page/offset, `pageSize` to its limit, sorting IDs/`desc` to its sort keys,
 and filter values to its label/status parameters. API-specific encoding, search,
-reset-all, permissions, and reload callbacks stay in the console wrapper.
+reset-all, permissions, and reload callbacks stay in the application.
 
 A committed filter change resets pagination to index zero once. A page-size
 change does the same. Sorting resets client pagination; with `manualPagination`,
 the app owns the sorting reset as shown above. If `rowCount` shrinks below the
 current page, the table reports a correction to the last available page.
-
-This addition does not migrate every console call site or change resource APIs.
-After publishing the library version, the console migration can use these APIs.
-Virtualization, selection, tree rows, resizing/reordering controls, and rowSpan
-merging are outside this issue's verified migration requirements.

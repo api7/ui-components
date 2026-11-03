@@ -311,14 +311,14 @@ export const ExpandableRows: Story = {
 
 const labelGroups = [
   { key: 'config', values: ['production', 'staging'] },
-  { key: 'managed-by', values: ['adc', 'console'] },
+  { key: 'managed-by', values: ['automation', 'manual'] },
 ];
 
 function GroupedFilterExample() {
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
   const [sorting, setSorting] = useState<SortingState>([]);
-  // In the console these controlled values become the request parameters for its SWR hook.
+  // The application maps these controlled values to its API request parameters.
   // Fixture rows deliberately stay unchanged here: all three operations belong to the server.
   return (
     <div className="space-y-4">
