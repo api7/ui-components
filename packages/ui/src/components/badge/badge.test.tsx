@@ -147,6 +147,41 @@ describe('Badge', () => {
     }
   });
 
+  it.each(['', ' \t\n'])('falls back to localized removal names for a blank override %j', async (removeLabel) => {
+    const screen = await render(
+      <>
+        <Badge onRemove={() => {}} removeLabel={removeLabel}>
+          Production
+        </Badge>
+        <ConfigProvider locale="zh-CN">
+          <Badge onRemove={() => {}} removeLabel={removeLabel}>
+            <strong>生产环境</strong>
+          </Badge>
+        </ConfigProvider>
+        <ConfigProvider messages={{ badge: { remove: 'Dismiss' } }}>
+          <Badge onRemove={() => {}} removeLabel={removeLabel}>
+            {0}
+          </Badge>
+        </ConfigProvider>
+      </>
+    );
+    for (const name of ['Remove Production', '移除', 'Dismiss 0']) {
+      await expect.element(screen.getByRole('button', { name, exact: true })).toBeInTheDocument();
+    }
+  });
+
+  it('preserves a nonblank removal label including its surrounding whitespace', async () => {
+    const removeLabel = '  Dismiss Production  ';
+    const screen = await render(
+      <Badge onRemove={() => {}} removeLabel={removeLabel}>
+        Production
+      </Badge>
+    );
+    await expect
+      .element(screen.getByRole('button', { name: 'Dismiss Production' }))
+      .toHaveAttribute('aria-label', removeLabel);
+  });
+
   it.each(['light', 'dark'])('keeps removal visible beside truncated text in %s and RTL', async (theme) => {
     setRootTheme(theme);
     const label = 'A long selected label that must truncate without hiding the remove button';

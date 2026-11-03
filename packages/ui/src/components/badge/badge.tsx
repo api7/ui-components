@@ -58,6 +58,7 @@ function Badge({
 }: BadgeProps) {
   const messages = useMessages();
   const label = typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
+  const defaultRemoveLabel = label ? `${messages.badge.remove} ${label}` : messages.badge.remove;
 
   return (
     <span data-color={color} className={cn(badgeVariants({ color }), className)} {...props} data-slot="badge">
@@ -71,7 +72,7 @@ function Badge({
         <button
           type="button"
           disabled={disabled}
-          aria-label={removeLabel ?? (label ? `${messages.badge.remove} ${label}` : messages.badge.remove)}
+          aria-label={removeLabel?.trim() ? removeLabel : defaultRemoveLabel}
           className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none enabled:hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-current disabled:cursor-not-allowed disabled:opacity-50"
           onPointerDown={(event) => event.stopPropagation()}
           onMouseDown={(event) => {
