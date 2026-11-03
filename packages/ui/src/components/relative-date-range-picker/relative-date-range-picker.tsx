@@ -55,7 +55,7 @@ export type RelativeDateRangePickerProps = {
 type End = 'start' | 'end';
 
 // A range of time whose ends can be relative. Each end is `now`, an offset before now (`now-5m`) or a moment, and a range kept this
-// way moves with the clock: the code that asks for the numbers puts the moment of the request in place of now, see `resolveTimeRange`.
+// way moves with the clock: the code that asks for the numbers puts the moment of the request in place of now, see `resolveRelativeDateRange`.
 // The quick ranges only fill the two ends. A choice is applied only when the range it makes can be asked, and the reason is shown
 // when it cannot. The layout and the sizes are those of the library's date range picker.
 export function RelativeDateRangePicker({
