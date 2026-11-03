@@ -184,6 +184,8 @@ Things worth knowing before you build on it:
 
 `Anchor` renders a table of contents as native links and follows the current section while scrolling. Each item has a unique same-document fragment `href`, a `title` (a React node) and optional nested `children`. Give the navigation an `aria-label` or `aria-labelledby`.
 
+The active link uses semibold primary text. The navigation has no vertical track, indicator bar or independent scrollbar; it stays alongside the scrolling page by default.
+
 ```tsx
 import { Anchor } from '@api7/ui-components';
 

@@ -28,7 +28,7 @@ const sections = [
     id: 'configuration',
     title: 'Configuration',
     description: 'Organize related settings into clear sections.',
-    content: 'Nested links reflect the hierarchy of the page. The active marker follows the section in view.',
+    content: 'Nested links reflect the hierarchy of the page. The active link follows the section in view.',
   },
   {
     id: 'preferences',
@@ -58,6 +58,22 @@ function ContentSections() {
       <p className="mt-6 text-sm">{section.content}</p>
     </section>
   ));
+}
+
+function PageScrollExample(args: AnchorProps) {
+  return (
+    <div className="mx-auto w-full max-w-[924px]" data-testid="anchor-example">
+      <header className="sticky top-0 z-10 mb-8 bg-background py-4">
+        <h1 className="text-xl font-semibold">Workspace settings</h1>
+      </header>
+      <div className="grid grid-cols-[200px_minmax(0,1fr)] items-start gap-6">
+        <Anchor {...args} />
+        <div className="flex flex-col gap-6">
+          <ContentSections />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function ScrollContainerExample(args: AnchorProps) {
@@ -99,7 +115,7 @@ function ScrollContainerExample(args: AnchorProps) {
 const meta = {
   title: 'Anchor',
   component: Anchor,
-  args: { items, offsetTop: 0, targetOffset: 64, 'aria-label': 'On this page' },
+  args: { items, offsetTop: 76, targetOffset: 76, 'aria-label': 'On this page' },
   argTypes: {
     offsetTop: { control: 'number', description: 'Sticky navigation offset in pixels.' },
     targetOffset: { control: 'number', description: 'Scroll and active section offset in pixels.' },
@@ -110,7 +126,7 @@ const meta = {
     items: { control: false },
   },
   parameters: { layout: 'padded' },
-  render: (args) => <ScrollContainerExample {...args} />,
+  render: (args) => <PageScrollExample {...args} />,
 } satisfies Meta<typeof Anchor>;
 
 export default meta;
@@ -126,7 +142,8 @@ export const Playground: Story = {
 };
 
 export const ScrollTracking: Story = {
-  args: { scrollBehavior: 'instant' },
+  args: { scrollBehavior: 'instant', offsetTop: 0, targetOffset: 64 },
+  render: (args) => <ScrollContainerExample {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const hash = window.location.hash;
@@ -151,14 +168,7 @@ export const ScrollTracking: Story = {
   },
 };
 
-export const PageScroll: Story = {
-  args: { offsetTop: 24, targetOffset: 24 },
-  render: (args) => (
-    <div className="mx-auto grid max-w-5xl grid-cols-[180px_minmax(0,1fr)] items-start gap-8">
-      <Anchor {...args} />
-      <div className="flex flex-col gap-4">
-        <ContentSections />
-      </div>
-    </div>
-  ),
+export const ScrollContainer: Story = {
+  args: { offsetTop: 0, targetOffset: 64 },
+  render: (args) => <ScrollContainerExample {...args} />,
 };

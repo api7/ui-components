@@ -200,7 +200,10 @@ function Anchor({
             aria-current={activeHref === item.href ? 'location' : undefined}
             data-active={activeHref === item.href ? '' : undefined}
             data-slot="anchor-link"
-            className="relative block rounded-sm py-1.5 pr-3 text-sm break-words text-muted-foreground no-underline outline-none hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring/40 data-active:text-primary-text data-active:before:absolute data-active:before:inset-y-1.5 data-active:before:left-0 data-active:before:w-0.5 data-active:before:bg-primary-text"
+            className={cn(
+              'block rounded-sm pr-3 text-sm leading-[1.8] break-words text-muted-foreground no-underline outline-none hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring/40 data-active:font-semibold data-active:text-primary-text',
+              depth === 0 ? 'py-1' : 'py-0.5'
+            )}
             style={{ paddingLeft: 16 + depth * 16 }}
             onClick={(event) => navigate(event, item)}
           >
@@ -214,7 +217,7 @@ function Anchor({
 
   return (
     <nav
-      className={cn('relative min-w-0 border-l border-border', sticky && 'sticky self-start', className)}
+      className={cn('relative min-w-0', sticky && 'sticky self-start', className)}
       style={{ ...(sticky ? { top: offsetTop } : {}), ...style }}
       {...props}
       data-slot="anchor"
