@@ -164,4 +164,77 @@ describe('Pagination', () => {
     expect(screen.container.textContent).toContain('1-10，共 1,000 条');
     await expect.element(screen.getByRole('combobox', { name: '每页条数' })).toHaveTextContent('10 条/页');
   });
+
+  describe('without a total, for a list read by position', () => {
+    it('shows the page, Previous and Next, and neither the range nor page numbers', async () => {
+      const screen = await render(
+        <Pagination pageIndex={1} pageSize={50} hasNextPage onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
+      );
+      await expect.element(screen.getByText('Page 2', { exact: true })).toBeVisible();
+      await expect.element(screen.getByRole('button', { name: 'Previous page' })).not.toBeDisabled();
+      await expect.element(screen.getByRole('button', { name: 'Next page' })).not.toBeDisabled();
+      expect(screen.container.querySelector('[data-slot="pagination-page"]')).toBeNull();
+      expect(screen.container.querySelector('[data-slot="pagination-ellipsis"]')).toBeNull();
+      expect(screen.container.textContent).not.toContain('Results');
+      expect(screen.container.textContent).not.toContain(' of ');
+    });
+
+    it('disables Previous on the first page', async () => {
+      const screen = await render(
+        <Pagination pageIndex={0} pageSize={50} hasNextPage onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />
+      );
+      await expect.element(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+      await expect.element(screen.getByRole('button', { name: 'Next page' })).not.toBeDisabled();
+    });
+
+    it('disables Next when no page follows', async () => {
+      const screen = await render(
+        <Pagination
+          pageIndex={2}
+          pageSize={50}
+          hasNextPage={false}
+          onPageIndexChange={vi.fn()}
+          onPageSizeChange={vi.fn()}
+        />
+      );
+      await expect.element(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+      await expect.element(screen.getByRole('button', { name: 'Previous page' })).not.toBeDisabled();
+    });
+
+    it('steps one page with Previous and Next, and still changes the page size', async () => {
+      const onPageIndexChange = vi.fn();
+      const onPageSizeChange = vi.fn();
+      const screen = await render(
+        <Pagination
+          pageIndex={1}
+          pageSize={50}
+          hasNextPage
+          onPageIndexChange={onPageIndexChange}
+          onPageSizeChange={onPageSizeChange}
+        />
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
+      expect(onPageIndexChange).toHaveBeenLastCalledWith(2);
+      await userEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+      expect(onPageIndexChange).toHaveBeenLastCalledWith(0);
+      await userEvent.click(screen.getByRole('combobox', { name: 'Rows per page' }));
+      await userEvent.click(page.getByRole('option', { name: '100 / page' }));
+      expect(onPageSizeChange).toHaveBeenCalledWith(100);
+    });
+
+    it('renders even when the page is empty, and says the page in zh-CN', async () => {
+      const screen = await render(
+        <ConfigProvider locale="zh-CN">
+          <Pagination
+            pageIndex={0}
+            pageSize={50}
+            hasNextPage={false}
+            onPageIndexChange={vi.fn()}
+            onPageSizeChange={vi.fn()}
+          />
+        </ConfigProvider>
+      );
+      await expect.element(screen.getByText('第 1 页', { exact: true })).toBeVisible();
+    });
+  });
 });

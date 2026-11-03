@@ -43,10 +43,9 @@ export function getPageItems(pageIndex: number, pageCount: number): Array<number
   return items;
 }
 
-export interface PaginationProps {
+interface PaginationBaseProps {
   pageIndex: number;
   pageSize: number;
-  rowCount: number;
   /** @default [10, 20, 50, 100] */
   pageSizeOptions?: number[];
   onPageIndexChange: (pageIndex: number) => void;
@@ -56,8 +55,68 @@ export interface PaginationProps {
   className?: string;
 }
 
-/** Renders nothing when `rowCount` is 0, matching the legacy footer's `total > 0` guard. */
-export function Pagination({
+/**
+ * A list with a known total: the range, a window of page numbers, Previous and Next, and the page size.
+ * Renders nothing when `rowCount` is 0, matching the legacy footer's `total > 0` guard.
+ */
+export interface PaginationWithTotalProps extends PaginationBaseProps {
+  rowCount: number;
+  hasNextPage?: never;
+}
+
+/**
+ * A list read by position, which has no total and cannot jump to a page. Shows the current page, Previous and Next, and the page
+ * size, and neither the range nor page numbers. `hasNextPage` says whether a page follows the current one. It renders for an empty
+ * page too, so the person can still step back.
+ */
+export interface PaginationByPositionProps extends PaginationBaseProps {
+  hasNextPage: boolean;
+  rowCount?: never;
+}
+
+export type PaginationProps = PaginationWithTotalProps | PaginationByPositionProps;
+
+export function Pagination(props: PaginationProps) {
+  return props.hasNextPage === undefined ? <PaginationWithTotal {...props} /> : <PaginationByPosition {...props} />;
+}
+
+function PaginationByPosition({
+  pageIndex,
+  pageSize,
+  hasNextPage,
+  pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
+  onPageIndexChange,
+  onPageSizeChange,
+  label,
+  className,
+}: PaginationByPositionProps) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const formatter = new Intl.NumberFormat(locale);
+
+  return (
+    <div className={cn('flex h-11 items-center justify-between px-[22px] py-3', className)} data-slot="pagination">
+      <span className="text-sm text-foreground">
+        {messages.pagination.page({ page: formatter.format(pageIndex + 1) })}
+      </span>
+      <nav
+        aria-label={label ?? messages.pagination.label}
+        className="flex items-center gap-1.5"
+        data-slot="pagination-nav"
+      >
+        <PageStepButton
+          direction="previous"
+          disabled={pageIndex <= 0}
+          onClick={() => onPageIndexChange(pageIndex - 1)}
+        />
+        <PageStepButton direction="next" disabled={!hasNextPage} onClick={() => onPageIndexChange(pageIndex + 1)} />
+        <PageSizeSelect pageSize={pageSize} pageSizeOptions={pageSizeOptions} onPageSizeChange={onPageSizeChange} />
+      </nav>
+    </div>
+  );
+}
+
+function PaginationWithTotal({
   pageIndex,
   pageSize,
   rowCount,
@@ -66,7 +125,7 @@ export function Pagination({
   onPageSizeChange,
   label,
   className,
-}: PaginationProps) {
+}: PaginationWithTotalProps) {
   const messages = useMessages();
   const locale = useLocale();
 
@@ -80,12 +139,6 @@ export function Pagination({
   const from = currentPage * pageSize + 1;
   const to = Math.min(rowCount, (currentPage + 1) * pageSize);
   const pageItems = getPageItems(currentPage, pageCount);
-  // A pageSize outside the configured options (e.g. from `defaultPagination`) must still show in
-  // the trigger and the list, or the Select would render blank.
-  const effectivePageSizeOptions = pageSizeOptions.includes(pageSize)
-    ? pageSizeOptions
-    : [...pageSizeOptions, pageSize].sort((a, b) => a - b);
-
   return (
     <div className={cn('flex h-11 items-center justify-between px-[22px] py-3', className)} data-slot="pagination">
       <div>
@@ -103,19 +156,11 @@ export function Pagination({
         className="flex items-center gap-1.5"
         data-slot="pagination-nav"
       >
-        <button
-          type="button"
-          aria-label={messages.pagination.previous}
+        <PageStepButton
+          direction="previous"
           disabled={currentPage <= 0}
           onClick={() => onPageIndexChange(currentPage - 1)}
-          className={cn(
-            'flex size-6 items-center justify-center rounded-sm border border-input outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
-            currentPage <= 0 && 'cursor-not-allowed opacity-50'
-          )}
-          data-slot="pagination-previous"
-        >
-          <ChevronLeft className="size-3.5" />
-        </button>
+        />
         {pageItems.map((item, index) =>
           item === 'ellipsis' ? (
             <span
@@ -143,37 +188,79 @@ export function Pagination({
             </button>
           )
         )}
-        <button
-          type="button"
-          aria-label={messages.pagination.next}
+        <PageStepButton
+          direction="next"
           disabled={currentPage >= pageCount - 1}
           onClick={() => onPageIndexChange(currentPage + 1)}
-          className={cn(
-            'flex size-6 items-center justify-center rounded-sm border border-input outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
-            currentPage >= pageCount - 1 && 'cursor-not-allowed opacity-50'
-          )}
-          data-slot="pagination-next"
-        >
-          <ChevronRight className="size-3.5" />
-        </button>
-        <Select
-          items={pageSizeItems(effectivePageSizeOptions, messages, formatter)}
-          value={String(pageSize)}
-          onValueChange={(value) => onPageSizeChange(Number(value))}
-        >
-          <SelectTrigger size="sm" className="w-[110px]" aria-label={messages.pagination.pageSizeLabel}>
-            <SelectValue className="flex-1 text-center" />
-          </SelectTrigger>
-          <SelectContent>
-            {effectivePageSizeOptions.map((size) => (
-              <SelectItem key={size} value={String(size)}>
-                {messages.pagination.pageSize({ size: formatter.format(size) })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        />
+        <PageSizeSelect pageSize={pageSize} pageSizeOptions={pageSizeOptions} onPageSizeChange={onPageSizeChange} />
       </nav>
     </div>
+  );
+}
+
+function PageStepButton({
+  direction,
+  disabled,
+  onClick,
+}: {
+  direction: 'previous' | 'next';
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const messages = useMessages();
+  const Icon = direction === 'previous' ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      aria-label={messages.pagination[direction]}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        'flex size-6 items-center justify-center rounded-sm border border-input outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+        disabled && 'cursor-not-allowed opacity-50'
+      )}
+      data-slot={`pagination-${direction}`}
+    >
+      <Icon className="size-3.5" />
+    </button>
+  );
+}
+
+function PageSizeSelect({
+  pageSize,
+  pageSizeOptions,
+  onPageSizeChange,
+}: {
+  pageSize: number;
+  pageSizeOptions: number[];
+  onPageSizeChange: (pageSize: number) => void;
+}) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const formatter = new Intl.NumberFormat(locale);
+  // A pageSize outside the configured options (e.g. from `defaultPagination`) must still show in
+  // the trigger and the list, or the Select would render blank.
+  const options = pageSizeOptions.includes(pageSize)
+    ? pageSizeOptions
+    : [...pageSizeOptions, pageSize].sort((a, b) => a - b);
+  return (
+    <Select
+      items={pageSizeItems(options, messages, formatter)}
+      value={String(pageSize)}
+      onValueChange={(value) => onPageSizeChange(Number(value))}
+    >
+      <SelectTrigger size="sm" className="w-[110px]" aria-label={messages.pagination.pageSizeLabel}>
+        <SelectValue className="flex-1 text-center" />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((size) => (
+          <SelectItem key={size} value={String(size)}>
+            {messages.pagination.pageSize({ size: formatter.format(size) })}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
