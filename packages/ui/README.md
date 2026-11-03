@@ -180,6 +180,52 @@ Things worth knowing before you build on it:
 - An indeterminate bar slides a segment along the track. When the user prefers reduced motion it shows the whole track at half opacity instead of a static segment, so it is not read as a partial value. The width of a determinate bar is animated too, and that stops as well.
 - The fill uses the text colour of each tone (`primary-text`, `success-foreground`, `warning-foreground` and `destructive-text`), because those stay 3:1 against the track in both themes, and the plain tone colours do not.
 
+## Collapsible
+
+`Collapsible` groups a disclosure trigger and its content. Use `defaultOpen` for local state, or `open` and `onOpenChange` to control it. The root also works without a trigger when another control owns its state.
+
+```tsx
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@api7/ui-components';
+
+<Collapsible defaultOpen>
+  <CollapsibleTrigger>Additional details</CollapsibleTrigger>
+  <CollapsibleContent>
+    <div className="pt-3">More information about this item.</div>
+  </CollapsibleContent>
+</Collapsible>;
+```
+
+`CollapsibleTrigger` renders a button with an automatically rotating chevron. It supports Enter and Space, exposes `aria-expanded` and `aria-controls`, and accepts `render={<Button variant="outline" />}` to compose with a button. `disabled` on the root or trigger prevents interaction. The root has no border or padding so it can fit within a navigation group, card or form.
+
+`CollapsibleContent` unmounts after closing by default. Set `keepMounted` on it to retain local state and uncontrolled form inputs while closed; hidden content is excluded from keyboard navigation. Put spacing on a child of the content, as in the example, so it collapses fully. The height and opacity transitions respect reduced motion. All parts accept native props, refs, `render` and a string `className`.
+
+## Accordion
+
+`Accordion` groups collapsible sections in bordered cards, with 12px between items, 8px corners, 14px titles and a muted background on expanded triggers. Each `AccordionItem` has a stable `value`. The root's `defaultValue` or controlled `value` is an array of expanded item values, even when only one item can open. Use `multiple` to allow independent expansion of several items and `onValueChange` to receive the new array.
+
+```tsx
+import { Accordion, AccordionContent, AccordionHeader, AccordionItem, AccordionTrigger } from '@api7/ui-components';
+
+<Accordion multiple defaultValue={['general']} keepMounted>
+  <AccordionItem value="general">
+    <AccordionHeader>
+      <AccordionTrigger>General settings</AccordionTrigger>
+    </AccordionHeader>
+    <AccordionContent>Workspace preferences.</AccordionContent>
+  </AccordionItem>
+  <AccordionItem value="notifications">
+    <AccordionHeader>
+      <AccordionTrigger>Notifications</AccordionTrigger>
+    </AccordionHeader>
+    <AccordionContent>Notification preferences.</AccordionContent>
+  </AccordionItem>
+</Accordion>;
+```
+
+`AccordionHeader` renders an `h3`; use `render={<h2 />}` or another heading level to fit the surrounding document. Each trigger is a native button, and its panel is a region labelled by that trigger. Tab moves between enabled controls, and Enter or Space toggles the focused trigger. Use `disabled` on the root or an item to prevent interaction. Put any adjacent action button beside the header, outside the heading and disclosure button.
+
+Panels unmount after closing by default. `keepMounted` on the root preserves all panel contents; `AccordionContent` can override it for one panel. `hiddenUntilFound` on either content component, or the accordion root, keeps closed content mounted for browser find-in-page and reveals a matching panel in supporting browsers. All parts forward native props, refs and `render`. A string `className` styles the corresponding element; `AccordionContent` also takes `contentClassName` for its inner padding wrapper. Height and opacity transitions, and the trigger chevrons, respect reduced motion.
+
 ## Forms
 
 `@api7/ui-components/form` wraps TanStack Form. `useAppForm` returns a form whose `AppField` hands you ready made fields: `TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `DatePickerField`, `DateRangePickerField`, `CheckboxField`, `SwitchField` and `RadioGroupField`:

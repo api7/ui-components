@@ -1,6 +1,18 @@
 export { ConfigProvider, useLocale, useMessages, type ConfigProviderProps } from '@/config/config-provider';
 export type { Locale, Messages, MessagesOverride } from '@/config/messages';
 export {
+  Accordion,
+  AccordionItem,
+  AccordionHeader,
+  AccordionTrigger,
+  AccordionContent,
+  type AccordionProps,
+  type AccordionItemProps,
+  type AccordionHeaderProps,
+  type AccordionTriggerProps,
+  type AccordionContentProps,
+} from '@/components/accordion/accordion';
+export {
   Alert,
   AlertDescription,
   AlertTitle,
@@ -14,6 +26,14 @@ export { Badge, badgeVariants, type BadgeColor, type BadgeProps } from '@/compon
 export { Button, buttonVariants, type ButtonProps } from '@/components/button/button';
 export { Calendar, type CalendarProps } from '@/components/calendar/calendar';
 export { Checkbox, type CheckboxProps } from '@/components/checkbox/checkbox';
+export {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+  type CollapsibleProps,
+  type CollapsibleTriggerProps,
+  type CollapsibleContentProps,
+} from '@/components/collapsible/collapsible';
 export {
   DatePicker,
   DateRangePicker,
