@@ -180,6 +180,38 @@ Things worth knowing before you build on it:
 - An indeterminate bar slides a segment along the track. When the user prefers reduced motion it shows the whole track at half opacity instead of a static segment, so it is not read as a partial value. The width of a determinate bar is animated too, and that stops as well.
 - The fill uses the text colour of each tone (`primary-text`, `success-foreground`, `warning-foreground` and `destructive-text`), because those stay 3:1 against the track in both themes, and the plain tone colours do not.
 
+## Anchor navigation
+
+`Anchor` renders a table of contents as native links and follows the current section while scrolling. Each item has a unique same-document fragment `href`, a `title` (a React node) and optional nested `children`. Give the navigation an `aria-label` or `aria-labelledby`.
+
+```tsx
+import { Anchor } from '@api7/ui-components';
+
+<div className="grid grid-cols-[180px_minmax(0,1fr)] items-start gap-8">
+  <Anchor
+    aria-label="On this page"
+    offsetTop={64}
+    targetOffset={80}
+    items={[
+      { href: '#overview', title: 'Overview' },
+      { href: '#settings', title: 'Settings', children: [{ href: '#notifications', title: 'Notifications' }] },
+    ]}
+  />
+  <main>
+    <section id="overview">Overview content</section>
+    <section id="settings">Settings content</section>
+    <section id="notifications">Notification preferences</section>
+  </main>
+</div>;
+```
+
+- Scrolling defaults to the window. For a scrollable element, pass `getContainer={() => scrollRef.current}`. Targets must be inside that container. Its border is excluded when calculating offsets.
+- `sticky` defaults to `true`; `offsetTop` sets its CSS sticky offset in pixels, and `targetOffset` sets the scroll destination and active section threshold. `targetOffset` defaults to `offsetTop`, which defaults to zero. Sticky positioning is limited by the navigation's containing block, so keep it alongside the full content column, as above.
+- Clicks scroll smoothly without changing the URL or adding history entries. Set `scrollBehavior="instant"` for immediate scrolling or `updateHash` to add a fragment history entry on navigation. Reduced motion always uses instant scrolling. Modified clicks retain native browser behavior.
+- The first visible target is active before scrolling reaches it. The last target becomes active at the bottom, even if its section is short. Missing and hidden targets are skipped; changes to the items or document layout refresh the active section. `onActiveChange(href)` reports changes, including an empty string when no target remains.
+- Links remain keyboard accessible, use `aria-current="location"` for the active section, and move focus to the destination after navigation. `onNavigate(event, item)` can cancel a jump with `event.preventDefault()`.
+- The root accepts native `nav` props, including `ref`, `className` and `style`. Use the `anchor`, `anchor-list` and `anchor-link` data slots for more specific overrides. Width and surrounding layout belong to the application.
+
 ## Forms
 
 `@api7/ui-components/form` wraps TanStack Form. `useAppForm` returns a form whose `AppField` hands you ready made fields: `TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `DatePickerField`, `DateRangePickerField`, `CheckboxField`, `SwitchField` and `RadioGroupField`:

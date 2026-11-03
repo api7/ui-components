@@ -1,5 +1,6 @@
 export { ConfigProvider, useLocale, useMessages, type ConfigProviderProps } from '@/config/config-provider';
 export type { Locale, Messages, MessagesOverride } from '@/config/messages';
+export { Anchor, type AnchorItem, type AnchorProps } from '@/components/anchor/anchor';
 export {
   Alert,
   AlertDescription,
