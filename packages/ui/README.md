@@ -189,9 +189,10 @@ The active link uses semibold primary text. The navigation has no vertical track
 ```tsx
 import { Anchor } from '@api7/ui-components';
 
-<div className="grid grid-cols-[180px_minmax(0,1fr)] items-start gap-8">
+<div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[200px_minmax(0,1fr)]">
   <Anchor
     aria-label="On this page"
+    className="static md:sticky"
     offsetTop={64}
     targetOffset={80}
     items={[
@@ -199,7 +200,7 @@ import { Anchor } from '@api7/ui-components';
       { href: '#settings', title: 'Settings', children: [{ href: '#notifications', title: 'Notifications' }] },
     ]}
   />
-  <main>
+  <main className="min-w-0 break-words">
     <section id="overview">Overview content</section>
     <section id="settings">Settings content</section>
     <section id="notifications">Notification preferences</section>
@@ -208,8 +209,10 @@ import { Anchor } from '@api7/ui-components';
 ```
 
 - Scrolling defaults to the window. For a scrollable element, pass `getContainer={() => scrollRef.current}`. Targets must be inside that container. Its border is excluded when calculating offsets.
+- Keep `items` and `getContainer` stable across unrelated renders, using a module-level array or `useMemo` for items and `useCallback` for the container getter. Changes to these props rebuild the scroll observers. `onActiveChange` can be an inline callback; its identity does not rebuild observers.
 - `sticky` defaults to `true`; `offsetTop` sets its CSS sticky offset in pixels, and `targetOffset` sets the scroll destination and active section threshold. `targetOffset` defaults to `offsetTop`, which defaults to zero. Sticky positioning is limited by the navigation's containing block, so keep it alongside the full content column, as above.
 - Clicks scroll smoothly without changing the URL or adding history entries. Set `scrollBehavior="instant"` for immediate scrolling or `updateHash` to add a fragment history entry on navigation. Reduced motion always uses instant scrolling. Modified clicks retain native browser behavior.
+- The clicked link stays active during smooth navigation. Scroll tracking resumes when the animation ends or the user interrupts it with a pointer, touch, wheel or scrolling key.
 - The first visible target is active before scrolling reaches it. The last target becomes active at the bottom, even if its section is short. Missing and hidden targets are skipped; changes to the items or document layout refresh the active section. `onActiveChange(href)` reports changes, including an empty string when no target remains.
 - Links remain keyboard accessible, use `aria-current="location"` for the active section, and move focus to the destination after navigation. `onNavigate(event, item)` can cancel a jump with `event.preventDefault()`.
 - The root accepts native `nav` props, including `ref`, `className` and `style`. Use the `anchor`, `anchor-list` and `anchor-link` data slots for more specific overrides. Width and surrounding layout belong to the application.

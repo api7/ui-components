@@ -1,6 +1,6 @@
 import { Anchor } from './anchor';
 import type { AnchorProps } from './anchor';
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
@@ -12,15 +12,10 @@ const items = [
 
 function Example(props: Partial<AnchorProps>) {
   const container = useRef<HTMLDivElement>(null);
+  const getContainer = useCallback(() => container.current, []);
   return (
     <div>
-      <Anchor
-        items={items}
-        getContainer={() => container.current}
-        scrollBehavior="instant"
-        aria-label="Contents"
-        {...props}
-      />
+      <Anchor items={items} getContainer={getContainer} scrollBehavior="instant" aria-label="Contents" {...props} />
       <div ref={container} data-testid="scroll-area" style={{ height: 240, overflow: 'auto', border: '3px solid' }}>
         <div style={{ paddingTop: 40 }}>
           <section id="overview" style={{ height: 320 }}>
@@ -184,11 +179,99 @@ describe('Anchor', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 360, behavior: 'instant' });
   });
 
-  it('finishes smooth navigation at the target offset', async () => {
-    const screen = await render(<Example scrollBehavior="smooth" targetOffset={24} />);
+  it('keeps the clicked link active throughout smooth navigation and resumes tracking afterwards', async () => {
+    const onActiveChange = vi.fn();
+    const screen = await render(<Example scrollBehavior="smooth" targetOffset={24} onActiveChange={onActiveChange} />);
+    const container = screen.getByTestId('scroll-area').element();
+    await expect.element(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
+    onActiveChange.mockClear();
     await userEvent.click(screen.getByRole('link', { name: 'Details' }));
-    await expect.poll(() => screen.getByTestId('scroll-area').element().scrollTop).toBeCloseTo(336, 0);
+    await expect.poll(() => container.scrollTop).toBeCloseTo(336, 0);
     await expect.element(screen.getByRole('link', { name: 'Details' })).toHaveAttribute('aria-current', 'location');
+    expect(onActiveChange.mock.calls.map(([href]) => href)).toEqual(['#details']);
+    container.scrollTo({ top: 0, behavior: 'instant' });
+    await expect.element(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
+  });
+
+  it('uses the latest callback without rebuilding observers when the parent rerenders', async () => {
+    const firstCallback = vi.fn();
+    const secondCallback = vi.fn();
+    const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect');
+    const screen = await render(<Example onActiveChange={(href) => firstCallback(href)} />);
+    await expect.element(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
+    disconnect.mockClear();
+    await screen.rerender(<Example onActiveChange={(href) => secondCallback(href)} />);
+    expect(disconnect).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('link', { name: 'Details' }));
+    expect(secondCallback).toHaveBeenCalledWith('#details');
+    expect(firstCallback).toHaveBeenCalledTimes(1);
+  });
+
+  it('resumes tracking when scrollend is unavailable', async () => {
+    const screen = await render(<Example scrollBehavior="smooth" targetOffset={24} />);
+    const container = screen.getByTestId('scroll-area').element();
+    const hideScrollEnd = (event: Event) => event.stopImmediatePropagation();
+    container.addEventListener('scrollend', hideScrollEnd, true);
+    try {
+      await userEvent.click(screen.getByRole('link', { name: 'Details' }));
+      await expect.poll(() => container.scrollTop).toBeCloseTo(336, 0);
+      container.scrollTo({ top: 0, behavior: 'instant' });
+      await expect.element(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
+    } finally {
+      container.removeEventListener('scrollend', hideScrollEnd, true);
+    }
+  });
+
+  it.each(['wheel', 'touchstart', 'pointerdown', 'keydown'])(
+    'resumes tracking when %s interrupts smooth navigation',
+    async (type) => {
+      const screen = await render(<Example scrollBehavior="smooth" targetOffset={24} />);
+      const container = screen.getByTestId('scroll-area').element();
+      await userEvent.click(screen.getByRole('link', { name: 'Details' }));
+      container.dispatchEvent(type === 'keydown' ? new KeyboardEvent(type, { key: 'Home' }) : new Event(type));
+      container.scrollTo({ top: 0, behavior: 'instant' });
+      await expect.element(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
+      container.scrollTo({ top: 336, behavior: 'instant' });
+      await expect.element(screen.getByRole('link', { name: 'Details' })).toHaveAttribute('aria-current', 'location');
+    }
+  );
+
+  it('replaces a pending destination when another link is clicked', async () => {
+    const onActiveChange = vi.fn();
+    const screen = await render(<Example scrollBehavior="smooth" onActiveChange={onActiveChange} />);
+    const container = screen.getByTestId('scroll-area').element();
+    await expect.element(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
+    onActiveChange.mockClear();
+    await userEvent.click(screen.getByRole('link', { name: 'Details' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Finish' }));
+    await expect.poll(() => container.scrollTop).toBeCloseTo(container.scrollHeight - container.clientHeight, 0);
+    await expect.element(screen.getByRole('link', { name: 'Finish' })).toHaveAttribute('aria-current', 'location');
+    expect(onActiveChange.mock.calls.map(([href]) => href)).toEqual(['#details', '#finish']);
+  });
+
+  it('clears pending navigation when its target disappears', async () => {
+    const screen = await render(<Example scrollBehavior="smooth" />);
+    await userEvent.click(screen.getByRole('link', { name: 'Details' }));
+    document.getElementById('details')!.hidden = true;
+    await expect.element(screen.getByRole('link', { name: 'Details' })).not.toHaveAttribute('aria-current');
+    const container = screen.getByTestId('scroll-area').element();
+    container.scrollTo({ top: 0, behavior: 'instant' });
+    await expect.element(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
+  });
+
+  it('does not keep tracking or notify after unmounting during smooth navigation', async () => {
+    const onActiveChange = vi.fn();
+    const screen = await render(<Example scrollBehavior="smooth" onActiveChange={onActiveChange} />);
+    await userEvent.click(screen.getByRole('link', { name: 'Details' }));
+    const container = screen.getByTestId('scroll-area').element();
+    const target = document.getElementById('details')!;
+    await screen.unmount();
+    onActiveChange.mockClear();
+    container.dispatchEvent(new Event('scroll'));
+    container.dispatchEvent(new Event('scrollend'));
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(onActiveChange).not.toHaveBeenCalled();
+    expect(target).not.toHaveAttribute('tabindex');
   });
 
   it('refreshes changed items and clears temporary focus attributes on unmount', async () => {
@@ -235,25 +318,39 @@ describe('Anchor', () => {
     expect(screen.container.querySelectorAll('a')).toHaveLength(0);
   });
 
-  it('scrolls the document using window coordinates', async () => {
-    const screen = await render(
-      <div>
-        <Anchor items={items} sticky={false} targetOffset={48} scrollBehavior="instant" aria-label="Page contents" />
-        <section id="overview" style={{ height: 1000 }}>
-          Overview content
-        </section>
-        <section id="details" style={{ height: 1000 }}>
-          Details content
-        </section>
-        <section id="finish" style={{ height: 1000 }}>
-          Finish content
-        </section>
-      </div>
-    );
-    await userEvent.click(screen.getByRole('link', { name: 'Details' }));
-    await expect.poll(() => document.getElementById('details')!.getBoundingClientRect().top).toBeCloseTo(48, 0);
-    await expect.element(screen.getByRole('link', { name: 'Details' })).toHaveAttribute('aria-current', 'location');
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    await expect.element(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
-  });
+  it.each(['instant', 'smooth'] as const)(
+    'scrolls the document using window coordinates with %s behavior',
+    async (scrollBehavior) => {
+      const onActiveChange = vi.fn();
+      const screen = await render(
+        <div>
+          <Anchor
+            items={items}
+            sticky={false}
+            targetOffset={48}
+            scrollBehavior={scrollBehavior}
+            onActiveChange={onActiveChange}
+            aria-label="Page contents"
+          />
+          <section id="overview" style={{ height: 1000 }}>
+            Overview content
+          </section>
+          <section id="details" style={{ height: 1000 }}>
+            Details content
+          </section>
+          <section id="finish" style={{ height: 1000 }}>
+            Finish content
+          </section>
+        </div>
+      );
+      await expect.element(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
+      onActiveChange.mockClear();
+      await userEvent.click(screen.getByRole('link', { name: 'Details' }));
+      await expect.poll(() => document.getElementById('details')!.getBoundingClientRect().top).toBeCloseTo(48, 0);
+      await expect.element(screen.getByRole('link', { name: 'Details' })).toHaveAttribute('aria-current', 'location');
+      expect(onActiveChange.mock.calls.map(([href]) => href)).toEqual(['#details']);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      await expect.element(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'location');
+    }
+  );
 });

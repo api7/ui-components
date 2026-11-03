@@ -12,8 +12,9 @@ export interface AnchorItem {
 }
 
 export type AnchorProps = Omit<ComponentProps<'nav'>, 'children'> & {
+  /** Keep the array identity stable when the items have not changed. */
   items: readonly AnchorItem[];
-  /** The scrolling element. Defaults to the window. */
+  /** The scrolling element. Defaults to the window. Memoize the callback to avoid rebuilding observers. */
   getContainer?: () => HTMLElement | Window | null;
   /** Keeps the navigation sticky within its containing block. Defaults to true. */
   sticky?: boolean;
@@ -65,6 +66,45 @@ function getScrollPosition(container: HTMLElement | Window) {
   };
 }
 
+function trackScroll(container: HTMLElement | Window, onFinish: () => void) {
+  let timeout: ReturnType<typeof setTimeout>;
+  const scrollEndTarget = container instanceof HTMLElement ? container : document;
+  const cleanup = () => {
+    clearTimeout(timeout);
+    container.removeEventListener('scroll', onScroll);
+    scrollEndTarget.removeEventListener('scrollend', finish);
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      container.removeEventListener(type, interrupt);
+    }
+  };
+  const finish = (event?: Event) => {
+    if (event && event.target !== scrollEndTarget) return;
+    cleanup();
+    onFinish();
+  };
+  const onScroll = () => {
+    clearTimeout(timeout);
+    // Some browsers do not emit scrollend.
+    timeout = setTimeout(finish, 200);
+  };
+  const interrupt = (event: Event) => {
+    if (
+      event instanceof KeyboardEvent &&
+      !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)
+    )
+      return;
+    container.scrollTo({ top: getScrollPosition(container).scrollTop, behavior: 'instant' });
+    finish();
+  };
+  container.addEventListener('scroll', onScroll, { passive: true });
+  scrollEndTarget.addEventListener('scrollend', finish);
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    container.addEventListener(type, interrupt, { passive: true });
+  }
+  onScroll();
+  return cleanup;
+}
+
 function Anchor({
   items,
   getContainer,
@@ -82,17 +122,30 @@ function Anchor({
   const links = useMemo(() => flattenItems(items), [items]);
   const [activeHref, setActiveHref] = useState('');
   const activeRef = useRef('');
+  const onActiveChangeRef = useRef(onActiveChange);
+  useEffect(() => {
+    onActiveChangeRef.current = onActiveChange;
+  }, [onActiveChange]);
+  const scheduleUpdateRef = useRef<(() => void) | undefined>(undefined);
+  const scrollingToRef = useRef<{ container: HTMLElement | Window; href: string; cleanup: () => void } | null>(null);
+  const clearScrollTracking = useCallback(() => {
+    scrollingToRef.current?.cleanup();
+    scrollingToRef.current = null;
+  }, []);
   const restoreFocusTarget = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => restoreFocusTarget.current?.(), []);
-  const changeActive = useCallback(
-    (href: string) => {
-      if (href === activeRef.current) return;
-      activeRef.current = href;
-      setActiveHref(href);
-      onActiveChange?.(href);
+  useEffect(
+    () => () => {
+      restoreFocusTarget.current?.();
+      clearScrollTracking();
     },
-    [onActiveChange]
+    [clearScrollTracking]
   );
+  const changeActive = useCallback((href: string) => {
+    if (href === activeRef.current) return;
+    activeRef.current = href;
+    setActiveHref(href);
+    onActiveChangeRef.current?.(href);
+  }, []);
 
   useEffect(() => {
     const container = getContainer ? getContainer() : window;
@@ -100,6 +153,16 @@ function Anchor({
     let frame = 0;
     const update = () => {
       frame = 0;
+      const scrollingTo = scrollingToRef.current;
+      if (scrollingTo) {
+        if (
+          scrollingTo.container === container &&
+          links.some((item) => item.href === scrollingTo.href) &&
+          getTarget(scrollingTo.href, container)
+        )
+          return;
+        clearScrollTracking();
+      }
       const position = getScrollPosition(container);
       const targets = links.flatMap((item) => {
         const target = getTarget(item.href, container);
@@ -118,6 +181,7 @@ function Anchor({
     const scheduleUpdate = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    scheduleUpdateRef.current = scheduleUpdate;
     const root = container instanceof HTMLElement ? container : document.body;
     const resizeObserver = new ResizeObserver(scheduleUpdate);
     const observeTargets = () => {
@@ -143,13 +207,14 @@ function Anchor({
     window.addEventListener('resize', scheduleUpdate);
     scheduleUpdate();
     return () => {
+      scheduleUpdateRef.current = undefined;
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       mutationObserver.disconnect();
       container.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleUpdate);
     };
-  }, [links, getContainer, targetOffset, changeActive]);
+  }, [links, getContainer, targetOffset, changeActive, clearScrollTracking]);
 
   const navigate = (event: MouseEvent<HTMLAnchorElement>, item: AnchorItem) => {
     onNavigate?.(event, item);
@@ -172,6 +237,18 @@ function Anchor({
     const position = getScrollPosition(container);
     const top = target.getBoundingClientRect().top - position.top + position.scrollTop - targetOffset;
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : scrollBehavior;
+    clearScrollTracking();
+    const destination = Math.max(0, Math.min(top, position.scrollHeight - position.height));
+    if (behavior !== 'instant' && Math.abs(destination - position.scrollTop) > 1) {
+      scrollingToRef.current = {
+        container,
+        href: item.href,
+        cleanup: trackScroll(container, () => {
+          scrollingToRef.current = null;
+          scheduleUpdateRef.current?.();
+        }),
+      };
+    }
     restoreFocusTarget.current?.();
     if (!target.hasAttribute('tabindex')) {
       target.setAttribute('tabindex', '-1');
@@ -186,6 +263,7 @@ function Anchor({
     target.focus({ preventScroll: true });
     container.scrollTo({ top, behavior });
     changeActive(item.href);
+    scheduleUpdateRef.current?.();
     if (updateHash && window.location.hash !== item.href) {
       window.history.pushState(window.history.state, '', item.href);
     }

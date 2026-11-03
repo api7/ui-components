@@ -1,7 +1,7 @@
 import { Anchor } from '@api7/ui-components';
 import type { AnchorItem, AnchorProps } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const items: AnchorItem[] = [
@@ -52,7 +52,11 @@ const sections = [
 
 function ContentSections() {
   return sections.map((section) => (
-    <section key={section.id} id={section.id} className="min-h-64 rounded-lg border border-border bg-card p-6">
+    <section
+      key={section.id}
+      id={section.id}
+      className="min-h-64 min-w-0 rounded-lg border border-border bg-card p-4 break-words sm:p-6"
+    >
       <h2 className="text-lg font-semibold">{section.title}</h2>
       <p className="mt-2 text-sm text-muted-foreground">{section.description}</p>
       <p className="mt-6 text-sm">{section.content}</p>
@@ -63,12 +67,12 @@ function ContentSections() {
 function PageScrollExample(args: AnchorProps) {
   return (
     <div className="mx-auto w-full max-w-[924px]" data-testid="anchor-example">
-      <header className="sticky top-0 z-10 mb-8 bg-background py-4">
+      <header className="top-0 z-10 mb-8 bg-background py-4 md:sticky">
         <h1 className="text-xl font-semibold">Workspace settings</h1>
       </header>
-      <div className="grid grid-cols-[200px_minmax(0,1fr)] items-start gap-6">
-        <Anchor {...args} />
-        <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[200px_minmax(0,1fr)]">
+        <Anchor {...args} className={args.sticky === false ? undefined : 'static md:sticky'} />
+        <div className="flex min-w-0 flex-col gap-6">
           <ContentSections />
         </div>
       </div>
@@ -78,18 +82,19 @@ function PageScrollExample(args: AnchorProps) {
 
 function ScrollContainerExample(args: AnchorProps) {
   const container = useRef<HTMLDivElement>(null);
+  const getContainer = useCallback(() => container.current, []);
   return (
     <div className="w-full max-w-5xl" data-testid="anchor-example">
       <header className="mb-6">
         <h1 className="text-xl font-semibold">Workspace settings</h1>
         <p className="mt-2 text-sm text-muted-foreground">Jump to a section or scroll to explore the page.</p>
       </header>
-      <div className="grid grid-cols-[180px_minmax(0,1fr)] items-start gap-8">
+      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[180px_minmax(0,1fr)]">
         <div>
           <p id="contents-label" className="mb-3 text-sm font-semibold">
             On this page
           </p>
-          <Anchor {...args} aria-labelledby="contents-label" getContainer={() => container.current} />
+          <Anchor {...args} aria-labelledby="contents-label" getContainer={getContainer} />
         </div>
         <div
           ref={container}
