@@ -23,15 +23,15 @@ const meta = {
     <Breadcrumb {...args}>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#gateway">Gateway</BreadcrumbLink>
+          <BreadcrumbLink href="#docs">Docs</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="#services">Services</BreadcrumbLink>
+          <BreadcrumbLink href="#components">Components</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>Payment API</BreadcrumbPage>
+          <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -46,8 +46,8 @@ export const Playground: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('navigation')).toHaveAccessibleName('Breadcrumb');
     await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
-    await expect(canvas.getByRole('link', { name: 'Services' })).toHaveAttribute('href', '#services');
-    await expect(canvas.getByText('Payment API')).toHaveAttribute('aria-current', 'page');
+    await expect(canvas.getByRole('link', { name: 'Components' })).toHaveAttribute('href', '#components');
+    await expect(canvas.getByText('Breadcrumb')).toHaveAttribute('aria-current', 'page');
   },
 };
 
@@ -59,15 +59,15 @@ export const Variants: Story = {
         <Breadcrumb aria-label="Default breadcrumb">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#gateway">Gateway</BreadcrumbLink>
+              <BreadcrumbLink href="#docs">Docs</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbLink href="#services">Services</BreadcrumbLink>
+              <BreadcrumbLink href="#components">Components</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>Payment API</BreadcrumbPage>
+              <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -83,11 +83,11 @@ export const Variants: Story = {
             </BreadcrumbItem>
             <BreadcrumbSeparator>/</BreadcrumbSeparator>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#gateway-groups">Gateway groups</BreadcrumbLink>
+              <BreadcrumbLink href="#guides">Guides</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator>/</BreadcrumbSeparator>
             <BreadcrumbItem>
-              <BreadcrumbPage>Production</BreadcrumbPage>
+              <BreadcrumbPage>Getting started</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -97,12 +97,12 @@ export const Variants: Story = {
         <Breadcrumb aria-label="Loading breadcrumb" aria-busy="true">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#services">Services</BreadcrumbLink>
+              <BreadcrumbLink href="#components">Components</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <Skeleton className="h-5 w-24" aria-hidden="true" />
-              <BreadcrumbPage className="sr-only">Loading service name</BreadcrumbPage>
+              <BreadcrumbPage className="sr-only">Loading component name</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -112,11 +112,11 @@ export const Variants: Story = {
         <Breadcrumb aria-label="Long breadcrumb" className="w-64 max-w-full">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#services">Services</BreadcrumbLink>
+              <BreadcrumbLink href="#components">Components</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>production-payment-service-with-a-long-resource-name</BreadcrumbPage>
+              <BreadcrumbPage>documentation-component-with-a-long-example-name</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -127,15 +127,15 @@ export const Variants: Story = {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#gateway">网关</BreadcrumbLink>
+                <BreadcrumbLink href="#docs">文档</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink href="#services">服务</BreadcrumbLink>
+                <BreadcrumbLink href="#components">组件</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>支付服务</BreadcrumbPage>
+                <BreadcrumbPage>面包屑</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
