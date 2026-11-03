@@ -43,7 +43,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import { Fragment, useEffect, useId, useState } from 'react';
 
@@ -316,12 +316,18 @@ function DataTable<TData extends RowData>({
       position: 'sticky',
       [side === 'start' ? 'insetInlineStart' : 'insetInlineEnd']: offset,
       zIndex: 1,
-      boxShadow: shadow ? `${shadowDirection * 5}px 0 6px -5px var(--color-foreground)` : undefined,
-    };
+      '--data-table-shadow': shadow
+        ? `inset ${shadowDirection * 10}px 0 8px -8px color-mix(in srgb, var(--color-foreground) 7%, transparent)`
+        : 'none',
+      '--data-table-shadow-start': side === 'start' ? '100%' : '-30px',
+    } as CSSProperties;
   };
   const cellClass = (column: Column<DataTableFeatures, TData>, header = false) =>
     cn(
       sized && '[overflow-wrap:anywhere]',
+      // A separate strip joins the row edges without the rounded gaps of a shadow on each cell.
+      column.getIsPinned() &&
+        "after:pointer-events-none after:absolute after:top-0 after:-bottom-px after:start-[var(--data-table-shadow-start)] after:w-[30px] after:shadow-[var(--data-table-shadow)] after:content-['']",
       column.getIsPinned() && !header && 'bg-background group-hover/row:bg-muted',
       column.columnDef.meta?.className
     );
@@ -338,6 +344,7 @@ function DataTable<TData extends RowData>({
         <Table
           ref={tableRef}
           containerRef={containerRef}
+          containerClassName={refreshing && !loading ? 'opacity-30' : undefined}
           className={
             sized ? 'table-fixed border-separate border-spacing-0 [&_tr>*]:border-b [&_tr>*]:border-border' : undefined
           }
@@ -420,22 +427,24 @@ function DataTable<TData extends RowData>({
                   <Fragment key={row.id}>
                     <TableRow>
                       {renderExpandedRow && (
-                        <TableCell className="w-12 px-2">
+                        <TableCell className="w-12 px-3">
                           {row.getCanExpand() && (
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="size-8"
+                              className="flex size-6"
                               aria-label={isExpanded ? messages.dataTable.collapseRow : messages.dataTable.expandRow}
                               aria-expanded={isExpanded}
                               aria-controls={isExpanded ? detailId : undefined}
                               onClick={row.getToggleExpandedHandler()}
                             >
-                              {isExpanded ? (
-                                <ChevronDown aria-hidden="true" />
-                              ) : (
-                                <ChevronRight aria-hidden="true" className="rtl:rotate-180" />
-                              )}
+                              <span className="flex size-4 items-center justify-center rounded-sm border border-input bg-background text-muted-foreground">
+                                {isExpanded ? (
+                                  <Minus aria-hidden="true" className="size-3" />
+                                ) : (
+                                  <Plus aria-hidden="true" className="size-3" />
+                                )}
+                              </span>
                             </Button>
                           )}
                         </TableCell>
@@ -448,7 +457,9 @@ function DataTable<TData extends RowData>({
                     </TableRow>
                     {isExpanded && (
                       <TableRow id={detailId}>
-                        <TableCell colSpan={columnCount}>{renderExpandedRow?.(row)}</TableCell>
+                        <TableCell colSpan={columnCount} className="bg-foreground/[0.02]">
+                          {renderExpandedRow?.(row)}
+                        </TableCell>
                       </TableRow>
                     )}
                   </Fragment>
@@ -459,10 +470,10 @@ function DataTable<TData extends RowData>({
         </Table>
         {refreshing && !loading && (
           <div
-            className="absolute inset-0 z-10 flex items-center justify-center bg-background/50"
+            className="absolute inset-0 z-10 flex items-center justify-center bg-foreground/[0.03]"
             data-slot="data-table-refreshing"
           >
-            <Spinner />
+            <Spinner className="text-primary-text" />
           </div>
         )}
       </div>

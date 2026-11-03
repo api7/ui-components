@@ -4,16 +4,12 @@ Import the component and state types from `@api7/ui-components/data-table`.
 Unsized, unpinned tables use natural table layout. Option filters apply
 immediately by default. The corresponding Storybook examples
 are `PinnedColumns`, `CustomFilterPanel`, `ExpandableRows`, and
-`RepeatedHeadersAndRefresh`. Screenshots below were captured from these stories
-using synthetic data.
+`RepeatedHeadersAndRefresh`, with `CustomFilterEmpty` and `CustomFilterOverflow`
+covering additional panel states. The examples use synthetic data.
 
 ## Fixed action columns and widths
 
 Actions stays visible while the middle columns scroll. The shadow disappears at the end.
-
-![Pinned Actions before horizontal scrolling](../../../../storybook/stories/components/data-table/screenshots/pinned-columns.png)
-
-![Pinned Actions at the end of horizontal scrolling](../../../../storybook/stories/components/data-table/screenshots/pinned-columns-scrolled.png)
 
 ```tsx
 <DataTable
@@ -44,8 +40,6 @@ The wrapper needs a bounded width (and `min-width: 0` when inside flex/grid).
 
 ## Custom filter panels and commit timing
 
-![Custom filter panel with grouped label choices](../../../../storybook/stories/components/data-table/screenshots/custom-filter-panel.png)
-
 ```tsx
 const columns = [
   {
@@ -56,6 +50,7 @@ const columns = [
       filter: {
         label: 'Labels',
         applyOn: 'close',
+        contentClassName: 'w-max min-w-[120px] max-h-[300px] p-0',
         render: ({ value, onValueChange, reset, close }) => (
           <GroupedLabels value={value} onChange={onValueChange} onReset={reset} onDone={close} />
         ),
@@ -70,9 +65,11 @@ const columns = [
 
 `render` replaces the checkbox menu with a labeled Popover. It supports grouped
 checkboxes, an application empty state, and other custom controls; the panel has a
-bounded scroll area. Values remain `string[]`, so grouped label key/value pairs
+bounded scroll area. Use `contentClassName` to adjust its width, padding, or scroll
+height for the supplied content. Values remain `string[]`, so grouped label key/value pairs
 can be encoded as strings by the application. The active funnel/count reflects
-the committed column filter, not its pending draft.
+the draft while the panel is open, then the committed filter after dismissal.
+The displayed rows and server callbacks continue to use committed values.
 
 `applyOn: 'close'` captures current choices on open, keeps edits local, and calls
 `onColumnFiltersChange` once when a changed draft is dismissed by outside click,
@@ -91,8 +88,6 @@ unchecked remain supported. Client-side enum filters use `filterFn: 'oneOf'`;
 server filters use `manualFiltering` and map the committed values to API parameters.
 
 ## Expandable details
-
-![An expanded row with resource links and a second row without an expand control](../../../../storybook/stories/components/data-table/screenshots/expandable-rows.png)
 
 ```tsx
 <DataTable
@@ -121,8 +116,6 @@ not tree data.
 
 ## Repeated headers, initial loading, and background refresh
 
-![Successive table groups with one header and retained rows during refresh](../../../../storybook/stories/components/data-table/screenshots/repeated-headers-and-refresh.png)
-
 Show the header on the first group and distinguish initial loading from refresh:
 
 ```tsx
@@ -137,7 +130,8 @@ Show the header on the first group and distinguish initial loading from refresh:
 
 `showHeader` defaults to `true`. Set it to `false` for subsequent table groups.
 `loading` replaces rows with skeletons. `refreshing` sets `aria-busy` and shows an
-overlay spinner while preserving rows, links, and mounted expanded content;
+brand-colored overlay spinner and dims the table while preserving rows, links,
+and mounted expanded content;
 `loading` takes precedence if both are true. Keep the last fetched data in the
 application during refresh; the table does not cache prior `data` props.
 

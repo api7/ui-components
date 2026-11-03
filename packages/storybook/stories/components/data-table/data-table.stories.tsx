@@ -259,7 +259,11 @@ export const PinnedColumns: Story = {
   render: () => (
     <div className="w-full max-w-[640px]">
       <DataTable
-        columns={routeColumns.map((column) => ({ ...column, size: column.id === 'actions' ? 180 : 240 }))}
+        columns={routeColumns.map((column) => ({
+          ...column,
+          size: column.id === 'actions' ? 180 : 240,
+          enableSorting: column.enableSorting ?? false,
+        }))}
         data={routes.slice(0, 5)}
         columnPinning={{ start: [], end: ['actions'] }}
         hidePagination
@@ -288,16 +292,17 @@ const issues: CompatibilityIssue[] = [
 export const ExpandableRows: Story = {
   render: () => (
     <DataTable
-      columns={[{ accessorKey: 'message', header: 'Compatibility issue' }]}
+      columns={[{ accessorKey: 'message', header: 'Compatibility issue', enableSorting: false }]}
       data={issues}
       getRowId={(issue) => issue.id}
       getRowCanExpand={(row) => row.original.resources.length > 0}
       defaultExpanded={{ plugin: true }}
       renderExpandedRow={(row) => (
-        <ul className="space-y-2">
+        <ul className="space-y-2 py-1">
           {row.original.resources.map((resource) => (
-            <li key={resource.href}>
-              <a className="text-primary-text underline" href={resource.href}>
+            <li key={resource.href} className="flex items-start gap-3">
+              <span className="basis-[120px] shrink-0 text-muted-foreground">Route</span>
+              <a className="break-all text-primary-text hover:underline" href={resource.href}>
                 {resource.name}
               </a>
             </li>
@@ -314,7 +319,7 @@ const labelGroups = [
   { key: 'managed-by', values: ['automation', 'manual'] },
 ];
 
-function GroupedFilterExample() {
+function GroupedFilterExample({ groups = labelGroups }: { groups?: typeof labelGroups }) {
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -333,18 +338,25 @@ function GroupedFilterExample() {
               filter: {
                 label: 'Labels',
                 applyOn: 'close',
-                render: ({ value, onValueChange, reset, close }) => (
-                  <div className="space-y-4">
-                    {labelGroups.length === 0 ? (
-                      <p>No labels</p>
+                contentClassName: 'w-max min-w-[120px] max-h-[300px] rounded-sm border-0 p-0',
+                render: ({ value, onValueChange }) => (
+                  <div>
+                    {groups.length === 0 ? (
+                      <p className="p-4 text-sm font-semibold text-muted-foreground">No labels</p>
                     ) : (
-                      labelGroups.map((group) => (
-                        <fieldset key={group.key} className="space-y-2">
-                          <legend className="mb-2 text-sm font-medium">{group.key}</legend>
+                      groups.map((group) => (
+                        <fieldset key={group.key} className="py-1">
+                          <legend className="sr-only">{group.key}</legend>
+                          <div aria-hidden="true" className="flex h-6 items-center px-2 text-xs text-muted-foreground">
+                            {group.key}
+                          </div>
                           {group.values.map((item) => {
                             const key = `${group.key}:${item}`;
                             return (
-                              <label key={key} className="flex items-center gap-2 text-sm">
+                              <label
+                                key={key}
+                                className={`flex h-10 items-center gap-2 px-4 text-sm ${value.includes(key) ? 'bg-accent-hover' : ''}`}
+                              >
                                 <Checkbox
                                   checked={value.includes(key)}
                                   onCheckedChange={(checked) =>
@@ -358,14 +370,6 @@ function GroupedFilterExample() {
                         </fieldset>
                       ))
                     )}
-                    <div className="flex gap-2">
-                      <Button variant="secondary" size="sm" onClick={reset}>
-                        Reset
-                      </Button>
-                      <Button size="sm" onClick={close}>
-                        Done
-                      </Button>
-                    </div>
                   </div>
                 ),
               },
@@ -403,17 +407,50 @@ export const CustomFilterPanel: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(canvas.getByRole('button', { name: 'Filter Labels' }));
     await userEvent.click(body.getByRole('checkbox', { name: 'production' }));
-    await expect(canvas.getByRole('button', { name: 'Filter Labels' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Filter Labels, 1 selected' })).toBeVisible();
+    await expect(canvasElement.querySelector('pre')).toHaveTextContent('"filters": []');
     await userEvent.keyboard('{Escape}');
     await expect(canvas.getByRole('button', { name: 'Filter Labels, 1 selected' })).toBeVisible();
   },
 };
 
+export const CustomFilterEmpty: Story = {
+  render: () => <GroupedFilterExample groups={[]} />,
+};
+
+export const CustomFilterOverflow: Story = {
+  render: () => (
+    <GroupedFilterExample
+      groups={[...labelGroups, { key: 'team', values: Array.from({ length: 12 }, (_, index) => `team-${index + 1}`) }]}
+    />
+  ),
+};
+
 export const RepeatedHeadersAndRefresh: Story = {
   render: () => (
     <div className="space-y-4">
-      <DataTable columns={routeColumns} data={routes.slice(0, 2)} hidePagination />
-      <DataTable columns={routeColumns} data={routes.slice(2, 4)} showHeader={false} refreshing hidePagination />
+      <DataTable
+        className="[&_table]:border [&_table]:border-border [&_td]:border-r [&_td]:border-border [&_th]:border-r [&_th]:border-border"
+        columns={routeColumns.map((column) => ({
+          ...column,
+          size: column.id === 'actions' ? 160 : 192,
+          enableSorting: false,
+        }))}
+        data={routes.slice(0, 2)}
+        hidePagination
+      />
+      <DataTable
+        className="[&_table]:border [&_table]:border-border [&_td]:border-r [&_td]:border-border"
+        columns={routeColumns.map((column) => ({
+          ...column,
+          size: column.id === 'actions' ? 160 : 192,
+          enableSorting: false,
+        }))}
+        data={routes.slice(2, 4)}
+        showHeader={false}
+        refreshing
+        hidePagination
+      />
     </div>
   ),
 };

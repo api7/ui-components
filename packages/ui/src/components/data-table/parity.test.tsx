@@ -50,18 +50,18 @@ describe('DataTable pinned columns', () => {
     expect(Math.abs(right - container.getBoundingClientRect().right)).toBeLessThan(2);
     expect(actions.getBoundingClientRect().width).toBeCloseTo(100, 0);
     expect(Math.abs(updated.getBoundingClientRect().right - actions.getBoundingClientRect().left)).toBeLessThan(1);
-    await expect.poll(() => getComputedStyle(updated).boxShadow).not.toBe('none');
+    await expect.poll(() => getComputedStyle(updated, '::after').boxShadow).not.toBe('none');
     container.scrollLeft = 160;
     await expect.poll(() => name.getBoundingClientRect().left).toBeLessThan(nameLeft - 100);
     expect(actions.getBoundingClientRect().right).toBeCloseTo(right, 0);
     expect(cell.getBoundingClientRect().right).toBeCloseTo(right, 0);
     container.scrollLeft = container.scrollWidth;
-    await expect.poll(() => getComputedStyle(updated).boxShadow).toBe('none');
+    await expect.poll(() => getComputedStyle(updated, '::after').boxShadow).toBe('none');
     container.scrollLeft = 0;
-    await expect.poll(() => getComputedStyle(updated).boxShadow).not.toBe('none');
+    await expect.poll(() => getComputedStyle(updated, '::after').boxShadow).not.toBe('none');
     required(container.closest('[data-slot="data-table"]')?.parentElement).style.width = '1100px';
     await expect.poll(() => container.clientWidth).toBe(1100);
-    await expect.poll(() => getComputedStyle(updated).boxShadow).toBe('none');
+    await expect.poll(() => getComputedStyle(updated, '::after').boxShadow).toBe('none');
     await expect
       .poll(() => Math.abs(updated.getBoundingClientRect().right - actions.getBoundingClientRect().left))
       .toBeLessThan(1);
@@ -127,7 +127,7 @@ describe('DataTable pinned columns', () => {
     const betaRight = beta.getBoundingClientRect().right;
     expect(Math.abs(actions.getBoundingClientRect().left - container.getBoundingClientRect().left)).toBeLessThan(2);
     container.scrollLeft = -180;
-    await expect.poll(() => getComputedStyle(beta).boxShadow).not.toBe('none');
+    await expect.poll(() => getComputedStyle(beta, '::after').boxShadow).not.toBe('none');
     expect(beta.getBoundingClientRect().right).toBeCloseTo(betaRight, 0);
     await screen.rerender(table(true));
     expect(screen.container.querySelector('thead')).toBeNull();
@@ -160,6 +160,8 @@ describe('DataTable detail rows', () => {
     );
     const screen = await render(table());
     expect(screen.getByRole('button', { name: 'Expand row', exact: true }).elements()).toHaveLength(1);
+    const parentRows = screen.container.querySelectorAll('tbody tr');
+    expect(parentRows[0].getBoundingClientRect().height).toBeCloseTo(parentRows[1].getBoundingClientRect().height, 0);
     const toggle = screen.getByRole('button', { name: 'Expand row', exact: true });
     (toggle.element() as HTMLElement).focus();
     await userEvent.keyboard('{Enter}');
@@ -317,6 +319,7 @@ describe('DataTable custom filter panels', () => {
     await userEvent.click(page.getByRole('checkbox', { name: 'api', exact: true }));
     expect(onFilters).not.toHaveBeenCalled();
     expect(onPagination).not.toHaveBeenCalled();
+    await expect.element(screen.getByRole('button', { name: 'Filter Labels, 2 selected' })).toBeVisible();
     await userEvent.keyboard('{Escape}');
     expect(onFilters).toHaveBeenCalledTimes(1);
     expect(onFilters).toHaveBeenCalledWith([{ id: 'labels', value: ['config:blue', 'managed-by:api'] }]);
@@ -328,6 +331,7 @@ describe('DataTable custom filter panels', () => {
     await expect.element(page.getByRole('checkbox', { name: 'blue' })).toBeChecked();
     await userEvent.click(page.getByRole('button', { name: 'Reset', exact: true }));
     expect(onFilters).toHaveBeenCalledTimes(1);
+    await expect.element(screen.getByRole('button', { name: 'Filter Labels', exact: true })).toBeVisible();
     await userEvent.click(page.getByRole('button', { name: 'Done' }));
     expect(onFilters).toHaveBeenLastCalledWith([]);
   });

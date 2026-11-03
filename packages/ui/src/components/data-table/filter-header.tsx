@@ -5,6 +5,7 @@ import type { DataTableFeatures } from '@/components/data-table/data-table';
 import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/menu/menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/popover/popover';
 import { useMessages } from '@/config/config-provider';
+import { cn } from '@/lib/cn';
 import type { Column, RowData } from '@tanstack/react-table';
 import { Funnel } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -31,6 +32,8 @@ export interface DataTableColumnFilter {
   options?: DataTableColumnFilterOption[];
   /** Render arbitrary grouped controls in a Popover instead of the standard checkbox menu. */
   render?: (props: DataTableFilterPanelProps) => ReactNode;
+  /** Classes for the custom panel surface, for example a compact, unpadded grouped list. */
+  contentClassName?: string;
   /** Defaults to immediate updates. `close` keeps a draft until dismissal (including Escape). */
   applyOn?: 'change' | 'close';
   onOpenChange?: (open: boolean) => void;
@@ -52,8 +55,7 @@ export interface FilterHeaderProps<TData extends RowData, TValue> {
 function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterHeaderProps<TData, TValue>) {
   const messages = useMessages();
   const filterValue = column.getFilterValue() as string[] | undefined;
-  const active = filterValue !== undefined && filterValue.length > 0;
-  const committed = active ? filterValue : (filter.defaultValue ?? []);
+  const committed = filterValue?.length ? filterValue : (filter.defaultValue ?? []);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>([]);
   const pending = useRef<{ value: string[]; dirty: boolean }>({ value: [], dirty: false });
@@ -89,6 +91,8 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
     filter.onOpenChange?.(next);
   };
   const reset = () => change(filter.defaultValue ?? []);
+  const indicated = deferred && open ? normalize(draft) : filterValue;
+  const active = Boolean(indicated?.length);
   const trigger = (
     <Button
       variant="ghost"
@@ -96,7 +100,7 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
       className="size-6"
       aria-label={
         active
-          ? messages.dataTable.filterActive({ label: filter.label, count: filterValue.length })
+          ? messages.dataTable.filterActive({ label: filter.label, count: indicated!.length })
           : messages.dataTable.filter({ label: filter.label })
       }
     />
@@ -111,7 +115,7 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
         <PopoverTrigger render={trigger}>{icon}</PopoverTrigger>
         <PopoverContent
           aria-label={messages.dataTable.filter({ label: filter.label })}
-          className="max-h-80 overflow-y-auto"
+          className={cn('max-h-80 overflow-y-auto', filter.contentClassName)}
         >
           {/* The render prop receives event handlers; their draft ref is only read/written on interaction. */}
           {
