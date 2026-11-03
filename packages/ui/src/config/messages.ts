@@ -4,6 +4,13 @@ export interface Messages {
   readonly button: { readonly loading: string };
   /** Accessible name of a Spinner, announced as a status. */
   readonly spinner: { readonly label: string };
+  readonly steps: {
+    readonly label: string;
+    readonly wait: string;
+    readonly process: string;
+    readonly finish: string;
+    readonly error: string;
+  };
   readonly numberField: { readonly increment: string; readonly decrement: string };
   readonly dialog: { readonly close: string };
   readonly drawer: { readonly close: string };
@@ -63,6 +70,7 @@ function deepFreeze<T extends object>(value: T): Readonly<T> {
 export const enUS: Messages = deepFreeze({
   button: { loading: 'Loading' },
   spinner: { label: 'Loading' },
+  steps: { label: 'Steps', wait: 'Not started', process: 'In progress', finish: 'Completed', error: 'Error' },
   numberField: { increment: 'Increase', decrement: 'Decrease' },
   dialog: { close: 'Close' },
   drawer: { close: 'Close' },
@@ -99,6 +107,7 @@ export const enUS: Messages = deepFreeze({
 export const zhCN: Messages = deepFreeze({
   button: { loading: '加载中' },
   spinner: { label: '加载中' },
+  steps: { label: '步骤', wait: '未开始', process: '进行中', finish: '已完成', error: '错误' },
   numberField: { increment: '增加', decrement: '减少' },
   dialog: { close: '关闭' },
   drawer: { close: '关闭' },

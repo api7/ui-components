@@ -327,6 +327,52 @@ Things worth knowing before you build on it:
 - A value can hold any content. It grows with its content and long text wraps, so do not give a value a fixed height.
 - A tooltip in a label is a `Tooltip` you place there, and its trigger needs an accessible name, as it does anywhere else.
 
+## Steps
+
+`Steps` shows progress through an ordered sequence. It uses 24px indicators with dots for waiting and active steps, a check for completed steps and a cross for errors. Horizontal lists place labels below the indicators; `orientation="vertical"` places them beside the indicators.
+
+```tsx
+import { Button, Steps } from '@api7/ui-components';
+import { useState } from 'react';
+
+const items = [{ title: 'Details' }, { title: 'Review' }, { title: 'Publish' }];
+
+export function DocumentWizard() {
+  const [current, setCurrent] = useState(0);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Steps items={items} current={current} aria-label="Document publishing" />
+      <div hidden={current !== 0}>Document details</div>
+      <div hidden={current !== 1}>Review the document</div>
+      <div hidden={current !== 2}>Ready to publish</div>
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" disabled={current === 0} onClick={() => setCurrent(current - 1)}>
+          Previous
+        </Button>
+        <Button disabled={current === items.length - 1} onClick={() => setCurrent(current + 1)}>
+          Next
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+| Prop              | Meaning                                                                                                                                                                                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`           | A readonly array of `StepsItem`: `title`, optional `description`, decorative `icon`, `status`, `disabled` and stable React `key`. Titles and descriptions accept non-interactive React content.                                                                                                |
+| `current`         | Zero-based active index, default 0. Earlier steps are complete and later steps are waiting. Set it to `items.length` after the operation succeeds to show completion without a current step. Finite indexes are rounded down and clamped to 0 through `items.length`; non-finite values use 0. |
+| `status`          | Status of the current step: `process` (default), `wait`, `finish` or `error`. An item's explicit status overrides the inferred status.                                                                                                                                                         |
+| `orientation`     | `horizontal` (default) or `vertical`. Choose vertical for long sequences in narrow containers.                                                                                                                                                                                                 |
+| `onStepChange`    | Optional `(index: number) => void`. Enables step buttons and requests a different index without changing `current` internally. The current step does not request a change.                                                                                                                     |
+| `disabled`        | Disables all step buttons. An individual item's `disabled` disables only that button. These props do not change progress status.                                                                                                                                                               |
+| Native list props | `className`, `style`, `ref`, `aria-label`, `aria-labelledby` and other ordered-list attributes are forwarded to the root.                                                                                                                                                                      |
+
+Without `onStepChange`, Steps is a read-only ordered list. With it, every step is a native button, reachable with Tab and activated with Enter or Space; disabled steps are skipped. The current step carries `aria-current="step"`. The list name and status descriptions come from `ConfigProvider` messages under `steps` (`label`, `wait`, `process`, `finish`, `error`), with English and Chinese defaults. Give each flow a meaningful `aria-label` or `aria-labelledby`.
+
+Steps does not own panels, validation or submission. Compose these with `Button`, using `disabled` and `loading` while validating or saving, and update `current` only when a transition succeeds. Keep panels mounted with `hidden` to retain form state, or store their values in the parent. To allow revisiting completed steps, supply `onStepChange` and disable steps that are not yet available. The Storybook `Wizard` example includes required input, backward navigation, retained values, loading and successful completion.
+
 ## Theming
 
 The library theme is the default theme of the application. The colors, the radii and the font are Tailwind theme variables, such as `--color-primary` and `--font-sans`, and the application overrides them in its own CSS after the import, as [Using it with your Tailwind CSS](#using-it-with-your-tailwind-css) explains. The light values are the values of the page, `[data-theme=light]` repeats them for a region, and `[data-theme=dark]` holds the dark values. The values themselves are in `src/tokens/semantic.ts`.
