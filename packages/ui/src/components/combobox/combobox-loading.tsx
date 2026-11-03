@@ -44,7 +44,7 @@ interface AsyncState {
 }
 
 export const ComboboxLoadingContext = createContext<
-  (AsyncState & { inputRef: RefObject<HTMLInputElement | null> }) | null
+  (AsyncState & { enabled: boolean; inputRef: RefObject<HTMLInputElement | null> }) | null
 >(null);
 
 export function useComboboxLoadingContext() {
@@ -139,7 +139,7 @@ export function useComboboxLoading<Item>(
     };
   }, [search, enabled, debounceMs, resetKey]);
 
-  return enabled ? state : { ...state, loading: false };
+  return { ...state, enabled, loading: enabled && state.loading };
 }
 
 export function ComboboxLoadingStatus() {
@@ -162,7 +162,7 @@ export function ComboboxLoadingStatus() {
           messages.combobox.error
         ) : null}
       </ComboboxPrimitive.Status>
-      {!state.loading && (state.failed || state.hasMore) && (
+      {state.enabled && !state.loading && (state.failed || state.hasMore) && (
         <div className="px-4 py-2" data-slot="combobox-pagination">
           <Button
             type="button"

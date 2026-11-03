@@ -349,12 +349,31 @@ describe('Combobox async loading', () => {
     await expect.element(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false');
     await expect.element(page.getByText('Loading options')).not.toBeInTheDocument();
     await expect.element(page.getByRole('option', { name: 'Alpha' })).toBeVisible();
+    expect(document.querySelector('[data-slot="combobox-pagination"]')).toBeNull();
+    scrollToEnd();
+    expect(loadItems).toHaveBeenCalledTimes(2);
     await expect.element(input).toHaveValue('Alpha');
     await act(async () => pending.resolve({ items: [gamma], hasMore: false }));
     await expect.element(page.getByRole('option', { name: 'Gamma' })).not.toBeInTheDocument();
     await screen.rerender(<Example loadItems={loadItems} open value={alpha} />);
     await expect.element(page.getByRole('option', { name: 'Beta' })).toBeVisible();
     expect(loadItems.mock.calls.map(([request]) => request.page)).toEqual([1, 2, 1]);
+  });
+
+  it('hides retry when disabled and refreshes the failed search when enabled again', async () => {
+    const loadItems = vi
+      .fn<Loader>()
+      .mockRejectedValueOnce(new Error('Unavailable'))
+      .mockResolvedValue({ items: [beta], hasMore: false });
+    const screen = await render(<Example loadItems={loadItems} open />);
+    await expect.element(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+    await screen.rerender(<Example loadItems={loadItems} open disabled />);
+    expect(document.querySelector('[data-slot="combobox-pagination"]')).toBeNull();
+    scrollToEnd();
+    expect(loadItems).toHaveBeenCalledTimes(1);
+    await screen.rerender(<Example loadItems={loadItems} open />);
+    await expect.element(page.getByRole('option', { name: 'Beta' })).toBeVisible();
+    expect(loadItems.mock.calls.map(([request]) => request.page)).toEqual([1, 1]);
   });
 
   it('keeps selected chips across searches, respects disabled options, and clears all selections', async () => {

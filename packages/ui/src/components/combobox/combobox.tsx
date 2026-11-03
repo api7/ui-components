@@ -141,7 +141,7 @@ function ComboboxContent({
           {...props}
           onScroll={(event) => {
             onScroll?.(event);
-            if (event.defaultPrevented || !asyncState || asyncState.loading || asyncState.failed) return;
+            if (event.defaultPrevented || !asyncState?.enabled || asyncState.loading || asyncState.failed) return;
             const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
             if (scrollHeight - scrollTop - clientHeight <= 32) asyncState.loadMore();
           }}
