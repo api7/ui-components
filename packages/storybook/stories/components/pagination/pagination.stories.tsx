@@ -152,3 +152,54 @@ export const Interactions: Story = {
     });
   },
 };
+
+/** A list read by position has no total, so `hasNextPage` replaces `rowCount` and the page numbers and the range are gone. */
+function ByPositionDemo({
+  onPageIndexChange,
+  onPageSizeChange,
+}: Pick<PlaygroundArgs, 'onPageIndexChange' | 'onPageSizeChange'>) {
+  const [state, setState] = useState({ pageIndex: 0, pageSize: 10 });
+  // Three pages of ten, so the last page has no page after it.
+  const hasNextPage = (state.pageIndex + 1) * state.pageSize < 25;
+  return (
+    <Pagination
+      label="Position pagination"
+      pageIndex={state.pageIndex}
+      pageSize={state.pageSize}
+      hasNextPage={hasNextPage}
+      onPageIndexChange={(next) => {
+        setState((current) => ({ ...current, pageIndex: next }));
+        onPageIndexChange(next);
+      }}
+      onPageSizeChange={(next) => {
+        setState({ pageIndex: 0, pageSize: next });
+        onPageSizeChange(next);
+      }}
+    />
+  );
+}
+
+export const ByPosition: Story = {
+  parameters: {
+    controls: { disable: true },
+  },
+  render: (args) => (
+    <ByPositionDemo onPageIndexChange={args.onPageIndexChange} onPageSizeChange={args.onPageSizeChange} />
+  ),
+  play: async ({ canvas, userEvent, step, args }) => {
+    await step('Starts on page 1 with Previous off and no page numbers or range', async () => {
+      await expect(canvas.findByText('Page 1')).resolves.toBeVisible();
+      await expect(canvas.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+      await expect(canvas.queryByRole('button', { name: /^Page 2$/ })).toBeNull();
+      await expect(canvas.queryByText(/ of /)).toBeNull();
+    });
+
+    await step('Steps to the last page, where Next is off', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Next page' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Next page' }));
+      await expect(canvas.findByText('Page 3')).resolves.toBeVisible();
+      await expect(canvas.getByRole('button', { name: 'Next page' })).toBeDisabled();
+      await waitFor(() => expect(args.onPageIndexChange).toHaveBeenLastCalledWith(2));
+    });
+  },
+};

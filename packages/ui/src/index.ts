@@ -161,7 +161,12 @@ export {
   type MenuTriggerProps,
 } from '@/components/menu/menu';
 export { NumberField, type NumberFieldProps } from '@/components/number-field/number-field';
-export { getPageItems, Pagination, type PaginationProps } from '@/components/pagination/pagination';
+export {
+  getPageItems,
+  Pagination,
+  type PaginationByPositionProps,
+  type PaginationProps,
+} from '@/components/pagination/pagination';
 export {
   Popover,
   PopoverArrow,
