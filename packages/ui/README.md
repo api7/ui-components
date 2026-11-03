@@ -171,6 +171,8 @@ import {
 
 `BreadcrumbSeparator` defaults to a chevron and is hidden from assistive technology. Pass children to replace it, such as `<BreadcrumbSeparator>/</BreadcrumbSeparator>`, and place separators only between items. The navigation label comes from `ConfigProvider`'s `breadcrumb.label` message; override it with `aria-label` or `aria-labelledby` to distinguish multiple trails.
 
+Existing dictionaries typed as `Messages` can omit `breadcrumb`. `ConfigProvider` fills in the localized default, and `useMessages()` returns the complete messages.
+
 The list and long labels wrap within the available width. Each part accepts native props, a ref and `className`. Put icons, menus or loading placeholders inside an item as needed. Padding, background, sticky positioning and deciding when to show the trail belong to the application.
 
 ## Spinners

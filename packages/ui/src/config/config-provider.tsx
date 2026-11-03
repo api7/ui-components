@@ -1,11 +1,11 @@
 'use client';
 
-import { type Locale, type Messages, type MessagesOverride, resolveMessages } from './messages';
+import { type Locale, type MessagesOverride, type ResolvedMessages, resolveMessages } from './messages';
 import { type ReactNode, createContext, useContext, useMemo } from 'react';
 
 interface ConfigContextValue {
   locale: Locale;
-  messages: Messages;
+  messages: ResolvedMessages;
 }
 
 const ConfigContext = createContext<ConfigContextValue>({
@@ -26,7 +26,7 @@ export function ConfigProvider({ locale = 'en-US', messages, children }: ConfigP
   return <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>;
 }
 
-export function useMessages(): Messages {
+export function useMessages(): ResolvedMessages {
   return useContext(ConfigContext).messages;
 }
 

@@ -1,7 +1,7 @@
 export type Locale = 'en-US' | 'zh-CN';
 
 export interface Messages {
-  readonly breadcrumb: { readonly label: string };
+  readonly breadcrumb?: { readonly label: string };
   readonly button: { readonly loading: string };
   /** Accessible name of a Spinner, announced as a status. */
   readonly spinner: { readonly label: string };
@@ -50,7 +50,9 @@ export interface Messages {
   };
 }
 
-export type MessagesOverride = { [K in keyof Messages]?: Partial<Messages[K]> };
+export type ResolvedMessages = Required<Messages>;
+
+export type MessagesOverride = { [K in keyof ResolvedMessages]?: Partial<ResolvedMessages[K]> };
 
 // Freezes both the top-level dictionary and its nested sections so consumers
 // cannot mutate the shared en-US/zh-CN objects at runtime.
@@ -61,7 +63,7 @@ function deepFreeze<T extends object>(value: T): Readonly<T> {
   return Object.freeze(value);
 }
 
-export const enUS: Messages = deepFreeze({
+export const enUS: ResolvedMessages = deepFreeze({
   breadcrumb: { label: 'Breadcrumb' },
   button: { loading: 'Loading' },
   spinner: { label: 'Loading' },
@@ -98,7 +100,7 @@ export const enUS: Messages = deepFreeze({
   },
 });
 
-export const zhCN: Messages = deepFreeze({
+export const zhCN: ResolvedMessages = deepFreeze({
   breadcrumb: { label: '面包屑导航' },
   button: { loading: '加载中' },
   spinner: { label: '加载中' },
@@ -135,7 +137,7 @@ export const zhCN: Messages = deepFreeze({
   },
 });
 
-const dictionaries: Record<Locale, Messages> = { 'en-US': enUS, 'zh-CN': zhCN };
+const dictionaries: Record<Locale, ResolvedMessages> = { 'en-US': enUS, 'zh-CN': zhCN };
 
 // A plain object spread would overwrite a key with `undefined` for an override leaf like
 // `{ loading: undefined }`, dropping the dictionary value instead of leaving it untouched.
@@ -148,9 +150,11 @@ function mergeSection<T extends object>(base: T, override?: Partial<T>): T {
   return merged;
 }
 
-export function resolveMessages(locale: Locale, override?: MessagesOverride): Messages {
+export function resolveMessages(locale: Locale, override?: MessagesOverride): ResolvedMessages {
   const base = dictionaries[locale];
   if (!override) return base;
-  const keys = Object.keys(base) as (keyof Messages)[];
-  return Object.fromEntries(keys.map((key) => [key, mergeSection(base[key], override[key])])) as unknown as Messages;
+  const keys = Object.keys(base) as (keyof ResolvedMessages)[];
+  return Object.fromEntries(
+    keys.map((key) => [key, mergeSection(base[key], override[key])])
+  ) as unknown as ResolvedMessages;
 }
