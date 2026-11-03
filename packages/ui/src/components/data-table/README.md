@@ -4,9 +4,16 @@ Import the component and state types from `@api7/ui-components/data-table`.
 Unsized, unpinned tables use natural table layout. Option filters apply
 immediately by default. The corresponding Storybook examples
 are `PinnedColumns`, `CustomFilterPanel`, `ExpandableRows`, and
-`RepeatedHeadersAndRefresh`.
+`RepeatedHeadersAndRefresh`. Screenshots below were captured from these stories
+using synthetic data.
 
 ## Fixed action columns and widths
+
+Actions stays visible while the middle columns scroll. The shadow disappears at the end.
+
+![Pinned Actions before horizontal scrolling](../../../../storybook/stories/components/data-table/screenshots/pinned-columns.png)
+
+![Pinned Actions at the end of horizontal scrolling](../../../../storybook/stories/components/data-table/screenshots/pinned-columns-scrolled.png)
 
 ```tsx
 <DataTable
@@ -36,6 +43,8 @@ under that edge. Long text wraps; use custom cell content for ellipsis or toolti
 The wrapper needs a bounded width (and `min-width: 0` when inside flex/grid).
 
 ## Custom filter panels and commit timing
+
+![Custom filter panel with grouped label choices](../../../../storybook/stories/components/data-table/screenshots/custom-filter-panel.png)
 
 ```tsx
 const columns = [
@@ -83,6 +92,8 @@ server filters use `manualFiltering` and map the committed values to API paramet
 
 ## Expandable details
 
+![An expanded row with resource links and a second row without an expand control](../../../../storybook/stories/components/data-table/screenshots/expandable-rows.png)
+
 ```tsx
 <DataTable
   columns={issueColumns}
@@ -109,6 +120,8 @@ accept it. Expansion is not reset automatically. These are sibling detail rows,
 not tree data.
 
 ## Repeated headers, initial loading, and background refresh
+
+![Successive table groups with one header and retained rows during refresh](../../../../storybook/stories/components/data-table/screenshots/repeated-headers-and-refresh.png)
 
 Show the header on the first group and distinguish initial loading from refresh:
 
