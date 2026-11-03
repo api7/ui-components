@@ -180,6 +180,10 @@ Things worth knowing before you build on it:
 - An indeterminate bar slides a segment along the track. When the user prefers reduced motion it shows the whole track at half opacity instead of a static segment, so it is not read as a partial value. The width of a determinate bar is animated too, and that stops as well.
 - The fill uses the text colour of each tone (`primary-text`, `success-foreground`, `warning-foreground` and `destructive-text`), because those stay 3:1 against the track in both themes, and the plain tone colours do not.
 
+## File selection and uploads
+
+`FileUpload` selects local files with type, size and custom validation, displays removable file rows, and shows loading or upload progress. It supports controlled and uncontrolled selections, multiple files, custom previews and a button-only layout. The application owns file reading and network requests. See the [FileUpload guide](src/components/file-upload/README.md) for the API and examples.
+
 ## Forms
 
 `@api7/ui-components/form` wraps TanStack Form. `useAppForm` returns a form whose `AppField` hands you ready made fields: `TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `DatePickerField`, `DateRangePickerField`, `CheckboxField`, `SwitchField` and `RadioGroupField`:

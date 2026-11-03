@@ -15,6 +15,17 @@ export interface Messages {
     readonly remove: string;
   };
   readonly select: { readonly clear: string };
+  readonly fileUpload: {
+    readonly selectFile: string;
+    readonly selectFiles: string;
+    readonly selectedFiles: string;
+    readonly progress: string;
+    readonly remove: (args: { name: string }) => string;
+    readonly invalidType: (args: { name: string; accept: string }) => string;
+    readonly tooLarge: (args: { name: string; maxSize: number }) => string;
+    readonly tooSmall: (args: { name: string; minSize: number }) => string;
+    readonly tooMany: (args: { maxFiles: number }) => string;
+  };
   readonly form: { readonly optional: string; readonly moreInfo: string };
   readonly dataTable: {
     readonly empty: string;
@@ -69,6 +80,19 @@ export const enUS: Messages = deepFreeze({
   toast: { close: 'Close' },
   combobox: { empty: 'No results', clear: 'Clear', toggle: 'Show options', remove: 'Remove' },
   select: { clear: 'Clear' },
+  fileUpload: {
+    selectFile: 'Select file',
+    selectFiles: 'Select files',
+    selectedFiles: 'Selected files',
+    progress: 'File upload progress',
+    remove: ({ name }) => `Remove ${name}`,
+    invalidType: ({ name, accept }) => `${name}: select a file matching ${accept}.`,
+    tooLarge: ({ name, maxSize }) =>
+      `${name}: the file must be ${maxSize} ${maxSize === 1 ? 'byte' : 'bytes'} or smaller.`,
+    tooSmall: ({ name, minSize }) =>
+      `${name}: the file must be at least ${minSize} ${minSize === 1 ? 'byte' : 'bytes'}.`,
+    tooMany: ({ maxFiles }) => `Select no more than ${maxFiles} files.`,
+  },
   form: { optional: 'Optional', moreInfo: 'More information' },
   dataTable: {
     empty: 'No Data',
@@ -105,6 +129,17 @@ export const zhCN: Messages = deepFreeze({
   toast: { close: '关闭' },
   combobox: { empty: '无匹配结果', clear: '清除', toggle: '显示选项', remove: '移除' },
   select: { clear: '清除' },
+  fileUpload: {
+    selectFile: '选择文件',
+    selectFiles: '选择多个文件',
+    selectedFiles: '已选文件',
+    progress: '文件上传进度',
+    remove: ({ name }) => `移除 ${name}`,
+    invalidType: ({ name, accept }) => `${name}：请选择符合 ${accept} 的文件。`,
+    tooLarge: ({ name, maxSize }) => `${name}：文件不能超过 ${maxSize} 字节。`,
+    tooSmall: ({ name, minSize }) => `${name}：文件不能小于 ${minSize} 字节。`,
+    tooMany: ({ maxFiles }) => `最多选择 ${maxFiles} 个文件。`,
+  },
   form: { optional: '可选', moreInfo: '更多信息' },
   dataTable: {
     empty: '暂无数据',

@@ -88,6 +88,12 @@ export {
 } from '@/components/field/field';
 export { LabeledField, type LabeledFieldLayout, type LabeledFieldProps } from '@/components/field/labeled-field';
 export {
+  FileUpload,
+  type FileUploadProps,
+  type FileUploadRejection,
+  type FileUploadRejectionCode,
+} from '@/components/file-upload/file-upload';
+export {
   Dialog,
   DialogBody,
   DialogClose,
