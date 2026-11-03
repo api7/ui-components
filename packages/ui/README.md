@@ -228,23 +228,23 @@ The active link uses semibold primary text. The navigation has no vertical track
 ```tsx
 import { Anchor } from '@api7/ui-components';
 
-<div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[200px_minmax(0,1fr)]">
-  <Anchor
-    aria-label="On this page"
-    className="static md:sticky"
-    offsetTop={64}
-    targetOffset={80}
-    items={[
-      { href: '#overview', title: 'Overview' },
-      { href: '#settings', title: 'Settings', children: [{ href: '#notifications', title: 'Notifications' }] },
-    ]}
-  />
-  <main className="min-w-0 break-words">
-    <section id="overview">Overview content</section>
-    <section id="settings">Settings content</section>
-    <section id="notifications">Notification preferences</section>
-  </main>
-</div>;
+const items = [
+  { href: '#overview', title: 'Overview' },
+  { href: '#settings', title: 'Settings', children: [{ href: '#notifications', title: 'Notifications' }] },
+];
+
+export function SettingsPage() {
+  return (
+    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[200px_minmax(0,1fr)]">
+      <Anchor aria-label="On this page" className="static md:sticky" offsetTop={64} targetOffset={80} items={items} />
+      <main className="min-w-0 break-words">
+        <section id="overview">Overview content</section>
+        <section id="settings">Settings content</section>
+        <section id="notifications">Notification preferences</section>
+      </main>
+    </div>
+  );
+}
 ```
 
 - Scrolling defaults to the window. For a scrollable element, pass `getContainer={() => scrollRef.current}`. Targets must be inside that container. Its border is excluded when calculating offsets.
