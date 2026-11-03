@@ -1,4 +1,4 @@
-import { Button, Input } from '@api7/ui-components';
+import { Button, Checkbox, Input } from '@api7/ui-components';
 import {
   DataTable,
   DataTableRowActions,
@@ -6,7 +6,7 @@ import {
   type DataTableProps,
 } from '@api7/ui-components/data-table';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { PaginationState, SortingState } from '@tanstack/react-table';
+import type { ColumnFiltersState, PaginationState, SortingState } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
@@ -97,6 +97,8 @@ const meta = {
     columns: { control: false, description: 'TanStack Table column definitions; set `enableSorting` per column.' },
     data: { control: false, description: 'Rows to render; paginated on the client unless `manualPagination` is set.' },
     loading: { control: 'boolean', description: 'Shows skeleton rows instead of data.' },
+    refreshing: { control: 'boolean', description: 'Shows a busy overlay while retaining the current rows.' },
+    showHeader: { control: 'boolean', description: 'Shows column headers; omit on subsequent table groups.' },
     hidePagination: { control: 'boolean', description: 'Hides the pagination footer.' },
     empty: { control: 'text', description: 'Replaces the default "No Data" message when there are no rows.' },
     onSortingChange: { control: false, description: 'Called with the next sorting state when a header is clicked.' },
@@ -249,5 +251,169 @@ export const ColumnFilter: Story = {
       data={routes}
       getRowId={(row) => row.id}
     />
+  ),
+};
+
+/** `end` is the right edge in LTR. Scroll the middle columns; Actions remains reachable. */
+export const PinnedColumns: Story = {
+  render: () => (
+    <div className="w-full max-w-[640px]">
+      <DataTable
+        columns={routeColumns.map((column) => ({ ...column, size: column.id === 'actions' ? 180 : 240 }))}
+        data={routes.slice(0, 5)}
+        columnPinning={{ start: [], end: ['actions'] }}
+        hidePagination
+      />
+    </div>
+  ),
+};
+
+interface CompatibilityIssue {
+  id: string;
+  message: string;
+  resources: { name: string; href: string }[];
+}
+const issues: CompatibilityIssue[] = [
+  {
+    id: 'plugin',
+    message: 'Plugin configuration needs attention',
+    resources: [
+      { name: 'Route A', href: '#route-a' },
+      { name: 'Route B', href: '#route-b' },
+    ],
+  },
+  { id: 'runtime', message: 'Runtime version differs', resources: [] },
+];
+
+export const ExpandableRows: Story = {
+  render: () => (
+    <DataTable
+      columns={[{ accessorKey: 'message', header: 'Compatibility issue' }]}
+      data={issues}
+      getRowId={(issue) => issue.id}
+      getRowCanExpand={(row) => row.original.resources.length > 0}
+      defaultExpanded={{ plugin: true }}
+      renderExpandedRow={(row) => (
+        <ul className="space-y-2">
+          {row.original.resources.map((resource) => (
+            <li key={resource.href}>
+              <a className="text-primary-text underline" href={resource.href}>
+                {resource.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      hidePagination
+    />
+  ),
+};
+
+const labelGroups = [
+  { key: 'config', values: ['production', 'staging'] },
+  { key: 'managed-by', values: ['adc', 'console'] },
+];
+
+function GroupedFilterExample() {
+  const [filters, setFilters] = useState<ColumnFiltersState>([]);
+  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
+  const [sorting, setSorting] = useState<SortingState>([]);
+  // In the console these controlled values become the request parameters for its SWR hook.
+  // Fixture rows deliberately stay unchanged here: all three operations belong to the server.
+  return (
+    <div className="space-y-4">
+      <DataTable
+        columns={[
+          routeColumns[0],
+          {
+            id: 'labels',
+            header: 'Labels',
+            cell: () => 'config:production',
+            meta: {
+              filter: {
+                label: 'Labels',
+                applyOn: 'close',
+                render: ({ value, onValueChange, reset, close }) => (
+                  <div className="space-y-4">
+                    {labelGroups.length === 0 ? (
+                      <p>No labels</p>
+                    ) : (
+                      labelGroups.map((group) => (
+                        <fieldset key={group.key} className="space-y-2">
+                          <legend className="mb-2 text-sm font-medium">{group.key}</legend>
+                          {group.values.map((item) => {
+                            const key = `${group.key}:${item}`;
+                            return (
+                              <label key={key} className="flex items-center gap-2 text-sm">
+                                <Checkbox
+                                  checked={value.includes(key)}
+                                  onCheckedChange={(checked) =>
+                                    onValueChange(checked ? [...value, key] : value.filter((v) => v !== key))
+                                  }
+                                />
+                                {item}
+                              </label>
+                            );
+                          })}
+                        </fieldset>
+                      ))
+                    )}
+                    <div className="flex gap-2">
+                      <Button variant="secondary" size="sm" onClick={reset}>
+                        Reset
+                      </Button>
+                      <Button size="sm" onClick={close}>
+                        Done
+                      </Button>
+                    </div>
+                  </div>
+                ),
+              },
+            },
+          },
+          routeColumns[4],
+        ]}
+        data={routes.slice(0, 10)}
+        getRowId={(row) => row.id}
+        columnFilters={filters}
+        onColumnFiltersChange={setFilters}
+        manualFiltering
+        pagination={pagination}
+        onPaginationChange={setPagination}
+        manualPagination
+        rowCount={100}
+        sorting={sorting}
+        onSortingChange={(next) => {
+          setSorting(next);
+          setPagination((previous) => ({ ...previous, pageIndex: 0 }));
+        }}
+        manualSorting
+      />
+      <p className="text-sm text-muted-foreground">
+        Synthetic server example: draft selections apply on dismissal. API parameters:
+      </p>
+      <pre className="overflow-auto text-xs">{JSON.stringify({ filters, pagination, sorting }, null, 2)}</pre>
+    </div>
+  );
+}
+
+export const CustomFilterPanel: Story = {
+  render: () => <GroupedFilterExample />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('button', { name: 'Filter Labels' }));
+    await userEvent.click(body.getByRole('checkbox', { name: 'production' }));
+    await expect(canvas.getByRole('button', { name: 'Filter Labels' })).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.getByRole('button', { name: 'Filter Labels, 1 selected' })).toBeVisible();
+  },
+};
+
+export const RepeatedHeadersAndRefresh: Story = {
+  render: () => (
+    <div className="space-y-4">
+      <DataTable columns={routeColumns} data={routes.slice(0, 2)} hidePagination />
+      <DataTable columns={routeColumns} data={routes.slice(2, 4)} showHeader={false} refreshing hidePagination />
+    </div>
   ),
 };

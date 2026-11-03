@@ -43,6 +43,8 @@ export interface Messages {
     /** The same when values are chosen. */
     readonly filterActive: (args: { label: string; count: number }) => string;
     readonly resetFilter: string;
+    readonly expandRow: string;
+    readonly collapseRow: string;
   };
   readonly pagination: {
     /** Accessible name of the pagination navigation region. */
@@ -139,6 +141,8 @@ export const enUS: ResolvedMessages = deepFreeze({
     filter: ({ label }) => `Filter ${label}`,
     filterActive: ({ label, count }) => `Filter ${label}, ${count} selected`,
     resetFilter: 'Reset',
+    expandRow: 'Expand row',
+    collapseRow: 'Collapse row',
   },
   pagination: {
     label: 'Pagination',
@@ -212,6 +216,8 @@ export const zhCN: ResolvedMessages = deepFreeze({
     filter: ({ label }) => `筛选${label}`,
     filterActive: ({ label, count }) => `筛选${label}，已选 ${count} 项`,
     resetFilter: '重置',
+    expandRow: '展开行',
+    collapseRow: '收起行',
   },
   pagination: {
     label: '分页',

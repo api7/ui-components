@@ -1,14 +1,21 @@
 'use client';
 
+import { Button } from '@/components/button/button';
 import { FilterHeader, type DataTableColumnFilter } from '@/components/data-table/filter-header';
 import { SortHeader } from '@/components/data-table/sort-header';
+import { useTableLayout } from '@/components/data-table/use-table-layout';
 import { DEFAULT_PAGE_SIZE_OPTIONS, Pagination } from '@/components/pagination/pagination';
 import { Skeleton } from '@/components/skeleton/skeleton';
+import { Spinner } from '@/components/spinner/spinner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/table/table';
 import { useMessages } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
 import type {
+  Column,
   ColumnDef,
+  ColumnPinningState,
+  ExpandedState,
+  Row,
   ColumnFiltersState,
   PaginationState,
   RowData,
@@ -17,6 +24,9 @@ import type {
 } from '@tanstack/react-table';
 import {
   columnFilteringFeature,
+  columnPinningFeature,
+  columnSizingFeature,
+  rowExpandingFeature,
   constructFilterFn,
   columnVisibilityFeature,
   createColumnHelper,
@@ -33,8 +43,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
-import type { ComponentProps, ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import type { ComponentProps, CSSProperties, ReactNode } from 'react';
+import { Fragment, useEffect, useId, useState } from 'react';
 
 const LOADING_ROW_COUNT = 4;
 
@@ -47,6 +58,9 @@ const filterFn_oneOf = constructFilterFn<TableFeatures, RowData>({
 const dataTableFeatures = tableFeatures({
   columnFilteringFeature,
   columnVisibilityFeature,
+  columnPinningFeature,
+  columnSizingFeature,
+  rowExpandingFeature,
   rowSortingFeature,
   rowPaginationFeature,
   filteredRowModel: createFilteredRowModel(),
@@ -72,6 +86,12 @@ function createDataTableColumnHelper<TData extends RowData>() {
   return createColumnHelper<DataTableFeatures, TData>();
 }
 
+function hasColumnSize<TData extends RowData>(columns: readonly DataTableColumnDef<TData>[]): boolean {
+  return columns.some(
+    (column) => column.size !== undefined || ('columns' in column && hasColumnSize(column.columns ?? []))
+  );
+}
+
 declare module '@tanstack/react-table' {
   // The type parameters must match TanStack's declaration even though this extension does not use them.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -94,6 +114,16 @@ export interface DataTableProps<TData extends RowData> {
   data: TData[];
   /** Stable row id; defaults to the row index. */
   getRowId?: (row: TData, index: number) => string;
+  /** Logical edges: `end` pins Actions to the right in an LTR layout. */
+  columnPinning?: ColumnPinningState;
+  defaultColumnPinning?: ColumnPinningState;
+  onColumnPinningChange?: (pinning: ColumnPinningState) => void;
+  /** Full-width details below the parent, without adding to the pagination count. */
+  renderExpandedRow?: (row: Row<DataTableFeatures, TData>) => ReactNode;
+  getRowCanExpand?: (row: Row<DataTableFeatures, TData>) => boolean;
+  expanded?: ExpandedState;
+  defaultExpanded?: ExpandedState;
+  onExpandedChange?: (expanded: ExpandedState) => void;
   sorting?: SortingState;
   defaultSorting?: SortingState;
   onSortingChange?: (sorting: SortingState) => void;
@@ -113,6 +143,10 @@ export interface DataTableProps<TData extends RowData> {
   /** Accessible name of the pagination region; set it when a page shows several tables. */
   paginationLabel?: string;
   loading?: boolean;
+  /** Shows a busy overlay while retaining rows and expanded details. `loading` takes precedence. */
+  refreshing?: boolean;
+  /** Omit repeated headers in successive table groups. */
+  showHeader?: boolean;
   /** Replaces the default "No Data" message. */
   empty?: ReactNode;
   /** Rendered above the table, right-aligned (search inputs, buttons). */
@@ -124,6 +158,14 @@ function DataTable<TData extends RowData>({
   columns,
   data,
   getRowId,
+  columnPinning,
+  defaultColumnPinning,
+  onColumnPinningChange,
+  renderExpandedRow,
+  getRowCanExpand,
+  expanded,
+  defaultExpanded,
+  onExpandedChange,
   sorting,
   defaultSorting,
   onSortingChange,
@@ -140,11 +182,20 @@ function DataTable<TData extends RowData>({
   hidePagination,
   paginationLabel,
   loading,
+  refreshing,
+  showHeader = true,
   empty,
   toolbar,
   className,
 }: DataTableProps<TData>) {
   const messages = useMessages();
+  const instanceId = useId();
+  const [internalPinning, setInternalPinning] = useState<ColumnPinningState>(
+    defaultColumnPinning ?? { start: [], end: [] }
+  );
+  const pinningState = columnPinning ?? internalPinning;
+  const [internalExpanded, setInternalExpanded] = useState<ExpandedState>(defaultExpanded ?? {});
+  const expandedState = expanded ?? internalExpanded;
   const [internalSorting, setInternalSorting] = useState<SortingState>(defaultSorting ?? []);
   const sortingState = sorting ?? internalSorting;
   const [internalFilters, setInternalFilters] = useState<ColumnFiltersState>([]);
@@ -173,7 +224,26 @@ function DataTable<TData extends RowData>({
     data,
     columns,
     getRowId,
-    state: { sorting: sortingState, columnFilters: filtersState, pagination: shownPagination },
+    state: {
+      sorting: sortingState,
+      columnFilters: filtersState,
+      pagination: shownPagination,
+      columnPinning: pinningState,
+      expanded: expandedState,
+    },
+    onColumnPinningChange: (updater) => {
+      const next = typeof updater === 'function' ? updater(pinningState) : updater;
+      if (columnPinning === undefined) setInternalPinning(next);
+      onColumnPinningChange?.(next);
+    },
+    getRowCanExpand: (row) => Boolean(renderExpandedRow) && (getRowCanExpand?.(row) ?? true),
+    onExpandedChange: (updater) => {
+      const next = typeof updater === 'function' ? updater(expandedState) : updater;
+      if (expanded === undefined) setInternalExpanded(next);
+      onExpandedChange?.(next);
+    },
+    autoResetExpanded: false,
+    manualExpanding: true,
     onColumnFiltersChange: (updater) => {
       const next = typeof updater === 'function' ? updater(filtersState) : updater;
       if (columnFilters === undefined) setInternalFilters(next);
@@ -221,74 +291,181 @@ function DataTable<TData extends RowData>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchedPageCount, paginationState.pageIndex, paginationState.pageSize, hidePagination]);
 
+  const startColumns = table.getStartVisibleLeafColumns();
+  const endColumns = table.getEndVisibleLeafColumns();
+  // Headers and row cells follow pinning order; the colgroup and skeletons must match it.
+  const visibleColumns = [...startColumns, ...table.getCenterVisibleLeafColumns(), ...endColumns];
+  const sized = visibleColumns.some((column) => column.getIsPinned()) || hasColumnSize(columns);
+  const { tableRef, containerRef, ...layout } = useTableLayout(
+    JSON.stringify([sized, Boolean(renderExpandedRow), visibleColumns.map((column) => [column.id, column.getSize()])])
+  );
+  const columnWidth = (column: Column<DataTableFeatures, TData>) => layout.widths[column.id] ?? column.getSize();
+  const columnStyle = (column: Column<DataTableFeatures, TData>): CSSProperties | undefined => {
+    const side = column.getIsPinned();
+    if (!side) return undefined;
+    const region = side === 'start' ? startColumns : endColumns;
+    const index = region.findIndex((item) => item.id === column.id);
+    const offset = (side === 'start' ? region.slice(0, index) : region.slice(index + 1)).reduce(
+      (sum, item) => sum + columnWidth(item),
+      0
+    );
+    const edge = side === 'start' ? index === region.length - 1 : index === 0;
+    const shadow = edge && layout[side];
+    const shadowDirection = (side === 'start') !== layout.rtl ? 1 : -1;
+    return {
+      position: 'sticky',
+      [side === 'start' ? 'insetInlineStart' : 'insetInlineEnd']: offset,
+      zIndex: 1,
+      boxShadow: shadow ? `${shadowDirection * 5}px 0 6px -5px var(--color-foreground)` : undefined,
+    };
+  };
+  const cellClass = (column: Column<DataTableFeatures, TData>, header = false) =>
+    cn(
+      sized && '[overflow-wrap:anywhere]',
+      column.getIsPinned() && !header && 'bg-background group-hover/row:bg-muted',
+      column.columnDef.meta?.className
+    );
+  const columnCount = visibleColumns.length + (renderExpandedRow ? 1 : 0);
+
   return (
-    <div className={cn('w-full', className)} data-slot="data-table">
+    <div className={cn('w-full min-w-0', className)} data-slot="data-table">
       {toolbar ? (
         <div className="flex justify-end gap-2 pb-3" data-slot="data-table-toolbar">
           {toolbar}
         </div>
       ) : null}
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                const canSort = header.column.getCanSort();
-                const sorted = canSort ? header.column.getIsSorted() : false;
-                const ariaSort = sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined;
-                const filter = header.column.columnDef.meta?.filter;
-                const content = flexRender(header.column.columnDef.header, header.getContext());
-                const title = canSort ? <SortHeader column={header.column}>{content}</SortHeader> : content;
-
-                return (
-                  <TableHead key={header.id} className={header.column.columnDef.meta?.className} aria-sort={ariaSort}>
-                    {header.isPlaceholder ? null : filter ? (
-                      <div className="flex items-center gap-1">
-                        {title}
-                        <FilterHeader column={header.column} filter={filter} />
-                      </div>
-                    ) : (
-                      title
-                    )}
-                  </TableHead>
-                );
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {loading ? (
-            Array.from({ length: LOADING_ROW_COUNT }).map((_, rowIndex) => (
-              <TableRow key={`skeleton-${rowIndex}`} className="h-14">
-                {table.getVisibleLeafColumns().map((column) => (
-                  <TableCell key={column.id}>
-                    <Skeleton className="h-4 w-full" />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : table.getRowModel().rows.length === 0 ? (
-            <TableRow>
-              <TableCell
-                colSpan={table.getVisibleLeafColumns().length}
-                className="h-[200px] text-center text-xl font-medium text-muted-foreground"
-              >
-                {empty ?? messages.dataTable.empty}
-              </TableCell>
-            </TableRow>
-          ) : (
-            table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
+      <div className="relative" data-slot="data-table-content" aria-busy={Boolean(loading || refreshing)}>
+        <Table
+          ref={tableRef}
+          containerRef={containerRef}
+          className={
+            sized ? 'table-fixed border-separate border-spacing-0 [&_tr>*]:border-b [&_tr>*]:border-border' : undefined
+          }
+          style={sized ? { minWidth: table.getTotalSize() + (renderExpandedRow ? 48 : 0) } : undefined}
+        >
+          {sized && (
+            <colgroup>
+              {renderExpandedRow && <col style={{ width: 48 }} />}
+              {visibleColumns.map((column) => (
+                <col key={column.id} data-column-id={column.id} style={{ width: column.getSize() }} />
+              ))}
+            </colgroup>
           )}
-        </TableBody>
-      </Table>
+          {showHeader && (
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {renderExpandedRow && (
+                    <TableHead className="w-12 px-2">
+                      <span className="sr-only">{messages.dataTable.expandRow}</span>
+                    </TableHead>
+                  )}
+                  {headerGroup.headers.map((header) => {
+                    const canSort = header.column.getCanSort();
+                    const sorted = canSort ? header.column.getIsSorted() : false;
+                    const ariaSort = sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined;
+                    const filter = header.column.columnDef.meta?.filter;
+                    const content = flexRender(header.column.columnDef.header, header.getContext());
+                    const title = canSort ? <SortHeader column={header.column}>{content}</SortHeader> : content;
+
+                    return (
+                      <TableHead
+                        key={header.id}
+                        colSpan={header.colSpan}
+                        className={cellClass(header.column, true)}
+                        style={columnStyle(header.column)}
+                        aria-sort={ariaSort}
+                      >
+                        {header.isPlaceholder ? null : filter ? (
+                          <div className="flex items-center gap-1">
+                            {title}
+                            <FilterHeader column={header.column} filter={filter} />
+                          </div>
+                        ) : (
+                          title
+                        )}
+                      </TableHead>
+                    );
+                  })}
+                </TableRow>
+              ))}
+            </TableHeader>
+          )}
+          <TableBody>
+            {loading ? (
+              Array.from({ length: LOADING_ROW_COUNT }).map((_, rowIndex) => (
+                <TableRow key={`skeleton-${rowIndex}`} className="h-14">
+                  {renderExpandedRow && <TableCell className="px-2" />}
+                  {visibleColumns.map((column) => (
+                    <TableCell key={column.id} className={cellClass(column)} style={columnStyle(column)}>
+                      <Skeleton className="h-4 w-full" />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : table.getRowModel().rows.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columnCount}
+                  className="h-[200px] text-center text-xl font-medium text-muted-foreground"
+                >
+                  {empty ?? messages.dataTable.empty}
+                </TableCell>
+              </TableRow>
+            ) : (
+              table.getRowModel().rows.map((row) => {
+                const isExpanded = row.getCanExpand() && row.getIsExpanded();
+                const detailId = `${instanceId}-detail-${encodeURIComponent(row.id)}`;
+                return (
+                  <Fragment key={row.id}>
+                    <TableRow>
+                      {renderExpandedRow && (
+                        <TableCell className="w-12 px-2">
+                          {row.getCanExpand() && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="size-8"
+                              aria-label={isExpanded ? messages.dataTable.collapseRow : messages.dataTable.expandRow}
+                              aria-expanded={isExpanded}
+                              aria-controls={isExpanded ? detailId : undefined}
+                              onClick={row.getToggleExpandedHandler()}
+                            >
+                              {isExpanded ? (
+                                <ChevronDown aria-hidden="true" />
+                              ) : (
+                                <ChevronRight aria-hidden="true" className="rtl:rotate-180" />
+                              )}
+                            </Button>
+                          )}
+                        </TableCell>
+                      )}
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id} className={cellClass(cell.column)} style={columnStyle(cell.column)}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                    {isExpanded && (
+                      <TableRow id={detailId}>
+                        <TableCell colSpan={columnCount}>{renderExpandedRow?.(row)}</TableCell>
+                      </TableRow>
+                    )}
+                  </Fragment>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+        {refreshing && !loading && (
+          <div
+            className="absolute inset-0 z-10 flex items-center justify-center bg-background/50"
+            data-slot="data-table-refreshing"
+          >
+            <Spinner />
+          </div>
+        )}
+      </div>
       {hidePagination ? null : (
         <Pagination
           label={paginationLabel}
