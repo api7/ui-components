@@ -136,6 +136,39 @@ export function DocsLink() {
 }
 ```
 
+## Badges and selected tags
+
+`Badge` displays a label with an optional `color` and status `dot`. Passing `onRemove` adds a trailing remove button, so the same component can display standalone selected filters or custom tags inside a selector. The caller owns the selected values; the badge calls `onRemove` with the button's click event and stays visible until the caller removes it.
+
+```tsx
+import { Badge } from '@api7/ui-components';
+import { useState } from 'react';
+
+export function SelectedEnvironments() {
+  const [selected, setSelected] = useState(['Production', 'Staging']);
+
+  return (
+    <div role="group" aria-label="Selected environments" className="flex flex-wrap gap-2">
+      {selected.map((label) => (
+        <Badge
+          key={label}
+          color="blue"
+          onRemove={() => setSelected((values) => values.filter((value) => value !== label))}
+        >
+          {label}
+        </Badge>
+      ))}
+    </div>
+  );
+}
+```
+
+- `disabled` disables the remove button and takes it out of the tab order. Omit `onRemove` for a tag without a remove action.
+- The button's accessible name uses the `badge.remove` message from `ConfigProvider` followed by string or number children, such as “Remove Production” or “移除 生产环境”. For rich content, supply `removeLabel`, such as `removeLabel="Remove release v1.0"`, to name the selected value. Without it, rich content uses just the localized action.
+- Removal works with a pointer, Enter or Space and never submits an enclosing form. Pointer-down, mouse-down, click and activation key events on the remove button do not bubble to an enclosing selector. Mouse-down also preserves focus in a selector's input. Other events and props on the badge remain available to the caller.
+- Long labels truncate while the remove button stays visible. Existing colors, status dots, custom children and `className` remain supported.
+- A removable badge contains a native button, so place it alongside a selector's input or trigger instead of nesting it inside another button or link. When removing a focused badge, manage focus in the surrounding list or selector, whose next target is known by the application.
+
 ## Spinners
 
 `Spinner` is an SVG that spins, and it is a status, so a screen reader announces it. It takes a `size`: `xs`, `sm`, `md` (the default) or `lg`. Its colour is the text colour, so set it with a `text-*` class, and any other `className` is merged onto the SVG.

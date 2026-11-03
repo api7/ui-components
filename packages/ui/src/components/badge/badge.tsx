@@ -1,5 +1,9 @@
+'use client';
+
+import { useMessages } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
 import { type VariantProps, cva } from 'class-variance-authority';
+import { XIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 // Each color reads its background and text from the private theme variables `--badge-<color>-bg`
@@ -34,9 +38,27 @@ export type BadgeColor = NonNullable<VariantProps<typeof badgeVariants>['color']
 export type BadgeProps = Omit<ComponentProps<'span'>, 'color'> & {
   color?: BadgeColor;
   dot?: boolean;
+  /** Shows a remove button. The caller owns the selected value and removes the badge. */
+  onRemove?: ComponentProps<'button'>['onClick'];
+  /** Accessible name of the remove button, defaults to the localized action and plain text children. */
+  removeLabel?: string;
+  /** Disables the remove button without hiding it. */
+  disabled?: boolean;
 };
 
-function Badge({ color = 'gray', dot = false, className, children, ...props }: BadgeProps) {
+function Badge({
+  color = 'gray',
+  dot = false,
+  onRemove,
+  removeLabel,
+  disabled = false,
+  className,
+  children,
+  ...props
+}: BadgeProps) {
+  const messages = useMessages();
+  const label = typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
+
   return (
     <span data-color={color} className={cn(badgeVariants({ color }), className)} {...props} data-slot="badge">
       {dot && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" data-slot="badge-dot" />}
@@ -45,6 +67,32 @@ function Badge({ color = 'gray', dot = false, className, children, ...props }: B
       <span className="truncate [&_img]:inline-block [&_svg]:inline-block [&_img]:align-text-bottom [&_svg]:align-text-bottom [&>img:first-child]:me-1.5 [&>svg:first-child]:me-1.5">
         {children}
       </span>
+      {onRemove && (
+        <button
+          type="button"
+          disabled={disabled}
+          aria-label={removeLabel ?? (label ? `${messages.badge.remove} ${label}` : messages.badge.remove)}
+          className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none enabled:hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-current disabled:cursor-not-allowed disabled:opacity-50"
+          onPointerDown={(event) => event.stopPropagation()}
+          onMouseDown={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+          }}
+          onKeyUp={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+          }}
+          onClick={(event) => {
+            event.stopPropagation();
+            onRemove(event);
+          }}
+          data-slot="badge-remove"
+        >
+          <XIcon aria-hidden="true" className="pointer-events-none size-3" />
+        </button>
+      )}
     </span>
   );
 }
