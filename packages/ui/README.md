@@ -136,6 +136,43 @@ export function DocsLink() {
 }
 ```
 
+## Breadcrumbs
+
+Compose a `Breadcrumb` navigation region from `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage` and `BreadcrumbSeparator`. Links use muted text, the current page uses foreground text, and the list uses 14px text with 8px gaps, matching the console breadcrumb.
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@api7/ui-components';
+
+<Breadcrumb>
+  <BreadcrumbList>
+    <BreadcrumbItem>
+      <BreadcrumbLink href="/gateway">Gateway</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbLink href="/gateway/services">Services</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Payment API</BreadcrumbPage>
+    </BreadcrumbItem>
+  </BreadcrumbList>
+</Breadcrumb>;
+```
+
+`BreadcrumbLink` renders an anchor. For a router link, pass `render={<Link to="/gateway" />}` with your router's `Link`; it must forward props and its ref to an anchor. The render prop composes the link's handlers, styles and refs. `BreadcrumbPage` is noninteractive text with `aria-current="page"`. To keep the current page clickable, use `BreadcrumbLink` with `aria-current="page"` and `className="text-foreground"` instead.
+
+`BreadcrumbSeparator` defaults to a chevron and is hidden from assistive technology. Pass children to replace it, such as `<BreadcrumbSeparator>/</BreadcrumbSeparator>`, and place separators only between items. The navigation label comes from `ConfigProvider`'s `breadcrumb.label` message; override it with `aria-label` or `aria-labelledby` to distinguish multiple trails.
+
+The list and long labels wrap within the available width. Each part accepts native props, a ref and `className`. Put icons, menus or loading placeholders inside an item as needed. Padding, background, sticky positioning and deciding when to show the trail belong to the application.
+
 ## Spinners
 
 `Spinner` is an SVG that spins, and it is a status, so a screen reader announces it. It takes a `size`: `xs`, `sm`, `md` (the default) or `lg`. Its colour is the text colour, so set it with a `text-*` class, and any other `className` is merged onto the SVG.

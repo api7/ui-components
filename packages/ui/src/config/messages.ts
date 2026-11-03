@@ -1,6 +1,7 @@
 export type Locale = 'en-US' | 'zh-CN';
 
 export interface Messages {
+  readonly breadcrumb: { readonly label: string };
   readonly button: { readonly loading: string };
   /** Accessible name of a Spinner, announced as a status. */
   readonly spinner: { readonly label: string };
@@ -61,6 +62,7 @@ function deepFreeze<T extends object>(value: T): Readonly<T> {
 }
 
 export const enUS: Messages = deepFreeze({
+  breadcrumb: { label: 'Breadcrumb' },
   button: { loading: 'Loading' },
   spinner: { label: 'Loading' },
   numberField: { increment: 'Increase', decrement: 'Decrease' },
@@ -97,6 +99,7 @@ export const enUS: Messages = deepFreeze({
 });
 
 export const zhCN: Messages = deepFreeze({
+  breadcrumb: { label: '面包屑导航' },
   button: { loading: '加载中' },
   spinner: { label: '加载中' },
   numberField: { increment: '增加', decrement: '减少' },

@@ -11,6 +11,20 @@ export {
 } from '@/components/alert/alert';
 export { Avatar, type AvatarProps, type AvatarSize } from '@/components/avatar/avatar';
 export { Badge, badgeVariants, type BadgeColor, type BadgeProps } from '@/components/badge/badge';
+export {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  type BreadcrumbProps,
+  type BreadcrumbListProps,
+  type BreadcrumbItemProps,
+  type BreadcrumbLinkProps,
+  type BreadcrumbPageProps,
+  type BreadcrumbSeparatorProps,
+} from '@/components/breadcrumb/breadcrumb';
 export { Button, buttonVariants, type ButtonProps } from '@/components/button/button';
 export { Calendar, type CalendarProps } from '@/components/calendar/calendar';
 export { Checkbox, type CheckboxProps } from '@/components/checkbox/checkbox';
