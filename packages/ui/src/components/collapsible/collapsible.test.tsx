@@ -1,10 +1,13 @@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger, type CollapsibleProps } from './collapsible';
 import { Button } from '@/components/button/button';
 import { Input } from '@/components/input/input';
+import { wcagContrast } from 'culori';
 import { createRef, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
+
+afterEach(() => document.documentElement.removeAttribute('data-theme'));
 
 function Example(props: CollapsibleProps) {
   return (
@@ -165,4 +168,26 @@ describe('Collapsible', () => {
     await screen.getByRole('button', { name: 'Load more' }).click();
     await expect.poll(() => panel.getBoundingClientRect().height).toBeGreaterThan(before + 190);
   });
+
+  it.each(['light', 'dark'] as const)(
+    'wraps long titles within 280px and keeps readable colors in %s',
+    async (theme) => {
+      document.documentElement.dataset.theme = theme;
+      const title = 'A long title with an unbroken identifier: ' + 'example'.repeat(15);
+      const screen = await render(
+        <Collapsible defaultOpen className="bg-background" style={{ width: 280 }}>
+          <CollapsibleTrigger>{title}</CollapsibleTrigger>
+          <CollapsibleContent>Detailed information.</CollapsibleContent>
+        </Collapsible>
+      );
+      const trigger = screen.getByRole('button').element();
+      const root = screen.container.querySelector('[data-slot="collapsible"]')!;
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+      expect(trigger.scrollWidth).toBeLessThanOrEqual(trigger.clientWidth);
+      expect(trigger.getBoundingClientRect().height).toBeGreaterThan(40);
+      expect(
+        wcagContrast(getComputedStyle(trigger).color, getComputedStyle(root).backgroundColor)
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  );
 });

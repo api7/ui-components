@@ -1,6 +1,6 @@
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Input, LabeledField } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
 const meta = {
@@ -122,5 +122,67 @@ export const Controlled: Story = {
     await waitFor(() => expect(input).not.toBeVisible());
     await userEvent.click(canvas.getByRole('button', { name: 'Show settings' }));
     await expect(canvas.getByRole('textbox', { name: 'Description' })).toHaveValue('Unfinished changes');
+  },
+};
+
+const sections = [
+  { id: 'general', title: 'General settings', description: 'Manage your workspace preferences.' },
+  { id: 'email', title: 'Email preferences', description: 'Choose which updates you receive.' },
+];
+
+function GroupedExample() {
+  const groupId = useId();
+  const [expanded, setExpanded] = useState(['general']);
+  return (
+    <div className="w-full max-w-xl space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setExpanded(sections.map((section) => section.id))}>
+          Expand all
+        </Button>
+        <Button variant="outline" onClick={() => setExpanded([])}>
+          Collapse all
+        </Button>
+      </div>
+      {sections.map((section) => (
+        <Collapsible
+          key={section.id}
+          open={expanded.includes(section.id)}
+          onOpenChange={(open) =>
+            setExpanded((current) => (open ? [...current, section.id] : current.filter((id) => id !== section.id)))
+          }
+          className="rounded-lg border border-border bg-background p-4"
+        >
+          <h3>
+            <CollapsibleTrigger id={`${groupId}-${section.id}`} className="w-full">
+              {section.title}
+            </CollapsibleTrigger>
+          </h3>
+          <CollapsibleContent keepMounted role="region" aria-labelledby={`${groupId}-${section.id}`}>
+            <p className="pt-3 text-muted-foreground">{section.description}</p>
+          </CollapsibleContent>
+        </Collapsible>
+      ))}
+    </div>
+  );
+}
+
+export const Grouped: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => <GroupedExample />,
+  play: async ({ canvas, userEvent }) => {
+    const general = canvas.getByRole('button', { name: 'General settings' });
+    const email = canvas.getByRole('button', { name: 'Email preferences' });
+    await userEvent.click(email);
+    await expect(general).toHaveAttribute('aria-expanded', 'true');
+    await expect(email).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(general);
+    await expect(general).toHaveAttribute('aria-expanded', 'false');
+    await expect(email).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(canvas.getByRole('button', { name: 'Collapse all' }));
+    await expect(general).toHaveAttribute('aria-expanded', 'false');
+    await expect(email).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(canvas.getByRole('button', { name: 'Expand all' }));
+    await expect(canvas.getByRole('region', { name: 'General settings' })).toBeVisible();
+    await expect(canvas.getByRole('region', { name: 'Email preferences' })).toBeVisible();
   },
 };

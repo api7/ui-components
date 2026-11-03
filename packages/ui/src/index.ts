@@ -1,18 +1,6 @@
 export { ConfigProvider, useLocale, useMessages, type ConfigProviderProps } from '@/config/config-provider';
 export type { Locale, Messages, MessagesOverride } from '@/config/messages';
 export {
-  Accordion,
-  AccordionItem,
-  AccordionHeader,
-  AccordionTrigger,
-  AccordionContent,
-  type AccordionProps,
-  type AccordionItemProps,
-  type AccordionHeaderProps,
-  type AccordionTriggerProps,
-  type AccordionContentProps,
-} from '@/components/accordion/accordion';
-export {
   Alert,
   AlertDescription,
   AlertTitle,

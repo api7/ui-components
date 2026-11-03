@@ -199,32 +199,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@api7/ui-co
 
 `CollapsibleContent` unmounts after closing by default. Set `keepMounted` on it to retain local state and uncontrolled form inputs while closed; hidden content is excluded from keyboard navigation. Put spacing on a child of the content, as in the example, so it collapses fully. The height and opacity transitions respect reduced motion. All parts accept native props, refs, `render` and a string `className`.
 
-## Accordion
-
-`Accordion` groups collapsible sections in bordered cards, with 12px between items, 8px corners, 14px titles and a muted background on expanded triggers. Each `AccordionItem` has a stable `value`. The root's `defaultValue` or controlled `value` is an array of expanded item values, even when only one item can open. Use `multiple` to allow independent expansion of several items and `onValueChange` to receive the new array.
-
-```tsx
-import { Accordion, AccordionContent, AccordionHeader, AccordionItem, AccordionTrigger } from '@api7/ui-components';
-
-<Accordion multiple defaultValue={['general']} keepMounted>
-  <AccordionItem value="general">
-    <AccordionHeader>
-      <AccordionTrigger>General settings</AccordionTrigger>
-    </AccordionHeader>
-    <AccordionContent>Workspace preferences.</AccordionContent>
-  </AccordionItem>
-  <AccordionItem value="notifications">
-    <AccordionHeader>
-      <AccordionTrigger>Notifications</AccordionTrigger>
-    </AccordionHeader>
-    <AccordionContent>Notification preferences.</AccordionContent>
-  </AccordionItem>
-</Accordion>;
-```
-
-`AccordionHeader` renders an `h3`; use `render={<h2 />}` or another heading level to fit the surrounding document. Each trigger is a native button, and its panel is a region labelled by that trigger. Tab moves between enabled controls, and Enter or Space toggles the focused trigger. Use `disabled` on the root or an item to prevent interaction. Put any adjacent action button beside the header, outside the heading and disclosure button.
-
-Panels unmount after closing by default. `keepMounted` on the root preserves all panel contents; `AccordionContent` can override it for one panel. `hiddenUntilFound` on either content component, or the accordion root, keeps closed content mounted for browser find-in-page and reveals a matching panel in supporting browsers. All parts forward native props, refs and `render`. A string `className` styles the corresponding element; `AccordionContent` also takes `contentClassName` for its inner padding wrapper. Height and opacity transitions, and the trigger chevrons, respect reduced motion.
+For several sections, render one controlled `Collapsible` per item with a stable key. Store a single active ID to allow only one open section, or a list of IDs for independent expansion. The [Grouped Storybook example](../storybook/stories/components/collapsible/collapsible.stories.tsx) demonstrates independent panels, expand-all and collapse-all controls. When sections need headings, put each trigger inside a heading of the appropriate level and give its content `role="region"` and `aria-labelledby` pointing at the trigger's ID. Keep adjacent action buttons outside the heading and trigger.
 
 ## Forms
 
