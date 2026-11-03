@@ -50,6 +50,8 @@ export function WorkspacePicker() {
 
 The popup loads on opening and refreshes from page 1 on reopening. Nonempty searches are debounced by `debounceMs` (300ms by default); clearing the search loads immediately. Search changes reset the loaded pages. Closing, disabling, unmounting, or changing the search or `resetKey` aborts pending work. Responses from obsolete requests are ignored even if the loader does not support cancellation. Pass `signal` to your request client to stop the network request too. A loader must reject on failure; an empty successful page is not an error.
 
+Disabling the control clears its loading status and `aria-busy` while preserving loaded items and selection. Enabling an open control again refreshes its results from page 1.
+
 `ComboboxContent` loads the next page when scrolled near the bottom. Its “Load more” button also lets keyboard users advance and makes short or empty pages navigable. `hasMore: false` stops pagination. A failed request preserves previous pages and offers “Retry” for the same page, without an automatic retry loop. Loading and error states suppress the empty message. The options list exposes `aria-busy`, and a status region announces loading and errors outside the listbox.
 
 The `ConfigProvider` message section `combobox` supplies `loading`, `error`, `retry`, and `loadMore` in English and Simplified Chinese. Override individual messages with `messages`. `ComboboxContent.empty` still customizes the completed empty result.

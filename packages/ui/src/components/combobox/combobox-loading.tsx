@@ -139,7 +139,7 @@ export function useComboboxLoading<Item>(
     };
   }, [search, enabled, debounceMs, resetKey]);
 
-  return state;
+  return enabled ? state : { ...state, loading: false };
 }
 
 export function ComboboxLoadingStatus() {

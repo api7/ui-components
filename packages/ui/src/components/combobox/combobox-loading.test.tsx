@@ -322,12 +322,39 @@ describe('Combobox async loading', () => {
     const loadItems = vi.fn<Loader>().mockResolvedValue({ items: [alpha], hasMore: false });
     const screen = await render(<Example loadItems={loadItems} open disabled debounceMs={400} />);
     expect(loadItems).not.toHaveBeenCalled();
+    await expect.element(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false');
+    await expect.element(page.getByText('Loading options')).not.toBeInTheDocument();
     await screen.rerender(<Example loadItems={loadItems} open debounceMs={400} />);
     await expect.element(page.getByRole('option', { name: 'Alpha' })).toBeVisible();
     await userEvent.fill(screen.getByRole('combobox'), 'Beta');
     await screen.rerender(<Example loadItems={loadItems} open={false} debounceMs={400} />);
     expect(loadItems).toHaveBeenCalledTimes(1);
     expect(loadItems.mock.calls[0][0].signal.aborted).toBe(true);
+  });
+
+  it('clears loading when disabled during pagination and refreshes when enabled again', async () => {
+    const pending = deferred();
+    const loadItems = vi
+      .fn<Loader>()
+      .mockResolvedValueOnce({ items: [alpha], hasMore: true })
+      .mockImplementationOnce(() => pending.promise)
+      .mockResolvedValue({ items: [beta], hasMore: false });
+    const screen = await render(<Example loadItems={loadItems} open value={alpha} />);
+    const input = screen.getByRole('combobox').element();
+    await userEvent.click(page.getByRole('button', { name: 'Load more' }));
+    await expect.element(page.getByText('Loading options')).toBeVisible();
+    await expect.element(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'true');
+    await screen.rerender(<Example loadItems={loadItems} open disabled value={alpha} />);
+    expect(loadItems.mock.calls[1][0].signal.aborted).toBe(true);
+    await expect.element(page.getByRole('listbox')).toHaveAttribute('aria-busy', 'false');
+    await expect.element(page.getByText('Loading options')).not.toBeInTheDocument();
+    await expect.element(page.getByRole('option', { name: 'Alpha' })).toBeVisible();
+    await expect.element(input).toHaveValue('Alpha');
+    await act(async () => pending.resolve({ items: [gamma], hasMore: false }));
+    await expect.element(page.getByRole('option', { name: 'Gamma' })).not.toBeInTheDocument();
+    await screen.rerender(<Example loadItems={loadItems} open value={alpha} />);
+    await expect.element(page.getByRole('option', { name: 'Beta' })).toBeVisible();
+    expect(loadItems.mock.calls.map(([request]) => request.page)).toEqual([1, 2, 1]);
   });
 
   it('keeps selected chips across searches, respects disabled options, and clears all selections', async () => {
