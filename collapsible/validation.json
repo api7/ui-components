@@ -1,18 +1,7 @@
 [
   {
     "component": "collapsible",
-    "theme": "light",
-    "viewport": {
-      "width": 320,
-      "scrollWidth": 320
-    },
-    "reducedMotionPanelTransition": "none",
-    "reducedMotionIconTransition": "none",
-    "reducedMotionToggle": "passed",
-    "pageErrors": []
-  },
-  {
-    "component": "accordion",
+    "story": "variants",
     "theme": "light",
     "viewport": {
       "width": 320,
@@ -25,6 +14,20 @@
   },
   {
     "component": "collapsible",
+    "story": "grouped",
+    "theme": "light",
+    "viewport": {
+      "width": 320,
+      "scrollWidth": 320
+    },
+    "reducedMotionPanelTransition": "none",
+    "reducedMotionIconTransition": "none",
+    "reducedMotionToggle": "passed",
+    "pageErrors": []
+  },
+  {
+    "component": "collapsible",
+    "story": "variants",
     "theme": "dark",
     "viewport": {
       "width": 320,
@@ -36,7 +39,8 @@
     "pageErrors": []
   },
   {
-    "component": "accordion",
+    "component": "collapsible",
+    "story": "grouped",
     "theme": "dark",
     "viewport": {
       "width": 320,
