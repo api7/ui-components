@@ -38,7 +38,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
-import type { ComponentProps, CSSProperties, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
 const LOADING_ROW_COUNT = 4;
@@ -265,43 +265,18 @@ function DataTable<TData extends RowData>({
   // Headers and row cells follow pinning order; the colgroup and skeletons must match it.
   const visibleColumns = [...startColumns, ...table.getCenterVisibleLeafColumns(), ...endColumns];
   const sized = visibleColumns.some((column) => column.getIsPinned()) || hasColumnSize(columns);
-  const { tableRef, containerRef, ...layout } = useTableLayout(
-    JSON.stringify([sized, visibleColumns.map((column) => [column.id, column.getSize()])])
+  const {
+    tableRef,
+    containerRef,
+    columnStyles,
+    cellClass: pinnedCellClass,
+  } = useTableLayout(
+    JSON.stringify([sized, visibleColumns.map((column) => [column.id, column.getSize()])]),
+    startColumns,
+    endColumns
   );
-  const columnWidth = (column: Column<DataTableFeatures, TData>) => layout.widths[column.id] ?? column.getSize();
-  // Group headers can span pinned and unpinned leaves, so only leaf columns receive sticky styles.
-  const pinnedSide = (column: Column<DataTableFeatures, TData>) => column.columns.length === 0 && column.getIsPinned();
-  const columnStyle = (column: Column<DataTableFeatures, TData>): CSSProperties | undefined => {
-    const side = pinnedSide(column);
-    if (!side) return undefined;
-    const region = side === 'start' ? startColumns : endColumns;
-    const index = region.findIndex((item) => item.id === column.id);
-    const offset = (side === 'start' ? region.slice(0, index) : region.slice(index + 1)).reduce(
-      (sum, item) => sum + columnWidth(item),
-      0
-    );
-    const edge = side === 'start' ? index === region.length - 1 : index === 0;
-    const shadow = edge && layout[side];
-    const shadowDirection = (side === 'start') !== layout.rtl ? 1 : -1;
-    return {
-      position: 'sticky',
-      [side === 'start' ? 'insetInlineStart' : 'insetInlineEnd']: offset,
-      zIndex: 1,
-      '--data-table-shadow': shadow
-        ? `inset ${shadowDirection * 10}px 0 8px -8px color-mix(in srgb, var(--color-foreground) 7%, transparent)`
-        : 'none',
-      '--data-table-shadow-start': side === 'start' ? '100%' : '-30px',
-    } as CSSProperties;
-  };
   const cellClass = (column: Column<DataTableFeatures, TData>, header = false) =>
-    cn(
-      sized && '[overflow-wrap:anywhere]',
-      // A separate strip joins the row edges without the rounded gaps of a shadow on each cell.
-      pinnedSide(column) &&
-        "after:pointer-events-none after:absolute after:top-0 after:-bottom-px after:start-[var(--data-table-shadow-start)] after:w-[30px] after:shadow-[var(--data-table-shadow)] after:content-['']",
-      pinnedSide(column) && !header && 'bg-background group-hover/row:bg-muted',
-      column.columnDef.meta?.className
-    );
+    cn(sized && '[overflow-wrap:anywhere]', pinnedCellClass(column.id, header), column.columnDef.meta?.className);
 
   return (
     <div className={cn('w-full min-w-0', className)} data-slot="data-table">
@@ -314,7 +289,12 @@ function DataTable<TData extends RowData>({
         ref={tableRef}
         containerRef={containerRef}
         className={
-          sized ? 'table-fixed border-separate border-spacing-0 [&_tr>*]:border-b [&_tr>*]:border-border' : undefined
+          sized
+            ? cn(
+                'table-fixed border-separate border-spacing-0 [&_td]:border-b [&_td]:border-border',
+                showHeader && '[&_th]:border-b [&_th]:border-border'
+              )
+            : undefined
         }
         style={sized ? { minWidth: table.getTotalSize() } : undefined}
       >
@@ -325,9 +305,9 @@ function DataTable<TData extends RowData>({
             ))}
           </colgroup>
         )}
-        <TableHeader className={showHeader ? undefined : 'sr-only'}>
+        <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
+            <TableRow key={headerGroup.id} className={showHeader ? undefined : 'border-b-0'}>
               {headerGroup.headers.map((header) => {
                 const canSort = header.column.getCanSort();
                 const sorted = canSort ? header.column.getIsSorted() : false;
@@ -338,8 +318,8 @@ function DataTable<TData extends RowData>({
                     definition.meta?.accessibleLabel ??
                     (typeof definition.header === 'string' ? definition.header : header.column.id);
                   return (
-                    <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSort}>
-                      {header.isPlaceholder ? null : label}
+                    <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSort} className="h-0 p-0">
+                      {header.isPlaceholder ? null : <span className="sr-only">{label}</span>}
                     </TableHead>
                   );
                 }
@@ -352,7 +332,7 @@ function DataTable<TData extends RowData>({
                     key={header.id}
                     colSpan={header.colSpan}
                     className={cellClass(header.column, true)}
-                    style={columnStyle(header.column)}
+                    style={columnStyles.get(header.column.id)}
                     aria-sort={ariaSort}
                   >
                     {header.isPlaceholder ? null : filter ? (
@@ -374,7 +354,7 @@ function DataTable<TData extends RowData>({
             Array.from({ length: LOADING_ROW_COUNT }).map((_, rowIndex) => (
               <TableRow key={`skeleton-${rowIndex}`} className="h-14">
                 {visibleColumns.map((column) => (
-                  <TableCell key={column.id} className={cellClass(column)} style={columnStyle(column)}>
+                  <TableCell key={column.id} className={cellClass(column)} style={columnStyles.get(column.id)}>
                     <Skeleton className="h-4 w-full" />
                   </TableCell>
                 ))}
@@ -393,7 +373,7 @@ function DataTable<TData extends RowData>({
             table.getRowModel().rows.map((row) => (
               <TableRow key={row.id}>
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className={cellClass(cell.column)} style={columnStyle(cell.column)}>
+                  <TableCell key={cell.id} className={cellClass(cell.column)} style={columnStyles.get(cell.column.id)}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}

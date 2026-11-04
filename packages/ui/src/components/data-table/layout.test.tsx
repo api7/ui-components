@@ -1,4 +1,6 @@
 import { DataTable, type DataTableColumnDef } from './data-table';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
@@ -138,6 +140,61 @@ describe('DataTable pinned columns', () => {
       .toBeLessThan(1);
   });
 
+  it('updates scroll edges without remeasuring columns, and measures again after a resize', async () => {
+    const screen = await render(
+      <div style={{ width: 480 }}>
+        <DataTable columns={columns} data={data} columnPinning={pinning} hidePagination />
+      </div>
+    );
+    const container = required(screen.container.querySelector<HTMLElement>('[data-slot="table-container"]'));
+    const updated = screen.getByRole('columnheader', { name: 'Updated' }).element();
+    await expect.poll(() => getComputedStyle(updated, '::after').boxShadow).not.toBe('none');
+    // Let the initial ResizeObserver delivery finish before counting scroll measurements.
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const measurements = [...screen.container.querySelectorAll('col')].map((col) =>
+      vi.spyOn(col, 'getBoundingClientRect')
+    );
+    try {
+      container.scrollLeft = container.scrollWidth;
+      await expect.poll(() => getComputedStyle(updated, '::after').boxShadow).toBe('none');
+      for (const measure of measurements) expect(measure).not.toHaveBeenCalled();
+      required(container.closest('[data-slot="data-table"]')?.parentElement).style.width = '1100px';
+      await expect.poll(() => measurements.every((measure) => measure.mock.calls.length > 0)).toBe(true);
+      expect(container.clientWidth).toBe(1100);
+    } finally {
+      measurements.forEach((measure) => measure.mockRestore());
+    }
+  });
+
+  it.each(['light', 'dark'])('matches the row hover color with an opaque pinned cell in %s mode', async (theme) => {
+    const screen = await render(
+      <div data-theme={theme} className="bg-background" style={{ width: 480 }}>
+        <DataTable columns={columns} data={data} columnPinning={pinning} hidePagination />
+      </div>
+    );
+    const actions = screen.getByRole('cell', { name: 'Edit' }).first().element();
+    await userEvent.hover(actions);
+    const row = required(actions.parentElement);
+    const background = getComputedStyle(required(screen.container.querySelector('[data-theme]'))).backgroundColor;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = required(canvas.getContext('2d'));
+    const pixel = (...colors: string[]) => {
+      context.clearRect(0, 0, 1, 1);
+      for (const color of colors) {
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+      }
+      return [...context.getImageData(0, 0, 1, 1).data];
+    };
+    const expected = pixel(background, getComputedStyle(row).backgroundColor);
+    expect(expected[3]).toBe(255);
+    expect(pixel(getComputedStyle(actions).backgroundColor)).toEqual(expected);
+    const container = required(screen.container.querySelector<HTMLElement>('[data-slot="table-container"]'));
+    container.scrollLeft = 160;
+    expect(pixel(getComputedStyle(actions).backgroundColor)).toEqual(expected);
+  });
+
   it('matches colgroup and skeleton widths to pinning order and reports custom header pin changes', async () => {
     const onChange = vi.fn();
     const movable: DataTableColumnDef<Item>[] = [
@@ -201,7 +258,7 @@ describe('DataTable pinned columns', () => {
     await expect.poll(() => getComputedStyle(beta, '::after').boxShadow).not.toBe('none');
     expect(beta.getBoundingClientRect().right).toBeCloseTo(betaRight, 0);
     await screen.rerender(table(true));
-    expect(screen.container.querySelector('thead')).toHaveClass('sr-only');
+    expect(getComputedStyle(required(screen.container.querySelector('thead'))).display).toBe('table-header-group');
     expect(screen.getByRole('columnheader').elements()).toHaveLength(4);
     expect(screen.container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(16);
     const first = required(screen.container.querySelector('tbody td'));
@@ -256,6 +313,11 @@ describe('DataTable repeated headers', () => {
     expect(customHeader).not.toHaveBeenCalled();
     expect(customFallback).not.toHaveBeenCalled();
     const header = required(screen.container.querySelector('thead'));
+    expect(getComputedStyle(header).display).toBe('table-header-group');
+    expect(getComputedStyle(required(header.querySelector('tr'))).display).toBe('table-row');
+    for (const cell of header.querySelectorAll('th')) {
+      expect(getComputedStyle(cell).display).toBe('table-cell');
+    }
     expect(header.querySelector('button, a, input, [tabindex]')).toBeNull();
     expect(header.getBoundingClientRect().height).toBeLessThanOrEqual(1);
     await userEvent.click(screen.getByRole('button', { name: 'Before table' }));
@@ -281,7 +343,12 @@ describe('DataTable repeated headers', () => {
     expect(first.querySelectorAll('thead')).toHaveLength(1);
     const assertHiddenHeader = () => {
       const header = required(second.querySelector('thead'));
-      expect(header).toHaveClass('sr-only');
+      expect(getComputedStyle(header).display).toBe('table-header-group');
+      expect(getComputedStyle(required(header.querySelector('tr'))).display).toBe('table-row');
+      for (const cell of header.querySelectorAll('th')) {
+        expect(getComputedStyle(cell).display).toBe('table-cell');
+        expect(cell.getBoundingClientRect().height).toBeLessThanOrEqual(1);
+      }
       expect(header.getBoundingClientRect().height).toBeLessThanOrEqual(1);
       expect(header.querySelector('button')).toBeNull();
       expect(
@@ -312,4 +379,48 @@ describe('DataTable repeated headers', () => {
     expect(second.querySelector('td')?.colSpan).toBe(4);
     await expect.element(screen.getByRole('cell', { name: 'No Data' })).toBeVisible();
   });
+});
+
+describe('DataTable hydration', () => {
+  it.each([true, false])(
+    'hydrates the server markup before measuring widths when showHeader is %s',
+    async (showHeader) => {
+      const element = (
+        <div style={{ width: 1100 }}>
+          <DataTable
+            columns={columns}
+            data={data}
+            defaultColumnPinning={pinning}
+            showHeader={showHeader}
+            hidePagination
+          />
+        </div>
+      );
+      const container = document.createElement('div');
+      container.innerHTML = renderToString(element);
+      document.body.append(container);
+      const table = required(container.querySelector('table'));
+      const updated = required(container.querySelector<HTMLElement>('tbody td:nth-child(3)'));
+      const actions = required(container.querySelector('tbody td:last-child'));
+      expect(updated.style.insetInlineEnd).toBe('100px');
+      const onRecoverableError = vi.fn();
+      const errors = vi.spyOn(console, 'error');
+      let root: ReturnType<typeof hydrateRoot> | undefined;
+      try {
+        root = hydrateRoot(container, element, { onRecoverableError });
+        await expect
+          .poll(() => parseFloat(updated.style.insetInlineEnd))
+          .toBeCloseTo(actions.getBoundingClientRect().width, 0);
+        expect(parseFloat(updated.style.insetInlineEnd)).toBeGreaterThan(100);
+        expect(container.querySelector('table')).toBe(table);
+        expect(onRecoverableError).not.toHaveBeenCalled();
+        expect(errors).not.toHaveBeenCalled();
+        expect(getComputedStyle(required(table.querySelector('thead'))).display).toBe('table-header-group');
+      } finally {
+        root?.unmount();
+        errors.mockRestore();
+        container.remove();
+      }
+    }
+  );
 });

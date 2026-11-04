@@ -320,7 +320,12 @@ export const RepeatedHeaders: Story = {
         .getAllByRole('columnheader')
         .map((header) => header.textContent)
     ).toEqual(['Service', 'Route', 'Methods', 'Priority', 'Path']);
-    await expect(second.querySelector('thead')).toHaveClass('sr-only');
+    const header = second.querySelector('thead')!;
+    await expect(getComputedStyle(header).display).toBe('table-header-group');
+    await expect(header.getBoundingClientRect().height).toBeLessThanOrEqual(1);
+    for (const cell of header.querySelectorAll('th')) {
+      await expect(getComputedStyle(cell).display).toBe('table-cell');
+    }
     await expect(within(second.querySelector('thead')!).queryAllByRole('button')).toHaveLength(0);
     await expect(within(second).getByRole('cell', { name: 'users-primary' })).toBeVisible();
   },
