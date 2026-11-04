@@ -182,7 +182,9 @@ export const Grouped: Story = {
     await expect(general).toHaveAttribute('aria-expanded', 'false');
     await expect(email).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(canvas.getByRole('button', { name: 'Expand all' }));
-    await expect(canvas.getByRole('region', { name: 'General settings' })).toBeVisible();
-    await expect(canvas.getByRole('region', { name: 'Email preferences' })).toBeVisible();
+    await waitFor(() => {
+      expect(canvas.getByRole('region', { name: 'General settings' })).toBeVisible();
+      expect(canvas.getByRole('region', { name: 'Email preferences' })).toBeVisible();
+    });
   },
 };
