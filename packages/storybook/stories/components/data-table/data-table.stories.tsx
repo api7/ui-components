@@ -1,4 +1,4 @@
-import { Button, Checkbox, Input } from '@api7/ui-components';
+import { Button, Input } from '@api7/ui-components';
 import {
   DataTable,
   DataTableRowActions,
@@ -6,7 +6,7 @@ import {
   type DataTableProps,
 } from '@api7/ui-components/data-table';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { ColumnFiltersState, PaginationState, SortingState } from '@tanstack/react-table';
+import type { PaginationState, SortingState } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
@@ -97,7 +97,6 @@ const meta = {
     columns: { control: false, description: 'TanStack Table column definitions; set `enableSorting` per column.' },
     data: { control: false, description: 'Rows to render; paginated on the client unless `manualPagination` is set.' },
     loading: { control: 'boolean', description: 'Shows skeleton rows instead of data.' },
-    refreshing: { control: 'boolean', description: 'Shows a busy overlay while retaining the current rows.' },
     showHeader: { control: 'boolean', description: 'Shows column headers; omit on subsequent table groups.' },
     hidePagination: { control: 'boolean', description: 'Hides the pagination footer.' },
     empty: { control: 'text', description: 'Replaces the default "No Data" message when there are no rows.' },
@@ -272,185 +271,48 @@ export const PinnedColumns: Story = {
   ),
 };
 
-interface CompatibilityIssue {
-  id: string;
-  message: string;
-  resources: { name: string; href: string }[];
-}
-const issues: CompatibilityIssue[] = [
-  {
-    id: 'plugin',
-    message: 'Plugin configuration needs attention',
-    resources: [
-      { name: 'Route A', href: '#route-a' },
-      { name: 'Route B', href: '#route-b' },
-    ],
-  },
-  { id: 'runtime', message: 'Runtime version differs', resources: [] },
-];
-
-export const ExpandableRows: Story = {
-  render: () => (
-    <DataTable
-      columns={[{ accessorKey: 'message', header: 'Compatibility issue', enableSorting: false }]}
-      data={issues}
-      getRowId={(issue) => issue.id}
-      getRowCanExpand={(row) => row.original.resources.length > 0}
-      defaultExpanded={{ plugin: true }}
-      renderExpandedRow={(row) => (
-        <ul className="space-y-2 py-1">
-          {row.original.resources.map((resource) => (
-            <li key={resource.href} className="flex items-start gap-3">
-              <span className="basis-[120px] shrink-0 text-muted-foreground">Route</span>
-              <a className="break-all text-primary-text hover:underline" href={resource.href}>
-                {resource.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      hidePagination
-    />
-  ),
-};
-
-const labelGroups = [
-  { key: 'config', values: ['production', 'staging'] },
-  { key: 'managed-by', values: ['automation', 'manual'] },
-];
-
-function GroupedFilterExample({ groups = labelGroups }: { groups?: typeof labelGroups }) {
-  const [filters, setFilters] = useState<ColumnFiltersState>([]);
-  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
-  const [sorting, setSorting] = useState<SortingState>([]);
-  // The application maps these controlled values to its API request parameters.
-  // Fixture rows deliberately stay unchanged here: all three operations belong to the server.
-  return (
-    <div className="space-y-4">
-      <DataTable
-        columns={[
-          routeColumns[0],
-          {
-            id: 'labels',
-            header: 'Labels',
-            cell: () => 'config:production',
-            meta: {
-              filter: {
-                label: 'Labels',
-                applyOn: 'close',
-                contentClassName: 'w-max min-w-[120px] max-h-[300px] rounded-sm border-0 p-0',
-                render: ({ value, onValueChange }) => (
-                  <div>
-                    {groups.length === 0 ? (
-                      <p className="p-4 text-sm font-semibold text-muted-foreground">No labels</p>
-                    ) : (
-                      groups.map((group) => (
-                        <fieldset key={group.key} className="py-1">
-                          <legend className="sr-only">{group.key}</legend>
-                          <div aria-hidden="true" className="flex h-6 items-center px-2 text-xs text-muted-foreground">
-                            {group.key}
-                          </div>
-                          {group.values.map((item) => {
-                            const key = `${group.key}:${item}`;
-                            return (
-                              <label
-                                key={key}
-                                className={`flex h-10 items-center gap-2 px-4 text-sm ${value.includes(key) ? 'bg-accent-hover' : ''}`}
-                              >
-                                <Checkbox
-                                  checked={value.includes(key)}
-                                  onCheckedChange={(checked) =>
-                                    onValueChange(checked ? [...value, key] : value.filter((v) => v !== key))
-                                  }
-                                />
-                                {item}
-                              </label>
-                            );
-                          })}
-                        </fieldset>
-                      ))
-                    )}
-                  </div>
-                ),
-              },
-            },
-          },
-          routeColumns[4],
-        ]}
-        data={routes.slice(0, 10)}
-        getRowId={(row) => row.id}
-        columnFilters={filters}
-        onColumnFiltersChange={setFilters}
-        manualFiltering
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        manualPagination
-        rowCount={100}
-        sorting={sorting}
-        onSortingChange={(next) => {
-          setSorting(next);
-          setPagination((previous) => ({ ...previous, pageIndex: 0 }));
-        }}
-        manualSorting
-      />
-      <p className="text-sm text-muted-foreground">
-        Synthetic server example: draft selections apply on dismissal. API parameters:
-      </p>
-      <pre className="overflow-auto text-xs">{JSON.stringify({ filters, pagination, sorting }, null, 2)}</pre>
-    </div>
-  );
+interface GroupedRoute {
+  service: string;
+  route: string;
+  methods: string;
+  priority: number;
+  path: string;
 }
 
-export const CustomFilterPanel: Story = {
-  render: () => <GroupedFilterExample />,
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole('button', { name: 'Filter Labels' }));
-    await userEvent.click(body.getByRole('checkbox', { name: 'production' }));
-    await expect(canvas.getByRole('button', { name: 'Filter Labels, 1 selected' })).toBeVisible();
-    await expect(canvasElement.querySelector('pre')).toHaveTextContent('"filters": []');
-    await userEvent.keyboard('{Escape}');
-    await expect(canvas.getByRole('button', { name: 'Filter Labels, 1 selected' })).toBeVisible();
-  },
-};
+const groupedColumns: DataTableColumnDef<GroupedRoute>[] = [
+  { accessorKey: 'service', header: 'Service', size: 200, enableSorting: false },
+  { accessorKey: 'route', header: 'Route', size: 200, enableSorting: false },
+  { accessorKey: 'methods', header: 'Methods', size: 140, enableSorting: false },
+  { accessorKey: 'priority', header: 'Priority', size: 80, enableSorting: false },
+  { accessorKey: 'path', header: 'Path', size: 308, enableSorting: false },
+];
 
-export const CustomFilterEmpty: Story = {
-  render: () => <GroupedFilterExample groups={[]} />,
-};
-
-export const CustomFilterOverflow: Story = {
-  render: () => (
-    <GroupedFilterExample
-      groups={[...labelGroups, { key: 'team', values: Array.from({ length: 12 }, (_, index) => `team-${index + 1}`) }]}
-    />
-  ),
-};
-
-export const RepeatedHeadersAndRefresh: Story = {
+/** Matching column sizes keep separate groups aligned even when later groups omit the header. */
+export const RepeatedHeaders: Story = {
   render: () => (
     <div className="space-y-4">
-      <DataTable
-        className="[&_table]:border [&_table]:border-border [&_td]:border-r [&_td]:border-border [&_th]:border-r [&_th]:border-border"
-        columns={routeColumns.map((column) => ({
-          ...column,
-          size: column.id === 'actions' ? 160 : 192,
-          enableSorting: false,
-        }))}
-        data={routes.slice(0, 2)}
-        hidePagination
-      />
-      <DataTable
-        className="[&_table]:border [&_table]:border-border [&_td]:border-r [&_td]:border-border"
-        columns={routeColumns.map((column) => ({
-          ...column,
-          size: column.id === 'actions' ? 160 : 192,
-          enableSorting: false,
-        }))}
-        data={routes.slice(2, 4)}
-        showHeader={false}
-        refreshing
-        hidePagination
-      />
+      {['orders', 'users'].map((group, index) => (
+        <DataTable
+          key={group}
+          columns={groupedColumns}
+          data={['primary', 'backup'].map((suffix) => ({
+            service: `${group}-service`,
+            route: `${group}-${suffix}`,
+            methods: index === 0 ? 'GET' : 'GET, POST',
+            priority: index === 0 ? 10 : 0,
+            path: `api.example.test/${group}`,
+          }))}
+          showHeader={index === 0}
+          hidePagination
+          className="[&_table]:border [&_table]:border-border [&_td]:border-r [&_td]:border-border [&_th]:border-r [&_th]:border-border"
+        />
+      ))}
     </div>
   ),
+  play: async ({ canvas }) => {
+    const [first, second] = canvas.getAllByRole('table');
+    await expect(within(first).getAllByRole('columnheader')).toHaveLength(5);
+    await expect(within(second).queryAllByRole('columnheader')).toHaveLength(0);
+    await expect(within(second).getByRole('cell', { name: 'users-primary' })).toBeVisible();
+  },
 };

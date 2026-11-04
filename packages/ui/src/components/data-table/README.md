@@ -1,15 +1,13 @@
-# DataTable
+# DataTable layout
 
-Import the component and state types from `@api7/ui-components/data-table`.
-Unsized, unpinned tables use natural table layout. Option filters apply
-immediately by default. The corresponding Storybook examples
-are `PinnedColumns`, `CustomFilterPanel`, `ExpandableRows`, and
-`RepeatedHeadersAndRefresh`, with `CustomFilterEmpty` and `CustomFilterOverflow`
-covering additional panel states. The examples use synthetic data.
+Import `DataTable`, `DataTableColumnDef`, and `ColumnPinningState` from
+`@api7/ui-components/data-table`. The `PinnedColumns` and `RepeatedHeaders`
+Storybook examples use synthetic data to demonstrate these layouts.
 
-## Fixed action columns and widths
+## Column widths and fixed actions
 
-Actions stays visible while the middle columns scroll. The shadow disappears at the end.
+Actions stays visible while the middle columns scroll. Its edge shadow disappears
+when there is no more content hidden beneath it.
 
 ```tsx
 <DataTable
@@ -24,151 +22,40 @@ Actions stays visible while the middle columns scroll. The shadow disappears at 
 ```
 
 Pinning uses TanStack v9's logical `start`/`end` regions. `end` is the right edge in
-LTR. In RTL, it is the left edge. Use `start` to pin to the opposite edge.
-Multiple pinned columns follow their array order. Supply
-`defaultColumnPinning` for internal state, or pair `columnPinning` with
-`onColumnPinningChange` when a custom header calls `column.pin(...)`.
+LTR and the left edge in RTL. Use `start` to pin to the opposite edge. Multiple
+pinned columns follow their array order.
+
+Supply `defaultColumnPinning` for internal state, or pair `columnPinning` with
+`onColumnPinningChange` when a custom header calls `column.pin(...)`. Controlled
+callbacks report the proposed state; the owner must accept it to update the table.
 
 Pinning or an explicit `size` enables a fixed-layout colgroup. Column `size`
 (default 150px) is clamped by TanStack's `minSize`/`maxSize` and sets the base width.
 The table fills its container and overflows horizontally when the sum exceeds it.
 The browser can distribute extra width when the container is wider than that sum;
 actual colgroup widths are measured for sticky offsets, including after resizing.
-The inner edge of each pinned region gets a shadow only while content is hidden
-under that edge. Long text wraps; use custom cell content for ellipsis or tooltips.
-The wrapper needs a bounded width (and `min-width: 0` when inside flex/grid).
+Header, body, and skeleton cells follow the same order and widths.
 
-## Custom filter panels and commit timing
+The inner edge of each pinned region gets a continuous shadow only while content
+is hidden under that edge. Long text wraps; use custom cell content for ellipsis
+or tooltips. The wrapper needs a bounded width (and `min-width: 0` when inside
+flex/grid). Unsized, unpinned tables retain their natural layout.
 
-```tsx
-const columns = [
-  {
-    id: 'labels',
-    header: 'Labels',
-    cell: ({ row }) => <LabelList labels={row.original.labels} />,
-    meta: {
-      filter: {
-        label: 'Labels',
-        applyOn: 'close',
-        contentClassName: 'w-max min-w-[120px] max-h-[300px] p-0',
-        render: ({ value, onValueChange, reset, close }) => (
-          <GroupedLabels value={value} onChange={onValueChange} onReset={reset} onDone={close} />
-        ),
-        onOpenChange: (open) => {
-          /* optional popup lifecycle notification */
-        },
-      },
-    },
-  },
-];
-```
+## Successive table groups
 
-`render` replaces the checkbox menu with a labeled Popover. It supports grouped
-checkboxes, an application empty state, and other custom controls; the panel has a
-bounded scroll area. Use `contentClassName` to adjust its width, padding, or scroll
-height for the supplied content. Values remain `string[]`, so grouped label key/value pairs
-can be encoded as strings by the application. The active funnel/count reflects
-the draft while the panel is open, then the committed filter after dismissal.
-The displayed rows and server callbacks continue to use committed values.
-
-`applyOn: 'close'` captures current choices on open, keeps edits local, and calls
-`onColumnFiltersChange` once when a changed draft is dismissed by outside click,
-Escape, the trigger, or `close()`. Escape also commits the draft.
-Reset changes the draft to `defaultValue` (or clears it)
-and follows the same commit timing. Unchanged choices do not cause a request or
-page reset. Unmounting the filter discards its draft. A controlled update is
-reflected on the next open; an edited draft remains local while the panel is open.
-`onOpenChange` runs after the commit callback on close; fetch from
-`onColumnFiltersChange` rather than fetching again in this lifecycle callback.
-
-The same `applyOn` and lifecycle options work with the original `options` menu.
-Omitting `applyOn` keeps immediate updates. Option ReactNode labels, counts,
-default choices, Reset, and preventing the last default choice from being
-unchecked remain supported. Client-side enum filters use `filterFn: 'oneOf'`;
-server filters use `manualFiltering` and map the committed values to API parameters.
-
-## Expandable details
+`showHeader` defaults to `true`. When several groups share the same columns, show
+the header on the first table and omit it on subsequent tables. Use matching
+column sizes to keep the independent tables aligned.
 
 ```tsx
-<DataTable
-  columns={issueColumns}
-  data={issues}
-  getRowId={(issue) => issue.id}
-  getRowCanExpand={(row) => row.original.resources.length > 0}
-  renderExpandedRow={(row) => <ResourceList resources={row.original.resources} />}
-  expanded={expanded}
-  onExpandedChange={setExpanded}
-/>
+<div className="space-y-4">
+  {groups.map((group, index) => (
+    <DataTable key={group.id} columns={columns} data={group.items} showHeader={index === 0} hidePagination />
+  ))}
+</div>
 ```
 
-The component adds a keyboard-accessible expand button only to eligible rows.
-The detail cell spans the entire table (including the expand column), and its
-content stays on its parent's page without increasing `rowCount`. Keep resource
-links and other business content in `renderExpandedRow`.
-
-Omit `expanded` for internal state, optionally initialized with `defaultExpanded`.
-Both accept TanStack `ExpandedState`: `true` or an ID-to-boolean record. Eligibility
-is always checked even for `expanded={true}`. Use stable `getRowId` values to retain
-expansion when sorting, fetching fresh objects, or leaving and returning to a page.
-Controlled callbacks report the proposed state; rendering waits for the owner to
-accept it. Expansion is not reset automatically. These are sibling detail rows,
-not tree data.
-
-## Repeated headers, initial loading, and background refresh
-
-Show the header on the first group and distinguish initial loading from refresh:
-
-```tsx
-<DataTable
-  columns={columns}
-  data={data ?? []}
-  showHeader={groupIndex === 0}
-  loading={isLoading}
-  refreshing={!isLoading && isValidating}
-/>
-```
-
-`showHeader` defaults to `true`. Set it to `false` for subsequent table groups.
-`loading` replaces rows with skeletons. `refreshing` sets `aria-busy` and shows an
-brand-colored overlay spinner and dims the table while preserving rows, links,
-and mounted expanded content;
-`loading` takes precedence if both are true. Keep the last fetched data in the
-application during refresh; the table does not cache prior `data` props.
-
-## Server state and page resets
-
-Keep sorting, filters, and pagination controlled and enable all corresponding
-`manual*` flags. DataTable renders the rows passed by the server without sorting,
-filtering, or slicing them again.
-
-```tsx
-<DataTable
-  columns={columns}
-  data={response.items}
-  rowCount={response.total}
-  getRowId={(row) => row.id}
-  manualSorting
-  sorting={sorting}
-  onSortingChange={(next) => {
-    setSorting(next);
-    // Reset to the first page when changing server-side sorting.
-    setPagination((previous) => ({ ...previous, pageIndex: 0 }));
-  }}
-  manualFiltering
-  columnFilters={filters}
-  onColumnFiltersChange={setFilters}
-  manualPagination
-  pagination={pagination}
-  onPaginationChange={setPagination}
-/>
-```
-
-Convert these states to your API's request parameters: zero-based `pageIndex`
-to its page/offset, `pageSize` to its limit, sorting IDs/`desc` to its sort keys,
-and filter values to its label/status parameters. API-specific encoding, search,
-reset-all, permissions, and reload callbacks stay in the application.
-
-A committed filter change resets pagination to index zero once. A page-size
-change does the same. Sorting resets client pagination; with `manualPagination`,
-the app owns the sorting reset as shown above. If `rowCount` shrinks below the
-current page, the table reports a correction to the last available page.
+Borders and group spacing can be composed with `className`, as in the
+`RepeatedHeaders` story. Hiding headers preserves body cells, empty states,
+loading skeletons, and pagination. Header sorting and filter controls are absent
+when `showHeader` is `false`; use application-owned controls when needed.
