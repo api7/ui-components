@@ -97,7 +97,10 @@ const meta = {
     columns: { control: false, description: 'TanStack Table column definitions; set `enableSorting` per column.' },
     data: { control: false, description: 'Rows to render; paginated on the client unless `manualPagination` is set.' },
     loading: { control: 'boolean', description: 'Shows skeleton rows instead of data.' },
-    showHeader: { control: 'boolean', description: 'Shows column headers; omit on subsequent table groups.' },
+    showHeader: {
+      control: 'boolean',
+      description: 'Shows visible column headers; hidden headers retain accessible labels.',
+    },
     hidePagination: { control: 'boolean', description: 'Hides the pagination footer.' },
     empty: { control: 'text', description: 'Replaces the default "No Data" message when there are no rows.' },
     onSortingChange: { control: false, description: 'Called with the next sorting state when a header is clicked.' },
@@ -312,7 +315,13 @@ export const RepeatedHeaders: Story = {
   play: async ({ canvas }) => {
     const [first, second] = canvas.getAllByRole('table');
     await expect(within(first).getAllByRole('columnheader')).toHaveLength(5);
-    await expect(within(second).queryAllByRole('columnheader')).toHaveLength(0);
+    await expect(
+      within(second)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent)
+    ).toEqual(['Service', 'Route', 'Methods', 'Priority', 'Path']);
+    await expect(second.querySelector('thead')).toHaveClass('sr-only');
+    await expect(within(second.querySelector('thead')!).queryAllByRole('button')).toHaveLength(0);
     await expect(within(second).getByRole('cell', { name: 'users-primary' })).toBeVisible();
   },
 };

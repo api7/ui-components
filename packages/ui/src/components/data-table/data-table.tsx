@@ -91,6 +91,8 @@ declare module '@tanstack/react-table' {
   interface ColumnMeta<TFeatures extends TableFeatures, TData extends RowData, TValue> {
     /** Classes applied to this column's header and body cells. */
     className?: string;
+    /** Plain column name for assistive technology when a custom header is visually hidden. */
+    accessibleLabel?: string;
     /**
      * Puts a multi select filter in the header of this column. The filter value is the list of chosen values, so
      * a column that the table filters itself needs `filterFn: 'oneOf'` (a row matches when its value is any of them),
@@ -130,7 +132,7 @@ export interface DataTableProps<TData extends RowData> {
   /** Accessible name of the pagination region; set it when a page shows several tables. */
   paginationLabel?: string;
   loading?: boolean;
-  /** Omit repeated headers in successive table groups. */
+  /** Hide repeated headers visually while preserving plain column names for assistive technology. */
   showHeader?: boolean;
   /** Replaces the default "No Data" message. */
   empty?: ReactNode;
@@ -323,41 +325,50 @@ function DataTable<TData extends RowData>({
             ))}
           </colgroup>
         )}
-        {showHeader && (
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  const canSort = header.column.getCanSort();
-                  const sorted = canSort ? header.column.getIsSorted() : false;
-                  const ariaSort = sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined;
-                  const filter = header.column.columnDef.meta?.filter;
-                  const content = flexRender(header.column.columnDef.header, header.getContext());
-                  const title = canSort ? <SortHeader column={header.column}>{content}</SortHeader> : content;
-
+        <TableHeader className={showHeader ? undefined : 'sr-only'}>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id}>
+              {headerGroup.headers.map((header) => {
+                const canSort = header.column.getCanSort();
+                const sorted = canSort ? header.column.getIsSorted() : false;
+                const ariaSort = sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined;
+                if (!showHeader) {
+                  const definition = header.column.columnDef;
+                  const label =
+                    definition.meta?.accessibleLabel ??
+                    (typeof definition.header === 'string' ? definition.header : header.column.id);
                   return (
-                    <TableHead
-                      key={header.id}
-                      colSpan={header.colSpan}
-                      className={cellClass(header.column, true)}
-                      style={columnStyle(header.column)}
-                      aria-sort={ariaSort}
-                    >
-                      {header.isPlaceholder ? null : filter ? (
-                        <div className="flex items-center gap-1">
-                          {title}
-                          <FilterHeader column={header.column} filter={filter} />
-                        </div>
-                      ) : (
-                        title
-                      )}
+                    <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSort}>
+                      {header.isPlaceholder ? null : label}
                     </TableHead>
                   );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-        )}
+                }
+                const filter = header.column.columnDef.meta?.filter;
+                const content = flexRender(header.column.columnDef.header, header.getContext());
+                const title = canSort ? <SortHeader column={header.column}>{content}</SortHeader> : content;
+
+                return (
+                  <TableHead
+                    key={header.id}
+                    colSpan={header.colSpan}
+                    className={cellClass(header.column, true)}
+                    style={columnStyle(header.column)}
+                    aria-sort={ariaSort}
+                  >
+                    {header.isPlaceholder ? null : filter ? (
+                      <div className="flex items-center gap-1">
+                        {title}
+                        <FilterHeader column={header.column} filter={filter} />
+                      </div>
+                    ) : (
+                      title
+                    )}
+                  </TableHead>
+                );
+              })}
+            </TableRow>
+          ))}
+        </TableHeader>
         <TableBody>
           {loading ? (
             Array.from({ length: LOADING_ROW_COUNT }).map((_, rowIndex) => (

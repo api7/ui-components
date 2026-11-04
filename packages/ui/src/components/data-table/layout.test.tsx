@@ -201,7 +201,8 @@ describe('DataTable pinned columns', () => {
     await expect.poll(() => getComputedStyle(beta, '::after').boxShadow).not.toBe('none');
     expect(beta.getBoundingClientRect().right).toBeCloseTo(betaRight, 0);
     await screen.rerender(table(true));
-    expect(screen.container.querySelector('thead')).toBeNull();
+    expect(screen.container.querySelector('thead')).toHaveClass('sr-only');
+    expect(screen.getByRole('columnheader').elements()).toHaveLength(4);
     expect(screen.container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(16);
     const first = required(screen.container.querySelector('tbody td'));
     expect(first.getBoundingClientRect().width).toBeCloseTo(240, 0);
@@ -218,7 +219,57 @@ describe('DataTable pinned columns', () => {
 });
 
 describe('DataTable repeated headers', () => {
-  it('aligns separate groups with matching sizes and keeps hidden headers omitted in loading and empty states', async () => {
+  it('preserves accessible column names without rendering hidden custom, sorting or filter controls', async () => {
+    const customHeader = vi.fn(() => <button>Manage labels</button>);
+    const customFallback = vi.fn(() => <a href="#actions">Manage actions</a>);
+    const accessibleColumns: DataTableColumnDef<Item>[] = [
+      {
+        accessorKey: 'name',
+        header: 'Name',
+        enableSorting: true,
+        meta: { filter: { label: 'Name', options: [{ label: 'Beta', value: 'Beta' }] } },
+      },
+      { accessorKey: 'labels', header: customHeader, enableSorting: false, meta: { accessibleLabel: 'Labels' } },
+      { id: 'actions', header: customFallback, cell: () => <button>Edit</button> },
+    ];
+    const table = (showHeader: boolean) => (
+      <>
+        <button>Before table</button>
+        <DataTable
+          columns={accessibleColumns}
+          data={data.slice(0, 1)}
+          showHeader={showHeader}
+          sorting={[{ id: 'name', desc: true }]}
+          hidePagination
+        />
+        <button>After table</button>
+      </>
+    );
+    const screen = await render(table(false));
+    expect(
+      screen
+        .getByRole('columnheader')
+        .elements()
+        .map((header) => header.textContent)
+    ).toEqual(['Name', 'Labels', 'actions']);
+    await expect.element(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'descending');
+    expect(customHeader).not.toHaveBeenCalled();
+    expect(customFallback).not.toHaveBeenCalled();
+    const header = required(screen.container.querySelector('thead'));
+    expect(header.querySelector('button, a, input, [tabindex]')).toBeNull();
+    expect(header.getBoundingClientRect().height).toBeLessThanOrEqual(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Before table' }));
+    await userEvent.tab();
+    await expect.element(screen.getByRole('button', { name: 'Edit', exact: true })).toHaveFocus();
+    await userEvent.tab();
+    await expect.element(screen.getByRole('button', { name: 'After table' })).toHaveFocus();
+    await screen.rerender(table(true));
+    await expect.element(screen.getByRole('button', { name: 'Manage labels' })).toBeVisible();
+    await expect.element(screen.getByRole('link', { name: 'Manage actions' })).toBeVisible();
+    await expect.element(screen.getByRole('button', { name: 'Filter Name' })).toBeVisible();
+  });
+
+  it('aligns separate groups and preserves visually hidden column names in loading and empty states', async () => {
     const tables = (loading = false, items = data.slice(1)) => (
       <div style={{ width: 1000 }}>
         <DataTable columns={columns} data={data.slice(0, 1)} hidePagination />
@@ -228,7 +279,25 @@ describe('DataTable repeated headers', () => {
     const screen = await render(tables());
     const [first, second] = screen.getByRole('table').elements();
     expect(first.querySelectorAll('thead')).toHaveLength(1);
-    expect(second.querySelectorAll('thead')).toHaveLength(0);
+    const assertHiddenHeader = () => {
+      const header = required(second.querySelector('thead'));
+      expect(header).toHaveClass('sr-only');
+      expect(header.getBoundingClientRect().height).toBeLessThanOrEqual(1);
+      expect(header.querySelector('button')).toBeNull();
+      expect(
+        screen
+          .getByRole('table')
+          .nth(1)
+          .getByRole('columnheader')
+          .elements()
+          .map((cell) => cell.textContent)
+      ).toEqual(['Name', 'Labels', 'Updated', 'Actions']);
+      expect(required(second.querySelector('tbody')).getBoundingClientRect().top).toBeCloseTo(
+        second.getBoundingClientRect().top,
+        0
+      );
+    };
+    assertHiddenHeader();
     const headerCells = first.querySelectorAll('th');
     const bodyCells = second.querySelectorAll('tbody tr:first-child td');
     headerCells.forEach((cell, index) => {
@@ -236,10 +305,10 @@ describe('DataTable repeated headers', () => {
       expect(bodyCells[index].getBoundingClientRect().left).toBeCloseTo(cell.getBoundingClientRect().left, 0);
     });
     await screen.rerender(tables(true));
-    expect(second.querySelector('thead')).toBeNull();
+    assertHiddenHeader();
     expect(second.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(16);
     await screen.rerender(tables(false, []));
-    expect(second.querySelector('thead')).toBeNull();
+    assertHiddenHeader();
     expect(second.querySelector('td')?.colSpan).toBe(4);
     await expect.element(screen.getByRole('cell', { name: 'No Data' })).toBeVisible();
   });

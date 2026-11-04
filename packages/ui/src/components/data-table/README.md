@@ -45,9 +45,7 @@ flex/grid). Unsized, unpinned tables retain their natural layout.
 
 ## Successive table groups
 
-`showHeader` defaults to `true`. When several groups share the same columns, show
-the header on the first table and omit it on subsequent tables. Use matching
-column sizes to keep the independent tables aligned.
+`showHeader` defaults to `true`. When several groups share the same columns, show the header on the first table and hide it visually on subsequent tables. Use matching column sizes to keep the independent tables aligned.
 
 ```tsx
 <div className="space-y-4">
@@ -57,7 +55,10 @@ column sizes to keep the independent tables aligned.
 </div>
 ```
 
-Borders and group spacing can be composed with `className`, as in the
-`RepeatedHeaders` story. Hiding headers preserves body cells, empty states,
-loading skeletons, and pagination. Header sorting and filter controls are absent
-when `showHeader` is `false`; use application-owned controls when needed.
+Borders and group spacing can be composed with `className`, as in the `RepeatedHeaders` story. Hiding headers preserves body cells, empty states, loading skeletons, and pagination.
+
+When `showHeader` is `false`, a visually hidden header preserves plain column names for assistive technology. A string `header` supplies the name. For custom header renderers, set `meta.accessibleLabel`; the column ID is the fallback. Hidden headers never render custom header content, sorting buttons, or filter controls, so these controls cannot receive keyboard focus. Use application-owned controls when needed.
+
+```tsx
+{ accessorKey: 'name', header: () => <CustomNameHeader />, meta: { accessibleLabel: 'Name' } }
+```
