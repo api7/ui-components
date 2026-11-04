@@ -1,0 +1,209 @@
+{
+  "measurements": [
+    {
+      "theme": "light",
+      "groups": [
+        {
+          "headers": 1,
+          "visibleHeaders": 1,
+          "accessibleLabels": [
+            "Service",
+            "Route",
+            "Methods",
+            "Priority",
+            "Path"
+          ],
+          "headerButtons": 0,
+          "rows": 2,
+          "columns": [
+            {
+              "left": 17,
+              "width": 200
+            },
+            {
+              "left": 217,
+              "width": 200
+            },
+            {
+              "left": 417,
+              "width": 140
+            },
+            {
+              "left": 557,
+              "width": 80
+            },
+            {
+              "left": 637,
+              "width": 308
+            }
+          ]
+        },
+        {
+          "headers": 1,
+          "visibleHeaders": 0,
+          "accessibleLabels": [
+            "Service",
+            "Route",
+            "Methods",
+            "Priority",
+            "Path"
+          ],
+          "headerButtons": 0,
+          "rows": 2,
+          "columns": [
+            {
+              "left": 17,
+              "width": 200
+            },
+            {
+              "left": 217,
+              "width": 200
+            },
+            {
+              "left": 417,
+              "width": 140
+            },
+            {
+              "left": 557,
+              "width": 80
+            },
+            {
+              "left": 637,
+              "width": 308
+            }
+          ]
+        }
+      ],
+      "hoverColors": {
+        "row": "oklab(0.976133 0.0000446737 0.0000195503 / 0.5)",
+        "pinned": "color(srgb 0.984314 0.984314 0.984314)"
+      },
+      "display": {
+        "section": "table-header-group",
+        "row": "table-row",
+        "cells": [
+          "table-cell",
+          "table-cell",
+          "table-cell",
+          "table-cell",
+          "table-cell"
+        ]
+      },
+      "browserAXColumnNames": [
+        "Methods",
+        "Methods",
+        "Path",
+        "Path",
+        "Priority",
+        "Priority",
+        "Route",
+        "Route",
+        "Service",
+        "Service"
+      ]
+    },
+    {
+      "theme": "dark",
+      "groups": [
+        {
+          "headers": 1,
+          "visibleHeaders": 1,
+          "accessibleLabels": [
+            "Service",
+            "Route",
+            "Methods",
+            "Priority",
+            "Path"
+          ],
+          "headerButtons": 0,
+          "rows": 2,
+          "columns": [
+            {
+              "left": 17,
+              "width": 200
+            },
+            {
+              "left": 217,
+              "width": 200
+            },
+            {
+              "left": 417,
+              "width": 140
+            },
+            {
+              "left": 557,
+              "width": 80
+            },
+            {
+              "left": 637,
+              "width": 308
+            }
+          ]
+        },
+        {
+          "headers": 1,
+          "visibleHeaders": 0,
+          "accessibleLabels": [
+            "Service",
+            "Route",
+            "Methods",
+            "Priority",
+            "Path"
+          ],
+          "headerButtons": 0,
+          "rows": 2,
+          "columns": [
+            {
+              "left": 17,
+              "width": 200
+            },
+            {
+              "left": 217,
+              "width": 200
+            },
+            {
+              "left": 417,
+              "width": 140
+            },
+            {
+              "left": 557,
+              "width": 80
+            },
+            {
+              "left": 637,
+              "width": 308
+            }
+          ]
+        }
+      ],
+      "hoverColors": {
+        "row": "oklab(0.256152 0.0000116825 0.000005126 / 0.5)",
+        "pinned": "color(srgb 0.119608 0.119608 0.119608)"
+      },
+      "display": {
+        "section": "table-header-group",
+        "row": "table-row",
+        "cells": [
+          "table-cell",
+          "table-cell",
+          "table-cell",
+          "table-cell",
+          "table-cell"
+        ]
+      },
+      "browserAXColumnNames": [
+        "Methods",
+        "Methods",
+        "Path",
+        "Path",
+        "Priority",
+        "Priority",
+        "Route",
+        "Route",
+        "Service",
+        "Service"
+      ]
+    }
+  ],
+  "errors": []
+}
