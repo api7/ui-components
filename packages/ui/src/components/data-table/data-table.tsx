@@ -267,8 +267,10 @@ function DataTable<TData extends RowData>({
     JSON.stringify([sized, visibleColumns.map((column) => [column.id, column.getSize()])])
   );
   const columnWidth = (column: Column<DataTableFeatures, TData>) => layout.widths[column.id] ?? column.getSize();
+  // Group headers can span pinned and unpinned leaves, so only leaf columns receive sticky styles.
+  const pinnedSide = (column: Column<DataTableFeatures, TData>) => column.columns.length === 0 && column.getIsPinned();
   const columnStyle = (column: Column<DataTableFeatures, TData>): CSSProperties | undefined => {
-    const side = column.getIsPinned();
+    const side = pinnedSide(column);
     if (!side) return undefined;
     const region = side === 'start' ? startColumns : endColumns;
     const index = region.findIndex((item) => item.id === column.id);
@@ -293,9 +295,9 @@ function DataTable<TData extends RowData>({
     cn(
       sized && '[overflow-wrap:anywhere]',
       // A separate strip joins the row edges without the rounded gaps of a shadow on each cell.
-      column.getIsPinned() &&
+      pinnedSide(column) &&
         "after:pointer-events-none after:absolute after:top-0 after:-bottom-px after:start-[var(--data-table-shadow-start)] after:w-[30px] after:shadow-[var(--data-table-shadow)] after:content-['']",
-      column.getIsPinned() && !header && 'bg-background group-hover/row:bg-muted',
+      pinnedSide(column) && !header && 'bg-background group-hover/row:bg-muted',
       column.columnDef.meta?.className
     );
 

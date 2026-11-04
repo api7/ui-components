@@ -25,6 +25,83 @@ function required<T>(element: T | null | undefined): T {
 }
 
 describe('DataTable pinned columns', () => {
+  it('scrolls nested group headers while pinned leaf headers stay aligned with their cells', async () => {
+    const groupedColumns: DataTableColumnDef<Item>[] = [
+      {
+        header: 'Record',
+        columns: [
+          {
+            header: 'Identity',
+            columns: [
+              { accessorKey: 'name', header: 'Name', size: 80 },
+              { accessorKey: 'id', header: 'ID', size: 100 },
+            ],
+          },
+          columns[1],
+          {
+            header: 'Operations',
+            columns: [
+              { ...columns[2], size: 100 },
+              { ...columns[3], size: 80 },
+            ],
+          },
+        ],
+      },
+    ];
+    const table = (pinGroups = false) => (
+      <div style={{ width: 480 }}>
+        <DataTable
+          columns={groupedColumns}
+          data={data}
+          columnPinning={
+            pinGroups ? { start: ['name', 'id'], end: ['updated', 'actions'] } : { start: ['name'], end: ['actions'] }
+          }
+          hidePagination
+        />
+      </div>
+    );
+    const screen = await render(table());
+    const container = required(screen.container.querySelector<HTMLElement>('[data-slot="table-container"]'));
+    for (const pinGroups of [false, true]) {
+      await screen.rerender(table(pinGroups));
+      container.scrollLeft = 0;
+      const groups = ['Record', 'Identity', 'Operations'].map((name) =>
+        screen.getByRole('columnheader', { name }).element()
+      );
+      const initialLeft = groups.map((header) => header.getBoundingClientRect().left);
+      for (const header of groups) {
+        expect(getComputedStyle(header).position).toBe('static');
+        expect(getComputedStyle(header, '::after').content).toBe('none');
+      }
+      container.scrollLeft = 140;
+      await expect.poll(() => groups[0].getBoundingClientRect().left).toBeCloseTo(initialLeft[0] - 140, 0);
+      groups.forEach((header, index) => {
+        expect(header.getBoundingClientRect().left).toBeCloseTo(initialLeft[index] - 140, 0);
+      });
+      const name = screen.getByRole('columnheader', { name: 'Name' }).element();
+      const actions = screen.getByRole('columnheader', { name: 'Actions' }).element();
+      expect(name.getBoundingClientRect().left).toBeCloseTo(container.getBoundingClientRect().left, 0);
+      expect(actions.getBoundingClientRect().right).toBeCloseTo(container.getBoundingClientRect().right, 0);
+      for (const [headerName, cellName] of pinGroups
+        ? [
+            ['Name', 'Beta'],
+            ['ID', 'b'],
+            ['Updated', 'Today'],
+            ['Actions', 'Edit'],
+          ]
+        : [
+            ['Name', 'Beta'],
+            ['Actions', 'Edit'],
+          ]) {
+        const header = screen.getByRole('columnheader', { name: headerName, exact: true }).element();
+        const cell = screen.getByRole('cell', { name: cellName, exact: true }).first().element();
+        expect(getComputedStyle(header).position).toBe('sticky');
+        expect(header.getBoundingClientRect().left).toBeCloseTo(cell.getBoundingClientRect().left, 0);
+        expect(header.getBoundingClientRect().width).toBeCloseTo(cell.getBoundingClientRect().width, 0);
+      }
+    }
+  });
+
   it('keeps multiple end columns aligned during scrolling and removes the edge shadow at the end and after resize', async () => {
     const screen = await render(
       <div style={{ width: 480 }}>

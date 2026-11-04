@@ -25,6 +25,8 @@ Pinning uses TanStack v9's logical `start`/`end` regions. `end` is the right edg
 LTR and the left edge in RTL. Use `start` to pin to the opposite edge. Multiple
 pinned columns follow their array order.
 
+Only leaf column headers and cells are sticky. Parent group headers scroll with the table, including when all of their leaves are pinned, because a group can span multiple pinning regions.
+
 Supply `defaultColumnPinning` for internal state, or pair `columnPinning` with
 `onColumnPinningChange` when a custom header calls `column.pin(...)`. Controlled
 callbacks report the proposed state; the owner must accept it to update the table.
