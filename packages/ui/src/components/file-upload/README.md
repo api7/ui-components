@@ -35,6 +35,6 @@ Read text with `file.text()`, read a data URL with `FileReader`, or append the f
 
 ## Labels and appearance
 
-The trigger supports keyboard activation and returns focus to itself after removal. Inside `LabeledField`, the label, description and field errors are associated with the trigger. Use `children` to replace the default trigger text, and `triggerProps` for its `id`, `ref`, `onBlur`, accessible name, button variant or size. `className` styles the wrapper. Built-in messages, remove labels and progress labels use `ConfigProvider`'s English or Chinese dictionary and can be overridden through `messages.fileUpload`.
+The trigger supports keyboard activation and returns focus to itself after removal. Inside `LabeledField`, the label, description and field errors are associated with the trigger, and the accessible name of the trigger is the field label followed by the trigger text, such as "Certificate Select file", so the visible text is part of the name. A `triggerProps` `aria-labelledby` replaces that name. Use `children` to replace the default trigger text, and `triggerProps` for its `id`, `ref`, `onBlur`, accessible name, button variant or size. `className` styles the wrapper. Built-in messages, remove labels and progress labels use `ConfigProvider`'s English or Chinese dictionary and can be overridden through `messages.fileUpload`.
 
 The component uses a compact button and file rows. It does not provide a drop zone or automatic image preview.

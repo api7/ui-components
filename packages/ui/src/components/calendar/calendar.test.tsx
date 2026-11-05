@@ -285,6 +285,49 @@ describe('Calendar', () => {
     expect(screen.container.textContent).toContain('Mo');
   });
 
+  it('names a day button with the visible day number as a word of its own, without an ordinal', async () => {
+    const screen = await render(<Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} />);
+    expect(dayButton(screen.container, '2026-09-01').getAttribute('aria-label')).toBe('Tuesday, September 1, 2026');
+    expect(dayButton(screen.container, '2026-09-22').getAttribute('aria-label')).toBe('Tuesday, September 22, 2026');
+  });
+
+  it('keeps the today and selected wording of the locale in the day button name', async () => {
+    const screen = await render(
+      <Calendar
+        mode="single"
+        defaultMonth={new Date(2026, 8, 1)}
+        selected={new Date(2026, 8, 2)}
+        today={new Date(2026, 8, 1)}
+      />
+    );
+    expect(dayButton(screen.container, '2026-09-01').getAttribute('aria-label')).toBe(
+      'Today, Tuesday, September 1, 2026'
+    );
+    expect(dayButton(screen.container, '2026-09-02').getAttribute('aria-label')).toBe(
+      'Wednesday, September 2, 2026, selected'
+    );
+  });
+
+  it('names a day button in zh-CN with the day number in it', async () => {
+    const screen = await render(
+      <ConfigProvider locale="zh-CN">
+        <Calendar mode="single" defaultMonth={new Date(2026, 8, 1)} />
+      </ConfigProvider>
+    );
+    expect(dayButton(screen.container, '2026-09-01').getAttribute('aria-label')).toBe('2026年9月1日 星期二');
+  });
+
+  it('lets an app replace the day button name through the labels prop', async () => {
+    const screen = await render(
+      <Calendar
+        mode="single"
+        defaultMonth={new Date(2026, 8, 1)}
+        labels={{ labelDayButton: (date) => `Day ${date.getDate()}` }}
+      />
+    );
+    expect(dayButton(screen.container, '2026-09-01').getAttribute('aria-label')).toBe('Day 1');
+  });
+
   it('lets an explicit locale prop win over ConfigProvider', async () => {
     const screen = await render(
       <ConfigProvider locale="zh-CN">

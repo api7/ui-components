@@ -218,7 +218,7 @@ describe('FileUpload', () => {
         <FileUpload accept=".pem" />
       </LabeledField>
     );
-    const trigger = screen.getByRole('button', { name: 'Certificate' });
+    const trigger = screen.getByRole('button', { name: 'Certificate Select file' });
     await expect.element(trigger).toHaveAccessibleDescription('PEM format');
     await userEvent.upload(input(), file('bad.txt'));
     await expect.element(trigger).toHaveAccessibleDescription(/bad.txt/);
@@ -244,7 +244,7 @@ describe('FileUpload', () => {
         </LabeledField>
       </>
     );
-    const trigger = screen.getByRole('button', { name: 'Certificate' });
+    const trigger = screen.getByRole('button', { name: 'Certificate Select file' });
     await expect.element(screen.getByText('Certificate', { exact: true })).toHaveAttribute('for', 'certificate-upload');
     await expect.element(trigger).toHaveAccessibleDescription(/Keep the private key secure/);
     await expect.element(trigger).toHaveAccessibleDescription(/PEM format/);

@@ -8,9 +8,11 @@ import { createContext, useContext, useEffect, useMemo, useRef, type ComponentPr
 import {
   DayPicker,
   getDefaultClassNames,
+  labelDayButton as defaultLabelDayButton,
   type ChevronProps,
   type DayButtonProps,
   type DayProps,
+  type Labels,
   type RootProps,
 } from 'react-day-picker';
 import { enUS, zhCN } from 'react-day-picker/locale';
@@ -18,6 +20,28 @@ import { enUS, zhCN } from 'react-day-picker/locale';
 export type CalendarProps = ComponentProps<typeof DayPicker>;
 
 type CalendarClassNames = NonNullable<CalendarProps['classNames']>;
+
+type LabelDayButton = Labels['labelDayButton'];
+
+/**
+ * Wraps a day button label so the day number reads as a word of its own. The default full date
+ * format spells the day as an ordinal ("September 1st, 2026"), so the visible text "1" is not part
+ * of the accessible name, which WCAG 2.5.3 (Label in Name) and axe's label-content-name-mismatch
+ * require. The locale still supplies the weekday, month and the today and selected wording.
+ */
+function withPlainDayNumber(
+  labelDayButton: LabelDayButton,
+  locale: NonNullable<CalendarProps['locale']>
+): LabelDayButton {
+  const pattern = locale.formatLong?.date({ width: 'full' }).replace(/\bdo\b/g, 'd');
+  return (date, modifiers, options, dateLib) => {
+    if (!pattern || !dateLib) return labelDayButton(date, modifiers, options, dateLib);
+    const plain = Object.create(dateLib) as typeof dateLib;
+    plain.format = (value, formatStr, formatOptions) =>
+      dateLib.format(value, formatStr === 'PPPP' ? pattern : formatStr, formatOptions);
+    return labelDayButton(date, modifiers, options, plain);
+  };
+}
 
 /** Merges a consumer's `classNames` prop with ours key by key. Consumer classes are appended to the
  * key's own classes (the cell's fixed size, range-band fillers and state looks), which they cannot
@@ -92,6 +116,17 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
   const configLocale = useLocale();
   const resolvedLocale = locale ?? (configLocale === 'zh-CN' ? zhCN : enUS);
   const defaultClassNames = getDefaultClassNames();
+  // An application that sets its own labelDayButton keeps it untouched.
+  const localeLabel = resolvedLocale.labels?.labelDayButton;
+  const labels: CalendarProps['labels'] = props.labels?.labelDayButton
+    ? props.labels
+    : {
+        ...props.labels,
+        labelDayButton: withPlainDayNumber(
+          typeof localeLabel === 'function' ? localeLabel : defaultLabelDayButton,
+          resolvedLocale
+        ),
+      };
   const resolvedWeekStartsOn = props.ISOWeek ? 1 : (props.weekStartsOn ?? resolvedLocale.options?.weekStartsOn ?? 0);
 
   const dayContextValue = useMemo(
@@ -195,6 +230,7 @@ function Calendar({ className, classNames, locale, navLayout, components, ...pro
         // instead of stretching the old range; pass resetOnSelect={false} to keep stretching.
         {...(props.mode === 'range' ? { resetOnSelect: true } : {})}
         {...props}
+        labels={labels}
       />
     </CalendarDayContext.Provider>
   );
