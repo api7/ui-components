@@ -36,4 +36,4 @@ overrides:
   # axe-core 4.14 reports label-content-name-mismatch on the Calendar day buttons (aria-label
   # "Tuesday, September 1st, 2026" against visible text "1"). 4.13.0 is the version the stories
   # were written against. Remove the pin once the Calendar labels are fixed.
-  axe-core: 4.13.0
+  axe-core: 4.14.0
