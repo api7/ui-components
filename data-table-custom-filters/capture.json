@@ -1,0 +1,24 @@
+[
+  {
+    "sourceCommit": "414808c07f652104e1f60183e44225fa78c23368",
+    "theme": "light",
+    "url": "http://localhost:6012/iframe.html?id=composites-datatable-custom-filters--grouped-combobox&viewMode=story&globals=theme%3Alight",
+    "viewport": {
+      "width": 900,
+      "height": 640
+    },
+    "rowsAfterApply": 2,
+    "errors": []
+  },
+  {
+    "sourceCommit": "414808c07f652104e1f60183e44225fa78c23368",
+    "theme": "dark",
+    "url": "http://localhost:6012/iframe.html?id=composites-datatable-custom-filters--grouped-combobox&viewMode=story&globals=theme%3Adark",
+    "viewport": {
+      "width": 900,
+      "height": 640
+    },
+    "rowsAfterApply": 2,
+    "errors": []
+  }
+]
