@@ -97,6 +97,10 @@ const meta = {
     columns: { control: false, description: 'TanStack Table column definitions; set `enableSorting` per column.' },
     data: { control: false, description: 'Rows to render; paginated on the client unless `manualPagination` is set.' },
     loading: { control: 'boolean', description: 'Shows skeleton rows instead of data.' },
+    showHeader: {
+      control: 'boolean',
+      description: 'Shows visible column headers; hidden headers retain accessible labels.',
+    },
     hidePagination: { control: 'boolean', description: 'Hides the pagination footer.' },
     empty: { control: 'text', description: 'Replaces the default "No Data" message when there are no rows.' },
     onSortingChange: { control: false, description: 'Called with the next sorting state when a header is clicked.' },
@@ -250,4 +254,79 @@ export const ColumnFilter: Story = {
       getRowId={(row) => row.id}
     />
   ),
+};
+
+/** `end` is the right edge in LTR. Scroll the middle columns; Actions remains reachable. */
+export const PinnedColumns: Story = {
+  render: () => (
+    <div className="w-full max-w-[640px]">
+      <DataTable
+        columns={routeColumns.map((column) => ({
+          ...column,
+          size: column.id === 'actions' ? 180 : 240,
+          enableSorting: column.enableSorting ?? false,
+        }))}
+        data={routes.slice(0, 5)}
+        columnPinning={{ start: [], end: ['actions'] }}
+        hidePagination
+      />
+    </div>
+  ),
+};
+
+interface GroupedRoute {
+  service: string;
+  route: string;
+  methods: string;
+  priority: number;
+  path: string;
+}
+
+const groupedColumns: DataTableColumnDef<GroupedRoute>[] = [
+  { accessorKey: 'service', header: 'Service', size: 200, enableSorting: false },
+  { accessorKey: 'route', header: 'Route', size: 200, enableSorting: false },
+  { accessorKey: 'methods', header: 'Methods', size: 140, enableSorting: false },
+  { accessorKey: 'priority', header: 'Priority', size: 80, enableSorting: false },
+  { accessorKey: 'path', header: 'Path', size: 308, enableSorting: false },
+];
+
+/** Matching column sizes keep separate groups aligned even when later groups omit the header. */
+export const RepeatedHeaders: Story = {
+  render: () => (
+    <div className="space-y-4">
+      {['orders', 'users'].map((group, index) => (
+        <DataTable
+          key={group}
+          columns={groupedColumns}
+          data={['primary', 'backup'].map((suffix) => ({
+            service: `${group}-service`,
+            route: `${group}-${suffix}`,
+            methods: index === 0 ? 'GET' : 'GET, POST',
+            priority: index === 0 ? 10 : 0,
+            path: `api.example.test/${group}`,
+          }))}
+          showHeader={index === 0}
+          hidePagination
+          className="[&_table]:border [&_table]:border-border [&_td]:border-r [&_td]:border-border [&_th]:border-r [&_th]:border-border"
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const [first, second] = canvas.getAllByRole('table');
+    await expect(within(first).getAllByRole('columnheader')).toHaveLength(5);
+    await expect(
+      within(second)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent)
+    ).toEqual(['Service', 'Route', 'Methods', 'Priority', 'Path']);
+    const header = second.querySelector('thead')!;
+    await expect(getComputedStyle(header).display).toBe('table-header-group');
+    await expect(header.getBoundingClientRect().height).toBeLessThanOrEqual(1);
+    for (const cell of header.querySelectorAll('th')) {
+      await expect(getComputedStyle(cell).display).toBe('table-cell');
+    }
+    await expect(within(second.querySelector('thead')!).queryAllByRole('button')).toHaveLength(0);
+    await expect(within(second).getByRole('cell', { name: 'users-primary' })).toBeVisible();
+  },
 };

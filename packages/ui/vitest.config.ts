@@ -8,7 +8,7 @@ const src = fileURLToPath(new URL('./src', import.meta.url));
 
 export default defineConfig({
   resolve: { alias: { '@': src } },
-  optimizeDeps: { include: ['@base-ui/react/direction-provider'] },
+  optimizeDeps: { include: ['@base-ui/react/direction-provider', 'react-dom/client', 'react-dom/server'] },
   test: {
     projects: [
       {

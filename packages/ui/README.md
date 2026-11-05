@@ -550,3 +550,5 @@ import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@api7/ui-
   </PopoverContent>
 </Popover>;
 ```
+
+See the [DataTable guide](src/components/data-table/README.md) for column sizing, pinned columns, and successive table groups.

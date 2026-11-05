@@ -2,13 +2,16 @@
 
 import { FilterHeader, type DataTableColumnFilter } from '@/components/data-table/filter-header';
 import { SortHeader } from '@/components/data-table/sort-header';
+import { useTableLayout } from '@/components/data-table/use-table-layout';
 import { DEFAULT_PAGE_SIZE_OPTIONS, Pagination } from '@/components/pagination/pagination';
 import { Skeleton } from '@/components/skeleton/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/table/table';
 import { useMessages } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
 import type {
+  Column,
   ColumnDef,
+  ColumnPinningState,
   ColumnFiltersState,
   PaginationState,
   RowData,
@@ -17,6 +20,8 @@ import type {
 } from '@tanstack/react-table';
 import {
   columnFilteringFeature,
+  columnPinningFeature,
+  columnSizingFeature,
   constructFilterFn,
   columnVisibilityFeature,
   createColumnHelper,
@@ -46,6 +51,8 @@ const filterFn_oneOf = constructFilterFn<TableFeatures, RowData>({
 
 const dataTableFeatures = tableFeatures({
   columnFilteringFeature,
+  columnPinningFeature,
+  columnSizingFeature,
   columnVisibilityFeature,
   rowSortingFeature,
   rowPaginationFeature,
@@ -72,12 +79,20 @@ function createDataTableColumnHelper<TData extends RowData>() {
   return createColumnHelper<DataTableFeatures, TData>();
 }
 
+function hasColumnSize<TData extends RowData>(columns: readonly DataTableColumnDef<TData>[]): boolean {
+  return columns.some(
+    (column) => column.size !== undefined || ('columns' in column && hasColumnSize(column.columns ?? []))
+  );
+}
+
 declare module '@tanstack/react-table' {
   // The type parameters must match TanStack's declaration even though this extension does not use them.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TFeatures extends TableFeatures, TData extends RowData, TValue> {
     /** Classes applied to this column's header and body cells. */
     className?: string;
+    /** Plain column name for assistive technology when a custom header is visually hidden. */
+    accessibleLabel?: string;
     /**
      * Puts a multi select filter in the header of this column. The filter value is the list of chosen values, so
      * a column that the table filters itself needs `filterFn: 'oneOf'` (a row matches when its value is any of them),
@@ -94,6 +109,10 @@ export interface DataTableProps<TData extends RowData> {
   data: TData[];
   /** Stable row id; defaults to the row index. */
   getRowId?: (row: TData, index: number) => string;
+  /** Logical edges: `end` pins Actions to the right in an LTR layout. */
+  columnPinning?: ColumnPinningState;
+  defaultColumnPinning?: ColumnPinningState;
+  onColumnPinningChange?: (pinning: ColumnPinningState) => void;
   sorting?: SortingState;
   defaultSorting?: SortingState;
   onSortingChange?: (sorting: SortingState) => void;
@@ -113,6 +132,8 @@ export interface DataTableProps<TData extends RowData> {
   /** Accessible name of the pagination region; set it when a page shows several tables. */
   paginationLabel?: string;
   loading?: boolean;
+  /** Hide repeated headers visually while preserving plain column names for assistive technology. */
+  showHeader?: boolean;
   /** Replaces the default "No Data" message. */
   empty?: ReactNode;
   /** Rendered above the table, right-aligned (search inputs, buttons). */
@@ -124,6 +145,9 @@ function DataTable<TData extends RowData>({
   columns,
   data,
   getRowId,
+  columnPinning,
+  defaultColumnPinning,
+  onColumnPinningChange,
   sorting,
   defaultSorting,
   onSortingChange,
@@ -140,11 +164,16 @@ function DataTable<TData extends RowData>({
   hidePagination,
   paginationLabel,
   loading,
+  showHeader = true,
   empty,
   toolbar,
   className,
 }: DataTableProps<TData>) {
   const messages = useMessages();
+  const [internalPinning, setInternalPinning] = useState<ColumnPinningState>(
+    defaultColumnPinning ?? { start: [], end: [] }
+  );
+  const pinningState = columnPinning ?? internalPinning;
   const [internalSorting, setInternalSorting] = useState<SortingState>(defaultSorting ?? []);
   const sortingState = sorting ?? internalSorting;
   const [internalFilters, setInternalFilters] = useState<ColumnFiltersState>([]);
@@ -173,7 +202,17 @@ function DataTable<TData extends RowData>({
     data,
     columns,
     getRowId,
-    state: { sorting: sortingState, columnFilters: filtersState, pagination: shownPagination },
+    state: {
+      sorting: sortingState,
+      columnFilters: filtersState,
+      pagination: shownPagination,
+      columnPinning: pinningState,
+    },
+    onColumnPinningChange: (updater) => {
+      const next = typeof updater === 'function' ? updater(pinningState) : updater;
+      if (columnPinning === undefined) setInternalPinning(next);
+      onColumnPinningChange?.(next);
+    },
     onColumnFiltersChange: (updater) => {
       const next = typeof updater === 'function' ? updater(filtersState) : updater;
       if (columnFilters === undefined) setInternalFilters(next);
@@ -221,27 +260,81 @@ function DataTable<TData extends RowData>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchedPageCount, paginationState.pageIndex, paginationState.pageSize, hidePagination]);
 
+  const startColumns = table.getStartVisibleLeafColumns();
+  const endColumns = table.getEndVisibleLeafColumns();
+  // Headers and row cells follow pinning order; the colgroup and skeletons must match it.
+  const visibleColumns = [...startColumns, ...table.getCenterVisibleLeafColumns(), ...endColumns];
+  const sized = visibleColumns.some((column) => column.getIsPinned()) || hasColumnSize(columns);
+  const {
+    tableRef,
+    containerRef,
+    columnStyles,
+    cellClass: pinnedCellClass,
+  } = useTableLayout(
+    JSON.stringify([sized, visibleColumns.map((column) => [column.id, column.getSize()])]),
+    startColumns,
+    endColumns
+  );
+  const cellClass = (column: Column<DataTableFeatures, TData>, header = false) =>
+    cn(sized && '[overflow-wrap:anywhere]', pinnedCellClass(column.id, header), column.columnDef.meta?.className);
+
   return (
-    <div className={cn('w-full', className)} data-slot="data-table">
+    <div className={cn('w-full min-w-0', className)} data-slot="data-table">
       {toolbar ? (
         <div className="flex justify-end gap-2 pb-3" data-slot="data-table-toolbar">
           {toolbar}
         </div>
       ) : null}
-      <Table>
+      <Table
+        ref={tableRef}
+        containerRef={containerRef}
+        className={
+          sized
+            ? cn(
+                'table-fixed border-separate border-spacing-0 [&_td]:border-b [&_td]:border-border',
+                showHeader && '[&_th]:border-b [&_th]:border-border'
+              )
+            : undefined
+        }
+        style={sized ? { minWidth: table.getTotalSize() } : undefined}
+      >
+        {sized && (
+          <colgroup>
+            {visibleColumns.map((column) => (
+              <col key={column.id} data-column-id={column.id} style={{ width: column.getSize() }} />
+            ))}
+          </colgroup>
+        )}
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
+            <TableRow key={headerGroup.id} className={showHeader ? undefined : 'border-b-0'}>
               {headerGroup.headers.map((header) => {
                 const canSort = header.column.getCanSort();
                 const sorted = canSort ? header.column.getIsSorted() : false;
                 const ariaSort = sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined;
+                if (!showHeader) {
+                  const definition = header.column.columnDef;
+                  const label =
+                    definition.meta?.accessibleLabel ??
+                    (typeof definition.header === 'string' ? definition.header : header.column.id);
+                  return (
+                    <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSort} className="h-0 p-0">
+                      {header.isPlaceholder ? null : <span className="sr-only">{label}</span>}
+                    </TableHead>
+                  );
+                }
                 const filter = header.column.columnDef.meta?.filter;
                 const content = flexRender(header.column.columnDef.header, header.getContext());
                 const title = canSort ? <SortHeader column={header.column}>{content}</SortHeader> : content;
 
                 return (
-                  <TableHead key={header.id} className={header.column.columnDef.meta?.className} aria-sort={ariaSort}>
+                  <TableHead
+                    key={header.id}
+                    colSpan={header.colSpan}
+                    className={cellClass(header.column, true)}
+                    style={columnStyles.get(header.column.id)}
+                    aria-sort={ariaSort}
+                  >
                     {header.isPlaceholder ? null : filter ? (
                       <div className="flex items-center gap-1">
                         {title}
@@ -260,8 +353,8 @@ function DataTable<TData extends RowData>({
           {loading ? (
             Array.from({ length: LOADING_ROW_COUNT }).map((_, rowIndex) => (
               <TableRow key={`skeleton-${rowIndex}`} className="h-14">
-                {table.getVisibleLeafColumns().map((column) => (
-                  <TableCell key={column.id}>
+                {visibleColumns.map((column) => (
+                  <TableCell key={column.id} className={cellClass(column)} style={columnStyles.get(column.id)}>
                     <Skeleton className="h-4 w-full" />
                   </TableCell>
                 ))}
@@ -270,7 +363,7 @@ function DataTable<TData extends RowData>({
           ) : table.getRowModel().rows.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={table.getVisibleLeafColumns().length}
+                colSpan={visibleColumns.length}
                 className="h-[200px] text-center text-xl font-medium text-muted-foreground"
               >
                 {empty ?? messages.dataTable.empty}
@@ -280,7 +373,7 @@ function DataTable<TData extends RowData>({
             table.getRowModel().rows.map((row) => (
               <TableRow key={row.id}>
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
+                  <TableCell key={cell.id} className={cellClass(cell.column)} style={columnStyles.get(cell.column.id)}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}

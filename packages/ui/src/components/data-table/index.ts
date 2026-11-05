@@ -1,4 +1,4 @@
-export type { ColumnFiltersState, PaginationState, SortingState } from '@tanstack/react-table';
+export type { ColumnFiltersState, ColumnPinningState, PaginationState, SortingState } from '@tanstack/react-table';
 export {
   createDataTableColumnHelper,
   DataTable,
