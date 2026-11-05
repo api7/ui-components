@@ -1,7 +1,7 @@
 import { DataTable, type DataTableColumnDef } from './data-table';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 const columns: DataTableColumnDef<{ name: string }>[] = [
   { id: 'actions', header: 'Actions', size: 100, cell: () => 'Edit' },
@@ -28,4 +28,24 @@ it.each([true, false])('renders pinned columns without a DOM when showHeader is 
   expect(html).toContain('Updated');
   expect(html).toContain('Actions');
   expect(html).toContain('Beta');
+});
+
+it('renders a closed custom filter without a DOM or opening its panel', () => {
+  const renderPanel = vi.fn(() => createElement('input', { 'aria-label': 'Custom picker' }));
+  const html = renderToString(
+    createElement(DataTable<{ name: string }>, {
+      columns: [
+        {
+          accessorKey: 'name',
+          header: 'Name',
+          meta: { filter: { label: 'Name', applyOn: 'close', render: renderPanel } },
+        },
+      ],
+      data: [{ name: 'Beta' }],
+      hidePagination: true,
+    })
+  );
+  expect(html).toContain('Filter Name');
+  expect(html).toContain('Beta');
+  expect(renderPanel).not.toHaveBeenCalled();
 });

@@ -94,7 +94,7 @@ declare module '@tanstack/react-table' {
     /** Plain column name for assistive technology when a custom header is visually hidden. */
     accessibleLabel?: string;
     /**
-     * Puts a multi select filter in the header of this column. The filter value is the list of chosen values, so
+     * Puts an option menu or custom filter panel in the header. The filter value is the list of chosen values, so
      * a column that the table filters itself needs `filterFn: 'oneOf'` (a row matches when its value is any of them),
      * and with `manualFiltering` the owner of the data does the filtering.
      */
