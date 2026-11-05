@@ -4,11 +4,16 @@ import type { ComponentProps } from 'react';
 export type TableProps = Omit<ComponentProps<'table'>, 'className'> & {
   className?: string;
   containerClassName?: string;
+  containerRef?: ComponentProps<'div'>['ref'];
 };
 
-function Table({ className, containerClassName, ...props }: TableProps) {
+function Table({ className, containerClassName, containerRef, ...props }: TableProps) {
   return (
-    <div data-slot="table-container" className={cn('relative w-full overflow-x-auto', containerClassName)}>
+    <div
+      ref={containerRef}
+      data-slot="table-container"
+      className={cn('relative w-full overflow-x-auto', containerClassName)}
+    >
       <table className={cn('w-full caption-bottom border-collapse text-sm', className)} {...props} data-slot="table" />
     </div>
   );
