@@ -21,10 +21,10 @@ describe('Steps', () => {
     expect(screen.getByRole('list', { name: 'Publish progress' }).element().tagName).toBe('OL');
     const steps = screen.getByRole('listitem').elements();
     expect(steps).toHaveLength(3);
-    expect(steps[0]).toHaveTextContent('Completed');
+    expect(steps[0]).toMatchTextContent('Completed');
     expect(steps[1]).toHaveAttribute('aria-current', 'step');
-    expect(steps[1]).toHaveTextContent('In progress');
-    expect(steps[2]).toHaveTextContent('Not started');
+    expect(steps[1]).toMatchTextContent('In progress');
+    expect(steps[2]).toMatchTextContent('Not started');
     expect(screen.container.querySelectorAll('button, [tabindex]')).toHaveLength(0);
     expect(screen.container.querySelectorAll('[aria-current]')).toHaveLength(1);
   });
@@ -102,15 +102,15 @@ describe('Steps', () => {
         ]}
       />
     );
-    expect(screen.getByRole('listitem').elements()[0]).toHaveTextContent('Error');
-    expect(screen.getByRole('listitem').elements()[1]).toHaveTextContent('Not started');
+    expect(screen.getByRole('listitem').elements()[0]).toMatchTextContent('Error');
+    expect(screen.getByRole('listitem').elements()[1]).toMatchTextContent('Not started');
     expect(screen.getByTestId('custom-icon').element().parentElement).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('supports completion, empty and single-step lists without a trailing connector', async () => {
     const screen = await render(<Steps items={items} current={items.length} />);
     expect(screen.container.querySelector('[aria-current]')).toBeNull();
-    for (const step of screen.getByRole('listitem').elements()) expect(step).toHaveTextContent('Completed');
+    for (const step of screen.getByRole('listitem').elements()) expect(step).toMatchTextContent('Completed');
     expect(screen.container.querySelectorAll('[data-slot="steps-separator"]')).toHaveLength(2);
     await screen.rerender(<Steps items={[items[0]]} />);
     expect(screen.container.querySelector('[data-slot="steps-separator"]')).toBeNull();
@@ -129,7 +129,7 @@ describe('Steps', () => {
     expect(screen.getByRole('listitem').elements()[1]).toHaveAttribute('aria-current', 'step');
     await screen.rerender(<Steps items={items} current={99} />);
     expect(screen.container.querySelector('[aria-current]')).toBeNull();
-    for (const step of screen.getByRole('listitem').elements()) expect(step).toHaveTextContent('Completed');
+    for (const step of screen.getByRole('listitem').elements()) expect(step).toMatchTextContent('Completed');
   });
 
   it('localizes its name and status text and accepts message overrides', async () => {

@@ -4,13 +4,13 @@ packages:
 catalog:
   '@eslint/js': ^10.0.1
   '@types/node': ^26.0.0
-  '@vitest/browser': ~4.1.11
-  '@vitest/browser-playwright': ~4.1.11
+  '@vitest/browser': ~5.1.0
+  '@vitest/browser-playwright': ~5.1.0
   jiti: 2.7.0
   playwright: 1.63.0
   typescript: 6.0.3
   vite: ^8.3.1
-  vitest: ~4.1.11
+  vitest: ~5.1.0
 
 # Framework families are pinned per major version so a family can be upgraded as a unit.
 catalogs:

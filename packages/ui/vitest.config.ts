@@ -32,14 +32,14 @@ export default defineConfig({
           // output, so it still shows up. A test file that fails to import is not retried.
           testTimeout: 30_000,
           retry: process.env.CI ? 2 : 0,
+          // Vitest's API server defaults to port 63315 and scans upward from there when
+          // taken. On Windows/WSL2 that range falls inside the host's reserved dynamic port
+          // block, so an explicit low base port with strictPort left at its default (false,
+          // scan on conflict) is used instead.
+          api: { port: 15000, strictPort: false },
           browser: {
             enabled: true,
             headless: true,
-            // Vitest's browser API server defaults to port 63315 and scans upward from
-            // there when taken. On Windows/WSL2 that range falls inside the host's
-            // reserved dynamic port block, so an explicit low base port with
-            // strictPort left at its default (false, scan on conflict) is used instead.
-            api: { port: 15000, strictPort: false },
             provider: playwright(),
             // Firefox runs only on CI, so a machine without it installed can still run the suite.
             instances: process.env.CI ? [{ browser: 'chromium' }, { browser: 'firefox' }] : [{ browser: 'chromium' }],

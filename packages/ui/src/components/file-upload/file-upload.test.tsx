@@ -79,7 +79,7 @@ describe('FileUpload', () => {
     await userEvent.upload(input(), file('API.YAML'));
     await userEvent.upload(input(), file('wrong.exe'));
     await expect.element(screen.getByText('API.YAML')).toBeVisible();
-    await expect.element(screen.getByRole('alert')).toHaveTextContent('wrong.exe');
+    await expect.element(screen.getByRole('alert')).toMatchTextContent('wrong.exe');
     await expect.element(screen.getByRole('button', { name: 'Select file' })).toHaveAttribute('aria-invalid', 'true');
     expect(onFileReject.mock.lastCall?.[0][0]).toMatchObject({ code: 'file-invalid-type' });
     await userEvent.upload(input(), file('plugin.TAR.GZ'));

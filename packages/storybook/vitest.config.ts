@@ -20,14 +20,14 @@ function storybookProject(theme: 'light' | 'dark', port: number): TestProjectInl
       // Stories that open popups move focus on mount; running files one at a time keeps
       // one story's focus from stealing another story's keyboard input.
       fileParallelism: false,
+      // Vitest's API server defaults to port 63315 and scans upward from there when
+      // taken. On Windows/WSL2 that range falls inside the host's reserved dynamic port
+      // block, so an explicit low base port is used instead. The two projects take
+      // different base ports so they never race for the same one.
+      api: { port, strictPort: false },
       browser: {
         enabled: true,
         headless: true,
-        // Vitest's browser API server defaults to port 63315 and scans upward from
-        // there when taken. On Windows/WSL2 that range falls inside the host's
-        // reserved dynamic port block, so an explicit low base port is used instead. The two
-        // projects take different base ports so they never race for the same one.
-        api: { port, strictPort: false },
         provider: playwright(),
         instances: [{ browser: 'chromium' }],
       },
@@ -51,12 +51,12 @@ function visualProject(theme: 'light' | 'dark', port: number): TestProjectInline
       // Without CI nothing is included, so a run on a workstation finds no tests and passes.
       include: process.env.CI ? ['visual/**/*.visual.test.tsx'] : [],
       fileParallelism: false,
+      api: { port, strictPort: false },
       browser: {
         enabled: true,
         headless: true,
         // A fixed viewport keeps every screenshot the same size on every machine.
         viewport: { width: 1000, height: 800 },
-        api: { port, strictPort: false },
         provider: playwright(),
         instances: [{ browser: 'chromium' }],
         expect: {
