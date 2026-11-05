@@ -17,16 +17,20 @@ function ExternalStateField() {
   const [touched, setTouched] = useState(false);
   const errors = value ? [] : ['Name is required'];
   return (
-    <LabeledField
-      label="Name"
-      description="Shown to other users."
-      name="name"
-      invalid={touched && errors.length > 0}
-      touched={touched}
-      errors={errors}
-    >
-      <Input value={value} onValueChange={setValue} onBlur={() => setTouched(true)} />
-    </LabeledField>
+    <>
+      <LabeledField
+        label="Name"
+        description="Shown to other users."
+        name="name"
+        invalid={touched && errors.length > 0}
+        touched={touched}
+        errors={errors}
+      >
+        <Input value={value} onValueChange={setValue} onBlur={() => setTouched(true)} />
+      </LabeledField>
+      {/* Firefox keeps focus on the only focusable element when Tab is pressed, so the page needs a next stop for the field to blur. */}
+      <button type="button">Next</button>
+    </>
   );
 }
 

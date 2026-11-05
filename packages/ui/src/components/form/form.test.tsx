@@ -81,15 +81,19 @@ function OptionalTooltipForm() {
 function OnChangeOnBlurDedupeForm() {
   const form = useAppForm({ defaultValues: { name: '' } });
   return (
-    <form.AppField
-      name="name"
-      validators={{
-        onChange: z.string().min(1, 'Name is required'),
-        onBlur: z.string().min(1, 'Name is required'),
-      }}
-    >
-      {(field) => <field.TextField label="Name" />}
-    </form.AppField>
+    <>
+      <form.AppField
+        name="name"
+        validators={{
+          onChange: z.string().min(1, 'Name is required'),
+          onBlur: z.string().min(1, 'Name is required'),
+        }}
+      >
+        {(field) => <field.TextField label="Name" />}
+      </form.AppField>
+      {/* Firefox keeps focus on the only focusable element when Tab is pressed, so the page needs a next stop for the field to blur. */}
+      <button type="button">Next</button>
+    </>
   );
 }
 
@@ -449,14 +453,21 @@ function DescribedSelectFieldForm() {
 function SelectFieldOnBlurForm() {
   const form = useAppForm({ defaultValues: { protocol: null } as ProtocolValues });
   return (
-    <form.AppField name="protocol" validators={{ onBlur: z.enum(['http', 'grpc'], { error: 'Protocol is required' }) }}>
-      {(field) => (
-        <field.SelectField label="Protocol" items={{ http: 'HTTP', grpc: 'gRPC' }}>
-          <SelectItem value="http">HTTP</SelectItem>
-          <SelectItem value="grpc">gRPC</SelectItem>
-        </field.SelectField>
-      )}
-    </form.AppField>
+    <>
+      <form.AppField
+        name="protocol"
+        validators={{ onBlur: z.enum(['http', 'grpc'], { error: 'Protocol is required' }) }}
+      >
+        {(field) => (
+          <field.SelectField label="Protocol" items={{ http: 'HTTP', grpc: 'gRPC' }}>
+            <SelectItem value="http">HTTP</SelectItem>
+            <SelectItem value="grpc">gRPC</SelectItem>
+          </field.SelectField>
+        )}
+      </form.AppField>
+      {/* Firefox keeps focus on the only focusable element when Tab is pressed, so the page needs a next stop for the field to blur. */}
+      <button type="button">Next</button>
+    </>
   );
 }
 
