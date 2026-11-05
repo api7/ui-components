@@ -3,6 +3,7 @@
 import { Calendar, type CalendarProps } from '@/components/calendar/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/popover/popover';
 import { useMessages } from '@/config/config-provider';
+import { useFieldLabelWithText } from '@/hooks/use-field-label-with-text';
 import { cn } from '@/lib/cn';
 import { controlFocus, controlSurface } from '@/lib/control';
 import { Field as FieldPrimitive } from '@base-ui/react/field';
@@ -119,6 +120,7 @@ function DatePicker(props: DatePickerProps) {
   );
 
   const resolvedPlaceholder = placeholder ?? messages.datePicker.placeholder;
+  const { ref: triggerRef, textId, labelledBy } = useFieldLabelWithText();
 
   return (
     <Popover onOpenChange={(open) => onOpenChange?.(open)}>
@@ -126,12 +128,14 @@ function DatePicker(props: DatePickerProps) {
         disabled={disabled}
         render={
           <PopoverTrigger
+            ref={triggerRef}
+            aria-labelledby={labelledBy}
             disabled={disabled}
             onBlur={onBlur}
             className={cn(controlSurface, controlFocus, 'flex h-8 items-center gap-2 px-3 text-left', className)}
           >
             <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className={cn('min-w-0 flex-1 truncate', !currentValue && 'text-muted-foreground')}>
+            <span id={textId} className={cn('min-w-0 flex-1 truncate', !currentValue && 'text-muted-foreground')}>
               {currentValue ? format(currentValue) : resolvedPlaceholder}
             </span>
           </PopoverTrigger>
@@ -277,6 +281,7 @@ function DateRangePicker(props: DateRangePickerProps) {
   );
 
   const resolvedPlaceholder = placeholder ?? messages.datePicker.rangePlaceholder;
+  const { ref: triggerRef, textId, labelledBy } = useFieldLabelWithText();
   const displayText = currentValue?.from
     ? currentValue.to
       ? `${format(currentValue.from)} ~ ${format(currentValue.to)}`
@@ -295,12 +300,14 @@ function DateRangePicker(props: DateRangePickerProps) {
         disabled={disabled}
         render={
           <PopoverTrigger
+            ref={triggerRef}
+            aria-labelledby={labelledBy}
             disabled={disabled}
             onBlur={onBlur}
             className={cn(controlSurface, controlFocus, 'flex h-8 items-center gap-2 px-3 text-left', className)}
           >
             <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className={cn('min-w-0 flex-1 truncate', !displayText && 'text-muted-foreground')}>
+            <span id={textId} className={cn('min-w-0 flex-1 truncate', !displayText && 'text-muted-foreground')}>
               {displayText ?? resolvedPlaceholder}
             </span>
           </PopoverTrigger>

@@ -1061,8 +1061,11 @@ describe('date fields', () => {
   it('names the trigger with the label and reports a required error through its description', async () => {
     const onSubmit = vi.fn();
     const screen = await render(<ScheduleForm onSubmit={onSubmit} />);
-    const trigger = screen.getByRole('button', { name: 'Starts at' });
-    await expect.element(trigger).toBeInTheDocument();
+    // The name is the label followed by the visible text, which changes with the value.
+    await expect
+      .element(screen.getByRole('button', { name: 'Starts at Pick a date', exact: true }))
+      .toBeInTheDocument();
+    const trigger = screen.getByRole('button', { name: /^Starts at/ });
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await expect.element(screen.getByText('Start date is required')).toBeVisible();
     await expect.element(trigger).toHaveAttribute('aria-invalid', 'true');
@@ -1073,10 +1076,10 @@ describe('date fields', () => {
   it('submits the picked date and range', async () => {
     const onSubmit = vi.fn();
     const screen = await render(<ScheduleForm onSubmit={onSubmit} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Starts at' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Starts at/ }));
     await pickDay('2026-09-15');
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(screen.getByRole('button', { name: 'Window' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Window/ }));
     await pickDay('2026-09-10');
     await pickDay('2026-09-12');
     await userEvent.keyboard('{Escape}');
@@ -1090,7 +1093,7 @@ describe('date fields', () => {
 
   it('does not run the onBlur validator while the popover is open, and runs it when it closes', async () => {
     const screen = await render(<ScheduleForm onSubmit={vi.fn()} validateOn="onBlur" />);
-    await userEvent.click(screen.getByRole('button', { name: 'Starts at' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Starts at/ }));
     await expect.poll(() => document.querySelector('[data-slot="date-picker-content"]')).toBeTruthy();
     await expect.element(screen.getByText('Start date is required')).not.toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
@@ -1099,7 +1102,7 @@ describe('date fields', () => {
 
   it('marks the field touched when tabbing past the trigger without opening it', async () => {
     const screen = await render(<ScheduleForm onSubmit={vi.fn()} validateOn="onBlur" />);
-    const trigger = screen.getByRole('button', { name: 'Starts at' });
+    const trigger = screen.getByRole('button', { name: /^Starts at/ });
     await userEvent.tab();
     await expect.element(trigger).toHaveFocus();
     await userEvent.tab();

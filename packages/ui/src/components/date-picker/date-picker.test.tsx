@@ -151,14 +151,25 @@ describe('DatePicker', () => {
     await expect.element(trigger).toHaveTextContent('2026-09-18');
   });
 
-  it('is labelled by FieldLabel', async () => {
+  it('is named by the FieldLabel followed by its visible text', async () => {
     const screen = await render(
       <Field>
         <FieldLabel>Start date</FieldLabel>
         <DatePicker calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
       </Field>
     );
-    await expect.element(screen.getByRole('button', { name: 'Start date' })).toBeInTheDocument();
+    await expect
+      .element(screen.getByRole('button', { name: 'Start date Pick a date', exact: true }))
+      .toBeInTheDocument();
+    await screen.rerender(
+      <Field>
+        <FieldLabel>Start date</FieldLabel>
+        <DatePicker value={new Date(2026, 8, 15)} calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
+      </Field>
+    );
+    await expect
+      .element(screen.getByRole('button', { name: 'Start date 2026-09-15', exact: true }))
+      .toBeInTheDocument();
   });
 
   it('disabled blocks the trigger', async () => {
@@ -289,14 +300,16 @@ describe('DateRangePicker', () => {
     expect(range2.from?.getHours()).toBe(3);
   });
 
-  it('is labelled by FieldLabel', async () => {
+  it('is named by the FieldLabel followed by its visible text', async () => {
     const screen = await render(
       <Field>
         <FieldLabel>Window</FieldLabel>
         <DateRangePicker calendarProps={{ defaultMonth: SEPTEMBER_2026 }} />
       </Field>
     );
-    await expect.element(screen.getByRole('button', { name: 'Window' })).toBeInTheDocument();
+    await expect
+      .element(screen.getByRole('button', { name: 'Window Pick a date range', exact: true }))
+      .toBeInTheDocument();
   });
 
   it('disabled blocks the trigger, so the presets cannot be reached', async () => {

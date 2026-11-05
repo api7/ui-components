@@ -76,6 +76,21 @@ describe('Pagination', () => {
     expect(screen.container.querySelectorAll('[data-slot="pagination-ellipsis"]').length).toBe(2);
   });
 
+  it('names a page button with the number it shows, so a large page count has no grouping in the name', async () => {
+    const screen = await render(
+      <Pagination
+        pageIndex={0}
+        pageSize={10}
+        rowCount={10_000}
+        onPageIndexChange={vi.fn()}
+        onPageSizeChange={vi.fn()}
+      />
+    );
+    const last = screen.getByRole('button', { name: 'Page 1000', exact: true });
+    await expect.element(last).toBeVisible();
+    expect(last.element().textContent).toBe('1000');
+  });
+
   it('hides the ellipsis from assistive technology', async () => {
     const screen = await render(
       <Pagination pageIndex={0} pageSize={10} rowCount={200} onPageIndexChange={vi.fn()} onPageSizeChange={vi.fn()} />

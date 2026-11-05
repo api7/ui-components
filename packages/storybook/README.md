@@ -58,6 +58,6 @@ Put it in `stories/components/<component>/<component>.stories.tsx`. Foundation p
 
 Story pages stand in for an application that uses Tailwind CSS. `.storybook/stories.css` imports `tailwindcss` and `@api7/ui-components`, adds `@source '../stories'` so the layout classes of the stories are generated, and sets the page text style on `body`, which is what an application does. The library classes come from the library theme through the workspace link to `packages/ui/dist`, so a library change shows after the library is built.
 
-## Pinned axe-core
+## The axe-core version
 
-`pnpm-workspace.yaml` pins `axe-core` to 4.13.0. Version 4.14.0 reports `label-content-name-mismatch` on the Calendar day buttons, because their `aria-label` ("Tuesday, September 1st, 2026") does not contain the visible text. Remove the pin after the Calendar labels are fixed.
+`pnpm-workspace.yaml` pins `axe-core` through `overrides`, so the accessibility check of every story runs against one version, and Renovate raises it in a pull request of its own. A newer axe can add rules, and a story that starts to fail on one points at a real problem in a component. Fix the component. Do not hold the version back and do not turn the rule off in a story. For example, `label-content-name-mismatch` requires the visible text of a button to be part of its accessible name, which is why the day buttons of `Calendar`, the page buttons of `Pagination` and the triggers of `FileUpload`, `DatePicker` and `DateRangePicker` name themselves the way they do.

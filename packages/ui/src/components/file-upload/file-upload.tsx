@@ -3,6 +3,7 @@
 import { Button, type ButtonProps } from '@/components/button/button';
 import { Progress } from '@/components/progress/progress';
 import { useMessages } from '@/config/config-provider';
+import { useFieldLabelWithText } from '@/hooks/use-field-label-with-text';
 import { cn } from '@/lib/cn';
 import { Field as FieldPrimitive } from '@base-ui/react/field';
 import { FileIcon, UploadIcon, XIcon } from 'lucide-react';
@@ -110,13 +111,14 @@ function FileUpload(props: FileUploadProps) {
     ref: forwardedRef,
     'aria-describedby': ariaDescribedby,
     'aria-invalid': ariaInvalid,
+    'aria-labelledby': ariaLabelledby,
     ...buttonProps
   } = triggerProps ?? {};
   const messages = useMessages().fileUpload;
   const [uncontrolledValue, setUncontrolledValue] = useState<readonly File[]>(defaultValue);
   const [rejections, setRejections] = useState<FileUploadRejection[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const { ref: triggerRef, textId, labelledBy } = useFieldLabelWithText(ariaLabelledby);
   const errorId = useId();
   const listId = useId();
   const controlled = 'value' in props;
@@ -203,6 +205,7 @@ function FileUpload(props: FileUploadProps) {
           <Button
             variant="outline"
             {...buttonProps}
+            aria-labelledby={labelledBy}
             ref={triggerRef}
             type="button"
             className={cn(
@@ -215,7 +218,7 @@ function FileUpload(props: FileUploadProps) {
             data-slot="file-upload-trigger"
           >
             {!loading && <UploadIcon aria-hidden="true" />}
-            {children ?? (multiple ? messages.selectFiles : messages.selectFile)}
+            <span id={textId}>{children ?? (multiple ? messages.selectFiles : messages.selectFile)}</span>
           </Button>
         }
       />

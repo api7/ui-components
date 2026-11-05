@@ -173,7 +173,8 @@ function PaginationWithTotal({
             <button
               key={item}
               type="button"
-              aria-label={messages.pagination.page({ page: formatter.format(item + 1) })}
+              // The name carries the number exactly as the button shows it, so the visible text is part of it.
+              aria-label={messages.pagination.page({ page: String(item + 1) })}
               aria-current={item === currentPage ? 'page' : undefined}
               onClick={() => onPageIndexChange(item)}
               className={cn(
