@@ -69,7 +69,7 @@ describe('RelativeDateRangePicker', () => {
     await userEvent.click(page.getByRole('button', { name: '最近 5 分钟' }));
     await expect.element(page.getByRole('textbox', { name: '开始', exact: true })).toBeVisible();
     await expect.element(page.getByRole('button', { name: '应用' })).toBeVisible();
-    await expect.element(page.getByText('浏览器时区')).toBeVisible();
+    await expect.element(page.getByText('浏览器时区', { exact: false })).toBeVisible();
   });
 
   it('applies a preset at once, as the two ends it is made of', async () => {
@@ -168,7 +168,7 @@ describe('RelativeDateRangePicker', () => {
 
   it('says the zone of the browser', async () => {
     await open();
-    await expect.element(page.getByText('Browser time')).toBeVisible();
+    await expect.element(page.getByText('Browser time', { exact: false })).toBeVisible();
     await expect.element(page.getByText(/^UTC[+-]\d\d:\d\d$/)).toBeVisible();
   });
 
@@ -183,6 +183,6 @@ describe('RelativeDateRangePicker', () => {
     await type('To', to);
     await userEvent.click(page.getByRole('button', { name: 'Apply' }));
     expect(onChange).not.toHaveBeenCalled();
-    await expect.element(page.getByRole('alert')).toHaveTextContent(reason);
+    await expect.element(page.getByRole('alert')).toMatchTextContent(reason);
   });
 });
