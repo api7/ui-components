@@ -44,9 +44,14 @@ describe('Cascader', () => {
     await option('Books').click();
     expect(onValueChange).not.toHaveBeenCalled();
     await option('Fiction').click();
-    const bounds = option('New releases').element().getBoundingClientRect();
-    expect(bounds.left).toBeGreaterThanOrEqual(0);
-    expect(bounds.right).toBeLessThanOrEqual(window.innerWidth);
+    await expect
+      .poll(() => {
+        const element = option('New releases').element();
+        const bounds = element.getBoundingClientRect();
+        const viewport = element.closest('[data-slot="cascader-columns"]')!.getBoundingClientRect();
+        return bounds.left >= viewport.left && bounds.right <= viewport.right;
+      })
+      .toBe(true);
     await option('New releases').click();
     expect(onValueChange).toHaveBeenLastCalledWith(['books', 0, 'new'], expect.any(Array));
     await expect.element(trigger()).toHaveTextContent('Books / Fiction / New releases');
@@ -280,6 +285,17 @@ describe('Cascader', () => {
     await expect.element(option('Books')).toBeVisible();
     await userEvent.keyboard('{Escape}');
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('scrolls a restored selection into view in a long level', async () => {
+    const many = Array.from({ length: 40 }, (_, index) => ({ value: index, label: `Category ${index}` }));
+    await render(<Cascader options={many} value={[35]} searchable />);
+    await trigger().click();
+    const selected = option('Category 35').element();
+    const scroller = selected.parentElement!.parentElement!;
+    await expect
+      .poll(() => selected.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().bottom)
+      .toBe(true);
   });
 
   it('restores lazy values in StrictMode after its initial effect cleanup', async () => {

@@ -21,6 +21,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type Ref,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -268,10 +269,31 @@ function CascaderControl({
   const visibleColumns = search ? [{ parent: [], items: searchPaths.map((path) => path.at(-1)!) }] : columns;
   const columnCount = visibleColumns.length;
   useLayoutEffect(() => {
-    const scroller = columnsRef.current;
-    if (!open || search || !scroller) return;
-    scroller.scrollLeft = getComputedStyle(scroller).direction === 'rtl' ? -scroller.scrollWidth : scroller.scrollWidth;
+    if (!open || search) return;
+    const revealLastColumn = () => {
+      const scroller = columnsRef.current;
+      if (scroller)
+        scroller.scrollLeft =
+          getComputedStyle(scroller).direction === 'rtl' ? -scroller.scrollWidth : scroller.scrollWidth;
+    };
+    revealLastColumn();
+    // Positioning can constrain the popup width after its columns have mounted.
+    const frame = requestAnimationFrame(revealLastColumn);
+    return () => cancelAnimationFrame(frame);
   }, [open, search, columnCount]);
+  const scrollSelectionIntoView = useCallback(() => {
+    if (!open || search) return;
+    for (const list of listRefs.current.slice(0, columnCount)) {
+      const selected = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+      const scroller = list?.parentElement;
+      if (!selected || !scroller) continue;
+      const item = selected.getBoundingClientRect();
+      const viewport = scroller.getBoundingClientRect();
+      if (item.top < viewport.top) scroller.scrollTop += item.top - viewport.top;
+      else if (item.bottom > viewport.bottom) scroller.scrollTop += item.bottom - viewport.bottom;
+    }
+  }, [open, search, columnCount]);
+  useLayoutEffect(scrollSelectionIntoView, [scrollSelectionIntoView, selectedKey, data.entries, options]);
   const rowIndex = (items: readonly CascaderOption[], level: number) => {
     const index = active[level];
     const expandedIndex = search ? -1 : items.findIndex((item) => !item.disabled && item.value === expanded[level]);
@@ -356,7 +378,13 @@ function CascaderControl({
   };
 
   return (
-    <Popover open={open} onOpenChange={changeOpen}>
+    <Popover
+      open={open}
+      onOpenChange={changeOpen}
+      onOpenChangeComplete={(opened) => {
+        if (opened) scrollSelectionIntoView();
+      }}
+    >
       <div className={cn('relative w-full', className)} data-slot="cascader">
         <PopoverPrimitive.Trigger
           {...controlProps}
