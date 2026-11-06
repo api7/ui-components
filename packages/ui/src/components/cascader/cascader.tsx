@@ -21,7 +21,6 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type Ref,
-  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -62,6 +61,18 @@ export type CascaderProps = Omit<
 };
 
 const EMPTY: readonly CascaderValue[] = [];
+
+function scrollSelectedOptions(lists: Array<HTMLDivElement | null>) {
+  for (const list of lists) {
+    const selected = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    const scroller = list?.parentElement;
+    if (!selected || !scroller) continue;
+    const item = selected.getBoundingClientRect();
+    const viewport = scroller.getBoundingClientRect();
+    if (item.top < viewport.top) scroller.scrollTop += item.top - viewport.top;
+    else if (item.bottom > viewport.bottom) scroller.scrollTop += item.bottom - viewport.bottom;
+  }
+}
 
 function setRef<T>(ref: Ref<T> | undefined, value: T) {
   if (typeof ref === 'function') {
@@ -281,19 +292,9 @@ function CascaderControl({
     const frame = requestAnimationFrame(revealLastColumn);
     return () => cancelAnimationFrame(frame);
   }, [open, search, columnCount]);
-  const scrollSelectionIntoView = useCallback(() => {
-    if (!open || search) return;
-    for (const list of listRefs.current.slice(0, columnCount)) {
-      const selected = list?.querySelector<HTMLElement>('[aria-selected="true"]');
-      const scroller = list?.parentElement;
-      if (!selected || !scroller) continue;
-      const item = selected.getBoundingClientRect();
-      const viewport = scroller.getBoundingClientRect();
-      if (item.top < viewport.top) scroller.scrollTop += item.top - viewport.top;
-      else if (item.bottom > viewport.bottom) scroller.scrollTop += item.bottom - viewport.bottom;
-    }
-  }, [open, search, columnCount]);
-  useLayoutEffect(scrollSelectionIntoView, [scrollSelectionIntoView, selectedKey, data.entries, options]);
+  useLayoutEffect(() => {
+    if (open && !search) scrollSelectedOptions(listRefs.current.slice(0, columnCount));
+  }, [open, search, columnCount, selectedKey, data.entries, options]);
   const rowIndex = (items: readonly CascaderOption[], level: number) => {
     const index = active[level];
     const expandedIndex = search ? -1 : items.findIndex((item) => !item.disabled && item.value === expanded[level]);
@@ -382,7 +383,7 @@ function CascaderControl({
       open={open}
       onOpenChange={changeOpen}
       onOpenChangeComplete={(opened) => {
-        if (opened) scrollSelectionIntoView();
+        if (opened && !search) scrollSelectedOptions(listRefs.current.slice(0, columnCount));
       }}
     >
       <div className={cn('relative w-full', className)} data-slot="cascader">
