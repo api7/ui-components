@@ -49,3 +49,20 @@ it('renders a closed custom filter without a DOM or opening its panel', () => {
   expect(html).toContain('Beta');
   expect(renderPanel).not.toHaveBeenCalled();
 });
+
+it('renders expanded details and distinct controls without a DOM', () => {
+  const html = renderToString(
+    createElement(DataTable<{ name: string }>, {
+      columns,
+      data: [{ name: 'Beta' }],
+      getRowId: (row) => row.name,
+      renderExpandedRow: (row) => createElement('a', { href: '#details' }, `${row.name} details`),
+      defaultExpanded: { Beta: true },
+      hidePagination: true,
+    })
+  );
+  expect(html).toContain('aria-expanded="true"');
+  expect(html).toContain('aria-controls=');
+  expect(html).toContain('colSpan="4"');
+  expect(html).toContain('Beta details');
+});

@@ -109,3 +109,27 @@ Existing Combobox `loadItems` can supply remote choices independently of the tab
 For local scalar values, use `filterFn: 'oneOf'`, or supply a TanStack filter function for other row shapes. For server filtering, keep `columnFilters` and `onColumnFiltersChange` controlled with `manualFiltering`, translate the string values into API parameters in the application, and update rows from the response. Committing a changed filter resets pagination to page 1 through the existing callback; draft edits do not.
 
 `DataTableColumnFilter` is now a union requiring either `options` or `render`. Existing option objects work unchanged. A wrapper that previously used `interface Filter extends DataTableColumnFilter` should use `type Filter = DataTableColumnFilter & { ... }` instead. When omitting fields, distribute `Omit` over the union to preserve its mutually exclusive variants.
+
+## Expanded detail rows
+
+`renderExpandedRow` adds a 48px leading column with a plus/minus button and renders a detail cell spanning the table beneath its parent. The `ExpandableRows` story demonstrates a configuration report with synthetic resource links. The detail cell has 16px padding, a 22px line height at the default 14px font size, and a subtle foreground tint that stays unchanged on hover. Content layout belongs to the caller.
+
+```tsx
+<DataTable
+  columns={columns}
+  data={issues}
+  getRowId={(issue) => issue.id}
+  getRowCanExpand={(issue) => issue.resources.length > 0}
+  renderExpandedRow={(issue) => <ResourceList resources={issue.resources} />}
+  defaultExpanded={{ 'issue-1': true }}
+  hidePagination
+/>
+```
+
+All rows are expandable by default when a renderer is provided. `getRowCanExpand` can exclude rows without details; these keep an empty leading cell for alignment. Clicking a data cell does not expand the row. The button supports Enter and Space, exposes `aria-expanded`, and references the rendered detail row through `aria-controls`. Control labels and the visually hidden column name are localized through `ConfigProvider`.
+
+Use `defaultExpanded` for internal state, or pair `expanded` with `onExpandedChange` for controlled state. Both accept the exported `ExpandedState`: a map of row IDs to booleans, or `true` to expand every eligible row. Controlled callbacks propose the next state without changing the displayed state until the owner accepts it. Several rows can be expanded simultaneously.
+
+Provide a stable `getRowId` when data can be sorted, filtered, paged or refreshed. Expansion is retained by row ID across those changes, and detail rows do not contribute to pagination counts. Details mount on first expansion and remain mounted while collapsed, preserving their local state. Removing a parent from the rendered page unmounts its details. Without `renderExpandedRow`, no expansion column or detail content is rendered.
+
+Expansion works with grouped or visually hidden headers, loading and empty states, and pinned columns. When columns are pinned at `start`, the leading expansion column is pinned alongside them. With pinned columns, detail content stays within the visible table area during horizontal scrolling. Resource navigation, fetching and empty detail content remain application responsibilities.

@@ -41,6 +41,9 @@ export interface Messages {
   };
   readonly form: { readonly optional: string; readonly moreInfo: string };
   readonly dataTable: {
+    readonly rowDetails: string;
+    readonly expandRow: string;
+    readonly collapseRow: string;
     readonly empty: string;
     /** Accessible name of the filter button in a column header, with the name of the column. */
     readonly filter: (args: { label: string }) => string;
@@ -148,6 +151,9 @@ export const enUS: ResolvedMessages = deepFreeze({
   },
   form: { optional: 'Optional', moreInfo: 'More information' },
   dataTable: {
+    rowDetails: 'Row details',
+    expandRow: 'Expand row',
+    collapseRow: 'Collapse row',
     empty: 'No Data',
     filter: ({ label }) => `Filter ${label}`,
     filterActive: ({ label, count }) => `Filter ${label}, ${count} selected`,
@@ -230,6 +236,9 @@ export const zhCN: ResolvedMessages = deepFreeze({
   },
   form: { optional: '可选', moreInfo: '更多信息' },
   dataTable: {
+    rowDetails: '行详情',
+    expandRow: '展开行',
+    collapseRow: '收起行',
     empty: '暂无数据',
     filter: ({ label }) => `筛选${label}`,
     filterActive: ({ label, count }) => `筛选${label}，已选 ${count} 项`,

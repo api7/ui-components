@@ -13,7 +13,13 @@ interface LayoutColumn {
 export function useTableLayout(columnKey: string, startColumns: LayoutColumn[], endColumns: LayoutColumn[]) {
   const tableRef = useRef<HTMLTableElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState({ widths: {} as Record<string, number>, start: false, end: false, rtl: false });
+  const [layout, setLayout] = useState({
+    widths: {} as Record<string, number>,
+    start: false,
+    end: false,
+    rtl: false,
+    containerWidth: 0,
+  });
 
   useLayoutEffect(() => {
     const table = tableRef.current;
@@ -36,15 +42,20 @@ export function useTableLayout(columnKey: string, startColumns: LayoutColumn[], 
           col.getBoundingClientRect().width,
         ])
       );
+      const containerWidth = container.clientWidth;
       const edges = scrollEdges();
       const rtl = getComputedStyle(container).direction === 'rtl';
       setLayout((previous) => {
         const sameWidths =
           Object.keys(previous.widths).length === Object.keys(widths).length &&
           Object.entries(widths).every(([id, width]) => previous.widths[id] === width);
-        return sameWidths && previous.start === edges.start && previous.end === edges.end && previous.rtl === rtl
+        return sameWidths &&
+          previous.start === edges.start &&
+          previous.end === edges.end &&
+          previous.rtl === rtl &&
+          previous.containerWidth === containerWidth
           ? previous
-          : { widths, ...edges, rtl };
+          : { widths, ...edges, rtl, containerWidth };
       });
     };
     measure();
@@ -88,5 +99,5 @@ export function useTableLayout(columnKey: string, startColumns: LayoutColumn[], 
         )
       : undefined;
 
-  return { tableRef, containerRef, columnStyles, cellClass };
+  return { tableRef, containerRef, containerWidth: layout.containerWidth, columnStyles, cellClass };
 }

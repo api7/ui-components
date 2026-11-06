@@ -1,5 +1,6 @@
 'use client';
 
+import { ExpandableRow } from '@/components/data-table/expandable-row';
 import { FilterHeader, type DataTableColumnFilter } from '@/components/data-table/filter-header';
 import { SortHeader } from '@/components/data-table/sort-header';
 import { useTableLayout } from '@/components/data-table/use-table-layout';
@@ -13,6 +14,7 @@ import type {
   ColumnDef,
   ColumnPinningState,
   ColumnFiltersState,
+  ExpandedState,
   PaginationState,
   RowData,
   SortingState,
@@ -29,6 +31,7 @@ import {
   createPaginatedRowModel,
   createSortedRowModel,
   flexRender,
+  rowExpandingFeature,
   rowPaginationFeature,
   rowSortingFeature,
   sortFn_alphanumeric,
@@ -39,9 +42,10 @@ import {
   useTable,
 } from '@tanstack/react-table';
 import type { ComponentProps, ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 const LOADING_ROW_COUNT = 4;
+const EXPAND_COLUMN_WIDTH = 48;
 
 // A row matches a filter column when its value is any of the chosen values, which are strings.
 const filterFn_oneOf = constructFilterFn<TableFeatures, RowData>({
@@ -55,6 +59,7 @@ const dataTableFeatures = tableFeatures({
   columnSizingFeature,
   columnVisibilityFeature,
   rowSortingFeature,
+  rowExpandingFeature,
   rowPaginationFeature,
   filteredRowModel: createFilteredRowModel(),
   sortedRowModel: createSortedRowModel(),
@@ -109,6 +114,13 @@ export interface DataTableProps<TData extends RowData> {
   data: TData[];
   /** Stable row id; defaults to the row index. */
   getRowId?: (row: TData, index: number) => string;
+  /** Detail content rendered in a full-width row below its parent. Enables the leading expansion column. */
+  renderExpandedRow?: (row: TData) => ReactNode;
+  /** Defaults to true when renderExpandedRow is supplied. Ineligible rows have no expansion button. */
+  getRowCanExpand?: (row: TData) => boolean;
+  expanded?: ExpandedState;
+  defaultExpanded?: ExpandedState;
+  onExpandedChange?: (expanded: ExpandedState) => void;
   /** Logical edges: `end` pins Actions to the right in an LTR layout. */
   columnPinning?: ColumnPinningState;
   defaultColumnPinning?: ColumnPinningState;
@@ -145,6 +157,11 @@ function DataTable<TData extends RowData>({
   columns,
   data,
   getRowId,
+  renderExpandedRow,
+  getRowCanExpand,
+  expanded,
+  defaultExpanded,
+  onExpandedChange,
   columnPinning,
   defaultColumnPinning,
   onColumnPinningChange,
@@ -170,6 +187,10 @@ function DataTable<TData extends RowData>({
   className,
 }: DataTableProps<TData>) {
   const messages = useMessages();
+  const expansionColumnId = useId();
+  const expandable = renderExpandedRow !== undefined;
+  const [internalExpanded, setInternalExpanded] = useState<ExpandedState>(defaultExpanded ?? {});
+  const expandedState = expanded ?? internalExpanded;
   const [internalPinning, setInternalPinning] = useState<ColumnPinningState>(
     defaultColumnPinning ?? { start: [], end: [] }
   );
@@ -203,10 +224,18 @@ function DataTable<TData extends RowData>({
     columns,
     getRowId,
     state: {
+      expanded: expandedState,
       sorting: sortingState,
       columnFilters: filtersState,
       pagination: shownPagination,
       columnPinning: pinningState,
+    },
+    getRowCanExpand: (row) => expandable && (getRowCanExpand?.(row.original) ?? true),
+    autoResetExpanded: false,
+    onExpandedChange: (updater) => {
+      const next = typeof updater === 'function' ? updater(expandedState) : updater;
+      if (expanded === undefined) setInternalExpanded(next);
+      onExpandedChange?.(next);
     },
     onColumnPinningChange: (updater) => {
       const next = typeof updater === 'function' ? updater(pinningState) : updater;
@@ -268,11 +297,14 @@ function DataTable<TData extends RowData>({
   const {
     tableRef,
     containerRef,
+    containerWidth,
     columnStyles,
     cellClass: pinnedCellClass,
   } = useTableLayout(
-    JSON.stringify([sized, visibleColumns.map((column) => [column.id, column.getSize()])]),
-    startColumns,
+    JSON.stringify([sized, expandable, visibleColumns.map((column) => [column.id, column.getSize()])]),
+    expandable && startColumns.length > 0
+      ? [{ id: expansionColumnId, getSize: () => EXPAND_COLUMN_WIDTH }, ...startColumns]
+      : startColumns,
     endColumns
   );
   const cellClass = (column: Column<DataTableFeatures, TData>, header = false) =>
@@ -296,18 +328,38 @@ function DataTable<TData extends RowData>({
               )
             : undefined
         }
-        style={sized ? { minWidth: table.getTotalSize() } : undefined}
+        style={sized ? { minWidth: table.getTotalSize() + (expandable ? EXPAND_COLUMN_WIDTH : 0) } : undefined}
       >
-        {sized && (
+        {(sized || expandable) && (
           <colgroup>
+            {expandable && <col data-column-id={expansionColumnId} style={{ width: EXPAND_COLUMN_WIDTH }} />}
             {visibleColumns.map((column) => (
-              <col key={column.id} data-column-id={column.id} style={{ width: column.getSize() }} />
+              <col
+                key={column.id}
+                data-column-id={column.id}
+                style={
+                  sized
+                    ? {
+                        width: expandable ? `${(column.getSize() / table.getTotalSize()) * 100}%` : column.getSize(),
+                      }
+                    : undefined
+                }
+              />
             ))}
           </colgroup>
         )}
         <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
+          {table.getHeaderGroups().map((headerGroup, index) => (
             <TableRow key={headerGroup.id} className={showHeader ? undefined : 'border-b-0'}>
+              {expandable && index === 0 && (
+                <TableHead
+                  rowSpan={table.getHeaderGroups().length}
+                  className={cn(showHeader ? 'px-2' : 'h-0 p-0', pinnedCellClass(expansionColumnId, true))}
+                  style={columnStyles.get(expansionColumnId)}
+                >
+                  <span className="sr-only">{messages.dataTable.rowDetails}</span>
+                </TableHead>
+              )}
               {headerGroup.headers.map((header) => {
                 const canSort = header.column.getCanSort();
                 const sorted = canSort ? header.column.getIsSorted() : false;
@@ -349,10 +401,16 @@ function DataTable<TData extends RowData>({
             </TableRow>
           ))}
         </TableHeader>
-        <TableBody>
+        <TableBody className="[&_[data-expanded-row]:hover]:bg-transparent">
           {loading ? (
             Array.from({ length: LOADING_ROW_COUNT }).map((_, rowIndex) => (
               <TableRow key={`skeleton-${rowIndex}`} className="h-14">
+                {expandable && (
+                  <TableCell
+                    className={pinnedCellClass(expansionColumnId)}
+                    style={columnStyles.get(expansionColumnId)}
+                  />
+                )}
                 {visibleColumns.map((column) => (
                   <TableCell key={column.id} className={cellClass(column)} style={columnStyles.get(column.id)}>
                     <Skeleton className="h-4 w-full" />
@@ -363,22 +421,37 @@ function DataTable<TData extends RowData>({
           ) : table.getRowModel().rows.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={visibleColumns.length}
+                colSpan={visibleColumns.length + (expandable ? 1 : 0)}
                 className="h-[200px] text-center text-xl font-medium text-muted-foreground"
               >
                 {empty ?? messages.dataTable.empty}
               </TableCell>
             </TableRow>
           ) : (
-            table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className={cellClass(cell.column)} style={columnStyles.get(cell.column.id)}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
+            table.getRowModel().rows.map((row) => {
+              const cells = row.getVisibleCells().map((cell) => (
+                <TableCell key={cell.id} className={cellClass(cell.column)} style={columnStyles.get(cell.column.id)}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </TableCell>
+              ));
+              return renderExpandedRow ? (
+                <ExpandableRow
+                  key={row.id}
+                  canExpand={row.getCanExpand()}
+                  expanded={row.getIsExpanded()}
+                  onToggle={row.getToggleExpandedHandler()}
+                  renderDetails={() => renderExpandedRow(row.original)}
+                  colSpan={visibleColumns.length + 1}
+                  detailsWidth={startColumns.length || endColumns.length ? containerWidth : undefined}
+                  controlClassName={pinnedCellClass(expansionColumnId)}
+                  controlStyle={columnStyles.get(expansionColumnId)}
+                >
+                  {cells}
+                </ExpandableRow>
+              ) : (
+                <TableRow key={row.id}>{cells}</TableRow>
+              );
+            })
           )}
         </TableBody>
       </Table>
