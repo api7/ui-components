@@ -1,4 +1,4 @@
-# DataTable layout
+# DataTable
 
 Import `DataTable`, `DataTableColumnDef`, and `ColumnPinningState` from `@api7/ui-components/data-table`. The `PinnedColumns` and `RepeatedHeaders` Storybook examples use synthetic data to demonstrate these layouts.
 
@@ -47,3 +47,65 @@ When `showHeader` is `false`, plain column names remain in native header cells, 
 ```tsx
 { accessorKey: 'name', header: () => <CustomNameHeader />, meta: { accessibleLabel: 'Name' } }
 ```
+
+## Column filters and custom panels
+
+A column's `meta.filter` accepts either `options` for the existing checkbox menu or `render` for custom controls in a Popover. Both use a `string[]` filter value, the header funnel and selected count, Reset semantics, and `applyOn: 'change' | 'close'`. The default is `change`, so existing option menus continue to filter immediately.
+
+```tsx
+import { DataTable, type DataTableFilterPanelProps } from '@api7/ui-components/data-table';
+
+const filter = {
+  label: 'Labels',
+  applyOn: 'close' as const,
+  render: (props: DataTableFilterPanelProps) => <LabelPicker {...props} />,
+};
+
+<DataTable
+  columns={[{ id: 'labels', header: 'Labels', meta: { filter } }]}
+  data={rows}
+  manualFiltering
+  columnFilters={filters}
+  onColumnFiltersChange={setFilters}
+/>;
+```
+
+The renderer receives `value`, `onValueChange(next)`, `reset()` and `close()`. Render a component inside the callback when the custom controls need hooks. `contentClassName` customizes the panel surface. Its default width is 18rem, with bounded vertical scrolling and a viewport width limit. These bounds apply only to custom panels; built-in option menus retain their existing layout.
+
+With `applyOn: 'close'`, selection changes update a draft and the funnel's count while the rows and `columnFilters` stay unchanged. Closing the filter with its trigger, an outside click, Escape, or `close()` commits the draft once. Escape applies the draft, it does not cancel it. Changing the value and calling `close()` in one event commits the new value. `reset()` clears the draft, or restores `defaultValue`, and follows the same commit timing. Opening without edits or undoing all edits does not emit a filter update or reset pagination. Unmounting the filter does not commit it.
+
+`onOpenChange(open)` observes the outer filter panel or menu, after the commit on close. It is a lifecycle notification, not the place to apply the same filter a second time. A nested Combobox popup can open or close without committing the outer panel. The example configures Escape to dismiss the open Combobox list first, then dismiss and apply the filter on the next Escape.
+
+Each opening starts from the current controlled value. An external update while an untouched panel is open is preserved on dismissal. If the user edits the draft, their selection is submitted on close, and the controlled owner decides whether to accept it. Reset external selections in the application when their data source changes.
+
+`defaultValue` describes checked options for the unfiltered state, not an initial row filter. Choosing all defaults is normalized to no filter. When it is nonempty, the last selection cannot be cleared; Reset restores the defaults. The custom panel receives the same enforced selection rules.
+
+### Composing with Combobox
+
+The `DataTable/Custom Filters/Grouped Combobox` story uses the public Combobox parts for searchable, grouped, multiple selection and removable chips. It uses synthetic services and application-owned matching with `manualFiltering`, not a backend request. Choices within a group match any selected value, while different groups must all match. This matching rule belongs to the application.
+
+Combobox owns searching and picking options. DataTable owns the column filter value and commit timing. Pass `value` and `onValueChange` from the panel into a controlled Combobox; do not connect the Combobox's `onOpenChange` to the panel's `close`. Combobox normally clears its selection on Escape when its list is closed. In this composition, cancel that value change and let the event reach the outer panel so Escape applies the draft instead:
+
+```tsx
+<Combobox
+  multiple
+  items={items}
+  value={value}
+  onValueChange={(next, details) => {
+    if (details.reason === 'escape-key') {
+      details.cancel();
+      details.allowPropagation();
+      return;
+    }
+    onValueChange(next);
+  }}
+>
+  {/* Input, chips, groups, and items. */}
+</Combobox>
+```
+
+Existing Combobox `loadItems` can supply remote choices independently of the table's data requests.
+
+For local scalar values, use `filterFn: 'oneOf'`, or supply a TanStack filter function for other row shapes. For server filtering, keep `columnFilters` and `onColumnFiltersChange` controlled with `manualFiltering`, translate the string values into API parameters in the application, and update rows from the response. Committing a changed filter resets pagination to page 1 through the existing callback; draft edits do not.
+
+`DataTableColumnFilter` is now a union requiring either `options` or `render`. Existing option objects work unchanged. A wrapper that previously used `interface Filter extends DataTableColumnFilter` should use `type Filter = DataTableColumnFilter & { ... }` instead. When omitting fields, distribute `Omit` over the union to preserve its mutually exclusive variants.
