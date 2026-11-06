@@ -32,7 +32,7 @@ export function ExpandableRow({
   const messages = useMessages();
   const detailsId = useId();
   const [visited, setVisited] = useState(expanded);
-  // Mount on the first expansion, then preserve detail state while the parent row remains mounted.
+  // Preserve detail state while the parent row remains mounted and eligible to expand.
   if (expanded && !visited) setVisited(true);
   const hasDetails = canExpand && (expanded || visited);
 
@@ -60,10 +60,12 @@ export function ExpandableRow({
       </TableRow>
       {hasDetails && (
         <TableRow id={detailsId} hidden={!expanded} data-expanded-row="">
-          <TableCell colSpan={colSpan} className="bg-foreground/[0.02] leading-[1.5714285714]">
+          {/* Details use a 2% foreground tint and 22px line height at the default 14px font size. */}
+          <TableCell colSpan={colSpan} className="bg-foreground/[0.02] p-4 leading-[1.5714285714]">
             {detailsWidth === undefined ? (
               renderDetails()
             ) : (
+              // The wrapper cancels and reapplies this cell's explicit p-4 padding.
               <div className="sticky start-0 -m-4 overflow-hidden p-4" style={{ width: detailsWidth || undefined }}>
                 {renderDetails()}
               </div>

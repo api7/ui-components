@@ -41,8 +41,11 @@ export interface Messages {
   };
   readonly form: { readonly optional: string; readonly moreInfo: string };
   readonly dataTable: {
+    /** Visually hidden header for the leading expansion column. */
     readonly rowDetails: string;
+    /** Accessible name of a collapsed row's expansion button. */
     readonly expandRow: string;
+    /** Accessible name of an expanded row's collapse button. */
     readonly collapseRow: string;
     readonly empty: string;
     /** Accessible name of the filter button in a column header, with the name of the column. */

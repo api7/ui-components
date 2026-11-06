@@ -103,10 +103,14 @@ describe('DataTable expansion', () => {
     expect(screen.getByRole('button', { name: '收起行' }).elements()).toHaveLength(2);
     await userEvent.click(screen.getByRole('button', { name: '收起行' }).first());
     await expect.element(screen.getByRole('textbox', { name: 'Alpha details' })).toBeVisible();
+    await userEvent.fill(screen.getByRole('textbox', { name: 'Alpha details' }), 'Edited details');
     await expect.element(screen.getByRole('button', { name: '展开行' })).toHaveAttribute('aria-expanded', 'false');
     await screen.rerender(<Example items={data.map((row) => ({ ...row, resources: [] }))} />);
     expect(screen.getByRole('textbox').elements()).toHaveLength(0);
     expect(screen.getByRole('button', { name: /展开行|收起行/ }).elements()).toHaveLength(0);
+    await screen.rerender(<Example />);
+    await expect.element(screen.getByRole('textbox', { name: 'Alpha details' })).toHaveValue('Route A, Route C');
+    await expect.element(screen.getByRole('button', { name: '展开行' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it.each([true, false])(
@@ -152,6 +156,19 @@ describe('DataTable expansion', () => {
       expect(getComputedStyle(detail).backgroundColor).toBe(background);
       expect(getComputedStyle(detail.parentElement!).backgroundColor).toBe('rgba(0, 0, 0, 0)');
       expect(detail.getBoundingClientRect().width).toBeCloseTo(600, 0);
+      expect(getComputedStyle(detail).padding).toBe('16px');
+      expect(parseFloat(getComputedStyle(detail).lineHeight)).toBeCloseTo(22, 1);
+      const container = screen.container.firstElementChild as HTMLElement;
+      for (const [width, nameWidth] of [
+        [348, 100],
+        [720, 224],
+      ]) {
+        container.style.width = `${width}px`;
+        await expect.poll(() => detail.getBoundingClientRect().width).toBeCloseTo(width, 0);
+        await expect.poll(() => control.getBoundingClientRect().width).toBeCloseTo(48, 0);
+        await expect.poll(() => name.getBoundingClientRect().width).toBeCloseTo(nameWidth, 0);
+        await expect.poll(() => getComputedStyle(name).insetInlineStart).toBe('48px');
+      }
     }
   );
 
@@ -191,13 +208,23 @@ describe('DataTable expansion', () => {
       const scroll = screen.container.querySelector<HTMLElement>('[data-slot="table-container"]')!;
       const control = screen.getByRole('button', { name: 'Collapse row' }).element();
       const detail = screen.getByRole('textbox', { name: 'Beta details' }).element();
-      await expect.poll(() => detail.parentElement!.getBoundingClientRect().width).toBe(420);
+      const wrapper = detail.parentElement!;
+      const cell = detail.closest('td')!;
+      await expect.poll(() => wrapper.getBoundingClientRect().width).toBe(420);
+      expect(getComputedStyle(cell).padding).toBe('16px');
+      expect(getComputedStyle(wrapper).padding).toBe('16px');
+      await expect.poll(() => wrapper.getBoundingClientRect().left).toBeCloseTo(scroll.getBoundingClientRect().left, 0);
+      await expect
+        .poll(() => wrapper.getBoundingClientRect().right)
+        .toBeCloseTo(scroll.getBoundingClientRect().right, 0);
       const controlX = control.getBoundingClientRect().x;
       const detailX = detail.getBoundingClientRect().x;
       scroll.scrollLeft = direction === 'ltr' ? scroll.scrollWidth : -scroll.scrollWidth;
       await expect.poll(() => Math.abs(scroll.scrollLeft)).toBeGreaterThan(200);
       await expect.poll(() => control.getBoundingClientRect().x).toBeCloseTo(controlX, 0);
       await expect.poll(() => detail.getBoundingClientRect().x).toBeCloseTo(detailX, 0);
+      expect(wrapper.getBoundingClientRect().left).toBeCloseTo(scroll.getBoundingClientRect().left, 0);
+      expect(wrapper.getBoundingClientRect().right).toBeCloseTo(scroll.getBoundingClientRect().right, 0);
     }
   );
 });

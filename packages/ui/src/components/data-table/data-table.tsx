@@ -340,6 +340,7 @@ function DataTable<TData extends RowData>({
                 style={
                   sized
                     ? {
+                        // Proportions give spare width to data columns and keep the expansion column at 48px.
                         width: expandable ? `${(column.getSize() / table.getTotalSize()) * 100}%` : column.getSize(),
                       }
                     : undefined
