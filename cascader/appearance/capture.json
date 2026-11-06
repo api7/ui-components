@@ -1,0 +1,39 @@
+{
+  "sourceCommit": "4d53927eff9110f87fb425c41ca8cc81cceeb678",
+  "capturedAt": "2026-11-06T06:40:38.111Z",
+  "browser": "Chromium 156.0.8078.4",
+  "deviceScaleFactor": 1,
+  "state": "The same selected path with the popup open and the clear button available.",
+  "captures": [
+    {
+      "file": "appearance-light.png",
+      "story": "components-cascader--clearable",
+      "theme": "light",
+      "viewport": {
+        "width": 820,
+        "height": 400
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 570,
+        "height": 220
+      }
+    },
+    {
+      "file": "appearance-dark.png",
+      "story": "components-cascader--clearable",
+      "theme": "dark",
+      "viewport": {
+        "width": 820,
+        "height": 400
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 570,
+        "height": 220
+      }
+    }
+  ]
+}
