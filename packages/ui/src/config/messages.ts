@@ -1,6 +1,19 @@
 export type Locale = 'en-US' | 'zh-CN';
 
 export interface Messages {
+  readonly cascader?: {
+    readonly placeholder: string;
+    readonly clear: string;
+    readonly search: string;
+    readonly searchHint: string;
+    readonly results: string;
+    readonly branch: string;
+    readonly empty: string;
+    readonly loading: string;
+    readonly error: string;
+    readonly retry: string;
+    readonly level: (args: { level: number; label: string }) => string;
+  };
   readonly code: { readonly copy: string; readonly copied: string; readonly copyError: string };
   readonly breadcrumb?: { readonly label: string };
   readonly button: { readonly loading: string };
@@ -113,6 +126,19 @@ function deepFreeze<T extends object>(value: T): Readonly<T> {
 }
 
 export const enUS: ResolvedMessages = deepFreeze({
+  cascader: {
+    placeholder: 'Choose an option',
+    clear: 'Clear selection',
+    search: 'Search options',
+    searchHint: 'Search includes loaded options only.',
+    results: 'Search results',
+    branch: 'Has child options',
+    empty: 'No options',
+    loading: 'Loading options',
+    error: 'Could not load options.',
+    retry: 'Retry',
+    level: ({ level, label }) => `${label}, level ${level}`,
+  },
   code: { copy: 'Copy code', copied: 'Copied', copyError: 'Copy failed. Try again.' },
   breadcrumb: { label: 'Breadcrumb' },
   button: { loading: 'Loading' },
@@ -197,6 +223,19 @@ export const enUS: ResolvedMessages = deepFreeze({
 });
 
 export const zhCN: ResolvedMessages = deepFreeze({
+  cascader: {
+    placeholder: '请选择',
+    clear: '清除选择',
+    search: '搜索选项',
+    searchHint: '仅搜索已加载的选项。',
+    results: '搜索结果',
+    branch: '有子选项',
+    empty: '暂无选项',
+    loading: '正在加载选项',
+    error: '无法加载选项。',
+    retry: '重试',
+    level: ({ level, label }) => `${label}，第 ${level} 级`,
+  },
   code: { copy: '复制代码', copied: '已复制', copyError: '复制失败，请重试。' },
   breadcrumb: { label: '面包屑导航' },
   button: { loading: '加载中' },

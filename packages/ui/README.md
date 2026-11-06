@@ -227,6 +227,10 @@ Things worth knowing before you build on it:
 
 `Combobox` filters local options or accepts a `loadItems` callback for debounced remote search and paginated loading, including loading states and retry actions. Both modes use the same input, content, and selection parts. See the [Combobox guide](src/components/combobox/README.md) for the loader contract, selection, and changing data sources.
 
+## Cascader
+
+`Cascader` selects a hierarchical path in one popup, with optional intermediate selection, lazy children, loaded-path search, and keyboard navigation. See the [Cascader guide](src/components/cascader/README.md) for options, controlled values, loading, and form integration.
+
 ## Collapsible
 
 `Collapsible` groups a disclosure trigger and its content. Use `defaultOpen` for local state, or `open` and `onOpenChange` to control it. The root also works without a trigger when another control owns its state.
