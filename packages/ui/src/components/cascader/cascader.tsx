@@ -19,7 +19,6 @@ import { CheckIcon, ChevronDownIcon, ChevronRightIcon, XIcon } from 'lucide-reac
 import {
   type ComponentProps,
   type KeyboardEvent,
-  type ReactNode,
   type Ref,
   useEffect,
   useId,
@@ -32,7 +31,7 @@ import {
 export type { CascaderLoadRequest, CascaderLoader, CascaderOption, CascaderValue } from './cascader-data';
 
 export type CascaderProps = Omit<
-  ComponentProps<'button'>,
+  ComponentProps<'input'>,
   'children' | 'value' | 'defaultValue' | 'onChange' | 'type'
 > & {
   /** Keep the array stable. Replacing it invalidates loaded children. */
@@ -56,7 +55,7 @@ export type CascaderProps = Omit<
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** Formats even an unresolved value. By default unresolved segments display their IDs. */
-  displayValue?: (value: readonly CascaderValue[], options: readonly CascaderOption[]) => ReactNode;
+  displayValue?: (value: readonly CascaderValue[], options: readonly CascaderOption[]) => string;
   popupProps?: Omit<PopoverContentProps, 'children'>;
 };
 
@@ -108,7 +107,7 @@ function Cascader(props: CascaderProps) {
           resetValue={() => {
             if (!('value' in props)) setInternalValue(defaultValue ?? null);
           }}
-          controlProps={controlProps as ComponentProps<'button'>}
+          controlProps={controlProps as ComponentProps<'input'>}
         />
       )}
     />
@@ -139,12 +138,12 @@ function CascaderControl({
   ref: externalRef,
   name,
   form,
-  ...buttonProps
+  ...inputProps
 }: Omit<CascaderProps, 'value' | 'defaultValue' | 'onValueChange'> & {
   currentValue: readonly CascaderValue[];
   changeValue: NonNullable<CascaderProps['onValueChange']>;
   resetValue: () => void;
-  controlProps: ComponentProps<'button'>;
+  controlProps: ComponentProps<'input'>;
 }) {
   const messages = useMessages().cascader;
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
@@ -155,15 +154,12 @@ function CascaderControl({
   const listRefs = useRef<Array<HTMLDivElement | null>>([]);
   const columnsRef = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<number | null>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
   const typeahead = useRef({ text: '', time: 0 });
   const id = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const textId = useId();
-  const labelIds = buttonProps['aria-labelledby'] ?? controlProps['aria-labelledby'];
-  const labelledBy = labelIds ? `${labelIds} ${textId}` : undefined;
+  const triggerRef = useRef<HTMLInputElement>(null);
+  const labelledBy = inputProps['aria-labelledby'] ?? controlProps['aria-labelledby'];
   const triggerRefCallback = useMemo(
-    () => (node: HTMLButtonElement | null) => {
+    () => (node: HTMLInputElement | null) => {
       triggerRef.current = node;
       if (!node) return;
       const cleanups = [setRef(controlProps.ref, node), setRef(externalRef, node)];
@@ -388,35 +384,62 @@ function CascaderControl({
     >
       <div className={cn('relative w-full', className)} data-slot="cascader">
         <PopoverPrimitive.Trigger
-          {...controlProps}
-          {...buttonProps}
-          ref={triggerRefCallback}
-          type="button"
+          nativeButton={false}
           role="combobox"
-          name={undefined}
-          form={form}
           disabled={disabled}
           aria-readonly={readOnly || undefined}
-          aria-labelledby={labelledBy ?? controlProps['aria-labelledby']}
+          aria-autocomplete={searchable ? 'list' : 'none'}
+          aria-labelledby={labelledBy}
+          aria-label={inputProps['aria-label'] ?? (labelledBy ? undefined : label)}
           aria-busy={loading || undefined}
-          className={cn(controlSurface, controlFocus, 'flex h-8 items-center gap-2 px-3 text-left')}
+          className={cn(
+            controlSurface,
+            controlFocus,
+            'h-8 truncate ps-3 pe-10 text-start',
+            !searchable && 'cursor-pointer',
+            clearable && currentValue.length > 0 && !disabled && !readOnly && 'pe-16'
+          )}
           data-slot="cascader-trigger"
+          render={
+            <input
+              {...controlProps}
+              {...inputProps}
+              ref={triggerRefCallback}
+              name={undefined}
+              form={form}
+              type="text"
+              readOnly={!searchable || readOnly}
+              autoComplete="off"
+              value={searchable && open ? query : renderedValue}
+              placeholder={searchable && open && currentValue.length ? renderedValue : label}
+              onFocus={(event) => {
+                controlProps.onFocus?.(event);
+                inputProps.onFocus?.(event);
+                if (searchable && !open) event.currentTarget.select();
+              }}
+              onChange={(event) => {
+                if (!open) changeOpen(true);
+                setQuery(event.target.value);
+                setActive({});
+              }}
+            />
+          }
+          onClick={(event) => {
+            event.preventBaseUIHandler();
+            if (!event.defaultPrevented && !open) changeOpen(true);
+          }}
           onKeyDown={(event) => {
-            buttonProps.onKeyDown?.(event);
-            if (!event.defaultPrevented && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+            event.preventBaseUIHandler();
+            if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+            if (['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key) || (!searchable && event.key === ' ')) {
               event.preventDefault();
-              changeOpen(true);
+              if (open) listRefs.current[0]?.focus();
+              else changeOpen(true);
             }
           }}
-        >
-          <span id={textId} className={cn('min-w-0 flex-1 truncate', !currentValue.length && 'text-muted-foreground')}>
-            {currentValue.length ? renderedValue : label}
-          </span>
-          {clearable && currentValue.length > 0 && !disabled && !readOnly && (
-            <span aria-hidden className="size-3 shrink-0" />
-          )}
-          <ChevronDownIcon aria-hidden className="size-5 shrink-0" />
-        </PopoverPrimitive.Trigger>
+          onKeyUp={(event) => event.preventBaseUIHandler()}
+        />
+        <ChevronDownIcon aria-hidden className="pointer-events-none absolute end-3 top-1/2 size-5 -translate-y-1/2" />
         {clearable && currentValue.length > 0 && !disabled && !readOnly && (
           <button
             type="button"
@@ -441,33 +464,13 @@ function CascaderControl({
         )}
       </div>
       <PopoverContent
-        aria-label={buttonProps['aria-label'] ?? label}
-        initialFocus={() => (searchable ? searchRef.current : listRefs.current[0])}
+        aria-label={inputProps['aria-label'] ?? label}
+        initialFocus={() => (searchable ? triggerRef.current : listRefs.current[0])}
         {...popupProps}
         className={cn('w-auto min-w-(--anchor-width) overflow-hidden p-0', popupProps?.className)}
       >
-        {searchable && (
-          <div className="border-b border-border p-2">
-            <input
-              ref={searchRef}
-              type="search"
-              aria-label={messages.search}
-              placeholder={messages.search}
-              value={query}
-              className={cn(controlSurface, controlFocus, 'h-8 px-3')}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setActive({});
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'ArrowDown') {
-                  event.preventDefault();
-                  listRefs.current[0]?.focus();
-                }
-              }}
-            />
-            {loadChildren && <p className="mt-1 text-xs text-muted-foreground">{messages.searchHint}</p>}
-          </div>
+        {searchable && loadChildren && (
+          <p className="border-b border-border p-2 text-xs text-muted-foreground">{messages.searchHint}</p>
         )}
         <span id={`${id}-branch`} className="sr-only">
           {messages.branch}
@@ -518,8 +521,12 @@ function CascaderControl({
                         data-disabled={item.disabled || undefined}
                         data-highlighted={index === itemIndex || undefined}
                         className={cn(listItemClassName, 'min-w-44 hover:bg-accent-hover')}
+                        onMouseDown={(event) => {
+                          if (searchable) event.preventDefault();
+                        }}
                         onClick={() => {
-                          listRefs.current[level]?.focus();
+                          if (searchable) triggerRef.current?.focus();
+                          else listRefs.current[level]?.focus();
                           setActive((prev) => ({ ...prev, [level]: itemIndex }));
                           choose(path, true);
                         }}

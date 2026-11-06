@@ -54,7 +54,7 @@ describe('Cascader', () => {
       .toBe(true);
     await option('New releases').click();
     expect(onValueChange).toHaveBeenLastCalledWith(['books', 0, 'new'], expect.any(Array));
-    await expect.element(trigger()).toHaveTextContent('Books / Fiction / New releases');
+    await expect.element(trigger()).toHaveValue('Books / Fiction / New releases');
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
     await trigger().click();
     await expect.element(option('New releases')).toHaveAttribute('aria-selected', 'true');
@@ -82,18 +82,18 @@ describe('Cascader', () => {
     await option('Books').click();
     await option('History').click();
     expect(change).toHaveBeenCalledOnce();
-    await expect.element(trigger()).toHaveTextContent('Choose an option');
+    await expect.element(trigger()).toHaveValue('');
     await screen.rerender(<Cascader options={options} value={['music', 'new']} />);
-    await expect.element(trigger()).toHaveTextContent('Music / New releases');
+    await expect.element(trigger()).toHaveValue('Music / New releases');
     await screen.rerender(<Cascader options={options} value={null} />);
-    await expect.element(trigger()).toHaveTextContent('Choose an option');
+    await expect.element(trigger()).toHaveValue('');
   });
 
   it('navigates columns with arrows, skips disabled options, and selects with Enter', async () => {
     await render(<Cascader options={options} />);
     (trigger().element() as HTMLElement).focus();
     await userEvent.keyboard('{ArrowDown}{ArrowRight}{End}{Enter}');
-    await expect.element(trigger()).toHaveTextContent('Books / History');
+    await expect.element(trigger()).toHaveValue('Books / History');
     await expect.element(trigger()).toHaveFocus();
   });
 
@@ -113,12 +113,51 @@ describe('Cascader', () => {
     const searchableOptions = [...options, { value: 'lazy', label: 'Unloaded', hasChildren: true }];
     await render(<Cascader options={searchableOptions} loadChildren={load} searchable />);
     await trigger().click();
-    await page.getByRole('searchbox').fill('new');
+    await trigger().fill('new');
     await expect.element(option('Books / Fiction / New releases')).toBeVisible();
     await expect.element(option('Music / New releases')).toBeVisible();
     expect(load).not.toHaveBeenCalled();
     await userEvent.keyboard('{ArrowDown}{End}{Enter}');
-    await expect.element(trigger()).toHaveTextContent('Music / New releases');
+    await expect.element(trigger()).toHaveValue('Music / New releases');
+  });
+
+  it('searches in the original input, preserves spaces, and restores the selection on Escape', async () => {
+    const change = vi.fn();
+    await render(
+      <Cascader options={options} defaultValue={['books', 'history']} searchable clearable onValueChange={change} />
+    );
+    await expect.element(trigger()).toHaveValue('Books / History');
+    await trigger().click();
+    await expect.element(trigger()).toHaveFocus();
+    await expect.element(page.getByRole('searchbox')).not.toBeInTheDocument();
+    await option('Books').click();
+    await expect.element(trigger()).toHaveFocus();
+    await userEvent.keyboard('new releases');
+    await expect.element(trigger()).toHaveValue('new releases');
+    await expect.element(option('Music / New releases')).toBeVisible();
+    await trigger().click();
+    await expect.element(option('Music / New releases')).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(trigger()).toHaveValue('Books / History');
+    expect(change).not.toHaveBeenCalled();
+    await page.getByRole('button', { name: 'Clear selection' }).click();
+    expect(change).toHaveBeenLastCalledWith(null, []);
+    await expect.element(trigger()).toHaveValue('');
+    await expect.element(trigger()).toHaveAttribute('placeholder', 'Choose an option');
+    await expect.element(trigger()).toHaveFocus();
+    await expect.element(page.getByRole('button', { name: 'Clear selection' })).not.toBeInTheDocument();
+  });
+
+  it('starts a new search when typing into a closed selected input', async () => {
+    await render(<Cascader options={options} defaultValue={['books', 'history']} searchable />);
+    (trigger().element() as HTMLInputElement).focus();
+    await userEvent.keyboard('new');
+    await expect.element(trigger()).toHaveValue('new');
+    await expect.element(option('Music / New releases')).toBeVisible();
+    await option('Music / New releases').click();
+    await expect.element(trigger()).toHaveValue('Music / New releases');
+    await expect.element(trigger()).toHaveFocus();
+    await expect.element(page.getByRole('button', { name: 'Clear selection' })).not.toBeInTheDocument();
   });
 
   it('loads children on demand, deduplicates requests, and caches successful branches', async () => {
@@ -145,7 +184,7 @@ describe('Cascader', () => {
     await render(
       <Cascader options={lazyOptions} loadChildren={load} value={['books', 'history']} onValueChange={change} />
     );
-    await expect.element(trigger()).toHaveTextContent('Books / History');
+    await expect.element(trigger()).toHaveValue('Books / History');
     expect(change).not.toHaveBeenCalled();
     await trigger().click();
     await expect.element(option('History')).toHaveAttribute('aria-selected', 'true');
@@ -162,7 +201,7 @@ describe('Cascader', () => {
     await page.getByRole('button', { name: 'Retry' }).click();
     await expect.element(page.getByText('No options')).toBeVisible();
     expect(load).toHaveBeenCalledTimes(2);
-    await expect.element(trigger()).toHaveTextContent('Books');
+    await expect.element(trigger()).toHaveValue('Books');
   });
 
   it('aborts browsing requests on close and ignores results from an obsolete data source', async () => {
@@ -210,11 +249,11 @@ describe('Cascader', () => {
     await screen.rerender(<Cascader options={options} value={['books']} clearable readOnly />);
     await trigger().click();
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
-    await expect.element(trigger()).toHaveTextContent('Books');
+    await expect.element(trigger()).toHaveValue('Books');
   });
 
   it('connects Field labels, descriptions, invalid state and forwarded refs', async () => {
-    const ref = createRef<HTMLButtonElement>();
+    const ref = createRef<HTMLInputElement>();
     await render(
       <Field invalid>
         <FieldLabel>Category</FieldLabel>
@@ -224,7 +263,7 @@ describe('Cascader', () => {
       </Field>
     );
     expect(ref.current).toBe(trigger().element());
-    await expect.element(trigger()).toHaveAccessibleName('Category Choose an option');
+    await expect.element(trigger()).toHaveAccessibleName('Category');
     await expect.element(trigger()).toHaveAccessibleDescription('Pick a category. Required');
     await expect.element(trigger()).toHaveAttribute('aria-invalid', 'true');
     await page.getByText('Category', { exact: true }).click();
@@ -246,7 +285,7 @@ describe('Cascader', () => {
     const form = page.getByRole('form').element() as HTMLFormElement;
     expect(new FormData(form).get('category')).toBe('["music"]');
     await page.getByRole('button', { name: 'Reset' }).click();
-    await expect.element(trigger()).toHaveTextContent('Books');
+    await expect.element(trigger()).toHaveValue('Books');
   });
 
   it('uses locale messages and partial overrides', async () => {
@@ -255,9 +294,10 @@ describe('Cascader', () => {
         <Cascader options={[]} searchable />
       </ConfigProvider>
     );
-    await expect.element(trigger()).toHaveTextContent('请选择');
+    await expect.element(trigger()).toHaveAttribute('placeholder', '请选择');
     await trigger().click();
-    await expect.element(page.getByRole('searchbox', { name: '搜索选项' })).toBeVisible();
+    await expect.element(trigger()).toHaveAccessibleName('请选择');
+    await expect.element(trigger()).toHaveFocus();
     await expect.element(page.getByText('没有分类')).toBeVisible();
   });
 
@@ -272,7 +312,7 @@ describe('Cascader', () => {
     await option('Music').click();
     await userEvent.keyboard('{Escape}');
     await page.getByRole('button', { name: 'Reset' }).click();
-    await expect.element(trigger()).toHaveTextContent('Music');
+    await expect.element(trigger()).toHaveValue('Music');
   });
 
   it('supports controlled open state', async () => {
@@ -305,7 +345,7 @@ describe('Cascader', () => {
         <Cascader options={lazyOptions} value={['books', 'history']} loadChildren={load} />
       </StrictMode>
     );
-    await expect.element(trigger()).toHaveTextContent('Books / History');
+    await expect.element(trigger()).toHaveValue('Books / History');
     expect(load.mock.calls.at(-1)?.[0].path).toEqual(['books']);
   });
 
@@ -324,7 +364,7 @@ describe('Cascader', () => {
     );
     expect(load.mock.calls[0][0].signal.aborted).toBe(true);
     await act(() => old.resolve([{ value: 'new', label: 'Stale' }]));
-    await expect.element(trigger()).toHaveTextContent('Books / Fresh');
+    await expect.element(trigger()).toHaveValue('Books / Fresh');
     await expect.element(option('Stale')).not.toBeInTheDocument();
   });
 
@@ -336,7 +376,7 @@ describe('Cascader', () => {
     );
     await trigger().click();
     await userEvent.keyboard('{ArrowLeft}{End}{Enter}');
-    await expect.element(trigger()).toHaveTextContent('Books / History');
+    await expect.element(trigger()).toHaveValue('Books / History');
   });
 
   it('keeps lazy child caches distinct when sibling branches reuse a child value', async () => {
@@ -353,6 +393,6 @@ describe('Cascader', () => {
     await option('Books').click();
     await option('books child').click();
     expect(load).toHaveBeenCalledTimes(2);
-    await expect.element(trigger()).toHaveTextContent('Books / books child');
+    await expect.element(trigger()).toHaveValue('Books / books child');
   });
 });

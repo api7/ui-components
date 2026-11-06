@@ -10,7 +10,7 @@ import {
 } from '@api7/ui-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 const options: readonly CascaderOption[] = [
   {
@@ -83,6 +83,26 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const SelectedPath: Story = {
+  args: { defaultValue: ['books', 'fiction', 'classics'], clearable: false },
+};
+
+export const Clearable: Story = {
+  args: { defaultValue: ['books', 'fiction', 'classics'] },
+};
+
+export const InlineSearch: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    const input = within(canvasElement).getByRole('combobox');
+    await userEvent.click(input);
+    await userEvent.type(input, 'class');
+    await expect(input).toHaveFocus();
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByRole('option', { name: 'Books / Fiction / Classics' })
+    ).toBeVisible();
+  },
+};
+
 export const SelectPath: Story = {
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
@@ -91,7 +111,7 @@ export const SelectPath: Story = {
     await userEvent.click(await body.findByRole('option', { name: 'Books' }));
     await userEvent.click(await body.findByRole('option', { name: 'Fiction' }));
     await userEvent.click(await body.findByRole('option', { name: 'Classics' }));
-    await expect(canvas.getByRole('combobox')).toHaveTextContent('Books / Fiction / Classics');
+    await expect(canvas.getByRole('combobox')).toHaveValue('Books / Fiction / Classics');
   },
 };
 
@@ -112,9 +132,7 @@ export const AsyncChildren: Story = {
 export const RestoredPath: Story = {
   args: { options: lazyOptions, loadChildren, defaultValue: ['books', 'fiction', 'classics'] },
   play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByRole('combobox', { name: /Books \/ Fiction \/ Classics/ })
-    ).toBeVisible();
+    await waitFor(() => expect(within(canvasElement).getByRole('combobox')).toHaveValue('Books / Fiction / Classics'));
   },
 };
 

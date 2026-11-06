@@ -4,7 +4,6 @@ export interface Messages {
   readonly cascader?: {
     readonly placeholder: string;
     readonly clear: string;
-    readonly search: string;
     readonly searchHint: string;
     readonly results: string;
     readonly branch: string;
@@ -129,7 +128,6 @@ export const enUS: ResolvedMessages = deepFreeze({
   cascader: {
     placeholder: 'Choose an option',
     clear: 'Clear selection',
-    search: 'Search options',
     searchHint: 'Search includes loaded options only.',
     results: 'Search results',
     branch: 'Has child options',
@@ -226,7 +224,6 @@ export const zhCN: ResolvedMessages = deepFreeze({
   cascader: {
     placeholder: '请选择',
     clear: '清除选择',
-    search: '搜索选项',
     searchHint: '仅搜索已加载的选项。',
     results: '搜索结果',
     branch: '有子选项',
