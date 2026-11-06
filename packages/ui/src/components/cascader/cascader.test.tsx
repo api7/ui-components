@@ -308,6 +308,21 @@ describe('Cascader', () => {
     await expect.element(trigger()).toHaveValue('Books');
   });
 
+  it.each([null, undefined, {}])('requires explicit retry after a non-array loader result: %j', async (result) => {
+    const load = vi
+      .fn<CascaderLoader>()
+      .mockResolvedValueOnce(result as unknown as readonly CascaderOption[])
+      .mockResolvedValue([{ value: 'history', label: 'History' }]);
+    await render(<Cascader options={lazyOptions} loadChildren={load} />);
+    await trigger().click();
+    await option('Books').click();
+    await expect.element(page.getByText('Could not load options.')).toBeVisible();
+    expect(load).toHaveBeenCalledOnce();
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect.element(option('History')).toBeVisible();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
   it('aborts browsing requests on close and ignores results from an obsolete data source', async () => {
     const old = deferred();
     const fresh = deferred();

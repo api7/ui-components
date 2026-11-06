@@ -95,6 +95,7 @@ export function useCascaderData(
     update({ status: 'loading' });
     try {
       const items = await loader.current({ path, options: pathOptions, signal: controller.signal });
+      if (!Array.isArray(items)) throw new TypeError('Cascader loadChildren must resolve to an array.');
       if (!controller.signal.aborted) update({ status: 'ready', items });
     } catch {
       if (!controller.signal.aborted) update({ status: 'error' });
