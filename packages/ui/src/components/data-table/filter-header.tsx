@@ -21,8 +21,11 @@ export interface DataTableColumnFilterOption {
 export interface DataTableFilterPanelProps {
   /** Current choices, including uncommitted edits when applyOn is `close`. */
   value: string[];
+  /** Updates the selection, or only the draft when applyOn is `close`. */
   onValueChange: (value: string[]) => void;
+  /** Restores defaultValue or clears the selection, following the same commit timing. */
   reset: () => void;
+  /** Closes the panel and commits a changed draft once when applyOn is `close`. */
   close: () => void;
 }
 
@@ -141,8 +144,8 @@ function FilterHeader<TData extends RowData, TValue>({ column, filter }: FilterH
   return (
     <Menu open={open} onOpenChange={changeOpen}>
       <MenuTrigger render={trigger}>{icon}</MenuTrigger>
-      <MenuContent align="start" className="min-w-48 max-h-80 overflow-y-auto">
-        {filter.options?.map((option) => (
+      <MenuContent align="start" className="min-w-48">
+        {filter.options.map((option) => (
           <MenuCheckboxItem
             key={option.value}
             checked={chosen.includes(option.value)}

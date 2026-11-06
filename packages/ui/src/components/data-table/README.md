@@ -70,7 +70,7 @@ const filter = {
 />;
 ```
 
-The renderer receives `value`, `onValueChange(next)`, `reset()` and `close()`. Render a component inside the callback when the custom controls need hooks. `contentClassName` customizes the panel surface. Its default width is 18rem, with bounded vertical scrolling and a viewport width limit. The built-in menu also has bounded scrolling.
+The renderer receives `value`, `onValueChange(next)`, `reset()` and `close()`. Render a component inside the callback when the custom controls need hooks. `contentClassName` customizes the panel surface. Its default width is 18rem, with bounded vertical scrolling and a viewport width limit. These bounds apply only to custom panels; built-in option menus retain their existing layout.
 
 With `applyOn: 'close'`, selection changes update a draft and the funnel's count while the rows and `columnFilters` stay unchanged. Closing the filter with its trigger, an outside click, Escape, or `close()` commits the draft once. Escape applies the draft, it does not cancel it. Changing the value and calling `close()` in one event commits the new value. `reset()` clears the draft, or restores `defaultValue`, and follows the same commit timing. Opening without edits or undoing all edits does not emit a filter update or reset pagination. Unmounting the filter does not commit it.
 
