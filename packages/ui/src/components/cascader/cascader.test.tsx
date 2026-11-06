@@ -288,6 +288,49 @@ describe('Cascader', () => {
     await expect.element(trigger()).toHaveValue('Books');
   });
 
+  it('preserves Field focus and blur validation alongside consumer handlers', async () => {
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    await render(
+      <>
+        <Field data-testid="field" validationMode="onBlur" validate={() => 'Select a category'}>
+          <FieldLabel>Category</FieldLabel>
+          <Cascader options={options} onFocus={onFocus} onBlur={onBlur} />
+          <FieldError />
+        </Field>
+        <button type="button">Next</button>
+      </>
+    );
+    (trigger().element() as HTMLInputElement).focus();
+    await expect.element(page.getByTestId('field')).toHaveAttribute('data-focused');
+    expect(onFocus).toHaveBeenCalledOnce();
+    await userEvent.tab();
+    expect(onBlur).toHaveBeenCalledOnce();
+    await expect.element(page.getByTestId('field')).not.toHaveAttribute('data-focused');
+    await expect.element(page.getByText('Select a category')).toBeVisible();
+    await expect.element(trigger()).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('resets when the form reset handler also rerenders the parent', async () => {
+    function Example() {
+      const [resets, setResets] = useState(0);
+      return (
+        <form onReset={() => setResets((count) => count + 1)}>
+          <Cascader options={options} defaultValue={['books']} changeOnSelect />
+          <button type="reset">Reset {resets}</button>
+        </form>
+      );
+    }
+    await render(<Example />);
+    await trigger().click();
+    await option('Music').click();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(trigger()).toHaveValue('Music');
+    await page.getByRole('button', { name: 'Reset 0' }).click();
+    await expect.element(page.getByRole('button', { name: 'Reset 1' })).toBeVisible();
+    await expect.element(trigger()).toHaveValue('Books');
+  });
+
   it('uses locale messages and partial overrides', async () => {
     await render(
       <ConfigProvider locale="zh-CN" messages={{ cascader: { empty: '没有分类' } }}>

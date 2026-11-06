@@ -186,13 +186,18 @@ function CascaderControl({
     setActive({});
   }
 
+  const resetRef = useRef(resetValue);
+  useLayoutEffect(() => {
+    resetRef.current = resetValue;
+  }, [resetValue]);
+
   useEffect(() => {
     const element = triggerRef.current?.form;
     let timer: ReturnType<typeof setTimeout>;
     const reset = (event: Event) => {
       // React's delegated reset handler can cancel the native event later in its propagation.
       timer = setTimeout(() => {
-        if (!event.defaultPrevented) resetValue();
+        if (!event.defaultPrevented) resetRef.current();
       }, 0);
     };
     element?.addEventListener('reset', reset);
@@ -200,7 +205,7 @@ function CascaderControl({
       element?.removeEventListener('reset', reset);
       clearTimeout(timer);
     };
-  }, [resetValue, triggerRef]);
+  }, [form, triggerRef]);
 
   // Resolve one missing ancestor at a time, including a selected path before the popup opens.
   useEffect(() => {
@@ -416,6 +421,10 @@ function CascaderControl({
                 controlProps.onFocus?.(event);
                 inputProps.onFocus?.(event);
                 if (searchable && !open) event.currentTarget.select();
+              }}
+              onBlur={(event) => {
+                controlProps.onBlur?.(event);
+                inputProps.onBlur?.(event);
               }}
               onChange={(event) => {
                 if (!open) changeOpen(true);
