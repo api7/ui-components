@@ -1,6 +1,29 @@
 export type Locale = 'en-US' | 'zh-CN';
 
 export interface Messages {
+  /** Cascader text. Omitted keys inherit the locale defaults. */
+  readonly cascader?: {
+    /** Placeholder when no path is selected. */
+    readonly placeholder: string;
+    /** Accessible name of the clear selection button. */
+    readonly clear: string;
+    /** Explains that search includes only supplied and already loaded options. */
+    readonly searchHint: string;
+    /** Accessible name of the search results listbox. */
+    readonly results: string;
+    /** Accessible description of an option that opens another level. */
+    readonly branch: string;
+    /** Empty state for a level or search with no options. */
+    readonly empty: string;
+    /** Status while root options or a branch's children are loading. */
+    readonly loading: string;
+    /** Generic status when loading a branch's children fails. */
+    readonly error: string;
+    /** Label of the button that retries a failed branch request. */
+    readonly retry: string;
+    /** Names a listbox using its one-based level and the parent label, or the root placeholder. */
+    readonly level: (args: { level: number; label: string }) => string;
+  };
   readonly code: { readonly copy: string; readonly copied: string; readonly copyError: string };
   readonly breadcrumb?: { readonly label: string };
   readonly button: { readonly loading: string };
@@ -119,6 +142,18 @@ function deepFreeze<T extends object>(value: T): Readonly<T> {
 }
 
 export const enUS: ResolvedMessages = deepFreeze({
+  cascader: {
+    placeholder: 'Choose an option',
+    clear: 'Clear selection',
+    searchHint: 'Search includes loaded options only.',
+    results: 'Search results',
+    branch: 'Has child options',
+    empty: 'No options',
+    loading: 'Loading options',
+    error: 'Could not load options.',
+    retry: 'Retry',
+    level: ({ level, label }) => `${label}, level ${level}`,
+  },
   code: { copy: 'Copy code', copied: 'Copied', copyError: 'Copy failed. Try again.' },
   breadcrumb: { label: 'Breadcrumb' },
   button: { loading: 'Loading' },
@@ -206,6 +241,18 @@ export const enUS: ResolvedMessages = deepFreeze({
 });
 
 export const zhCN: ResolvedMessages = deepFreeze({
+  cascader: {
+    placeholder: '请选择',
+    clear: '清除选择',
+    searchHint: '仅搜索已加载的选项。',
+    results: '搜索结果',
+    branch: '有子选项',
+    empty: '暂无选项',
+    loading: '正在加载选项',
+    error: '无法加载选项。',
+    retry: '重试',
+    level: ({ level, label }) => `${label}，第 ${level} 级`,
+  },
   code: { copy: '复制代码', copied: '已复制', copyError: '复制失败，请重试。' },
   breadcrumb: { label: '面包屑导航' },
   button: { loading: '加载中' },
