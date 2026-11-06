@@ -37,6 +37,110 @@ function deferred() {
 }
 
 describe('Cascader', () => {
+  it('preserves expanded columns when equivalent options are recreated', async () => {
+    const screen = await render(<Cascader options={options} />);
+    await trigger().click();
+    await option('Books').click();
+    await option('Fiction').click();
+    await screen.rerender(<Cascader options={structuredClone(options)} />);
+    await expect.element(option('New releases')).toBeVisible();
+  });
+
+  it('preserves pending requests and cached children when equivalent options are recreated', async () => {
+    const pending = deferred();
+    const load = vi.fn<CascaderLoader>().mockReturnValue(pending.promise);
+    const screen = await render(<Cascader options={lazyOptions} loadChildren={load} />);
+    await trigger().click();
+    await option('Books').click();
+    await screen.rerender(<Cascader options={structuredClone(lazyOptions)} loadChildren={load} />);
+    expect(load.mock.calls[0][0].signal.aborted).toBe(false);
+    await act(() => pending.resolve([{ value: 'history', label: 'History' }]));
+    await expect.element(option('History')).toBeVisible();
+    await screen.rerender(<Cascader options={structuredClone(lazyOptions)} loadChildren={load} />);
+    await option('Music').click();
+    await option('Books').click();
+    await expect.element(option('History')).toBeVisible();
+    expect(load.mock.calls.filter(([request]) => request.path[0] === 'books')).toHaveLength(1);
+  });
+
+  it('invalidates lazy children when root option contents change', async () => {
+    const load = vi.fn<CascaderLoader>().mockResolvedValue([{ value: 'history', label: 'History' }]);
+    const screen = await render(<Cascader options={lazyOptions} loadChildren={load} />);
+    await trigger().click();
+    await option('Books').click();
+    await expect.element(option('History')).toBeVisible();
+    await screen.rerender(<Cascader options={[{ ...lazyOptions[0], label: 'Updated books' }]} loadChildren={load} />);
+    await expect.element(option('History')).not.toBeInTheDocument();
+    await option('Updated books').click();
+    await expect.element(option('History')).toBeVisible();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('restores selection and clears search when the parent closes and reopens the popup', async () => {
+    const props = { options, defaultValue: ['books', 'history'], searchable: true };
+    const screen = await render(<Cascader {...props} open />);
+    await option('Music').click();
+    await expect.element(option('New releases')).toBeVisible();
+    await trigger().fill('releases');
+    await screen.rerender(<Cascader {...props} open={false} />);
+    await expect.element(trigger()).toHaveValue('Books / History');
+    await screen.rerender(<Cascader {...props} open />);
+    await expect.element(trigger()).toHaveValue('');
+    await expect.element(option('History')).toHaveAttribute('aria-selected', 'true');
+    await expect.element(option('New releases')).not.toBeInTheDocument();
+  });
+
+  it('keeps an empty lazy branch unselectable unless intermediate selection is enabled', async () => {
+    const load = vi.fn<CascaderLoader>().mockResolvedValue([]);
+    const change = vi.fn();
+    const props = { options: lazyOptions, loadChildren: load, onValueChange: change };
+    const screen = await render(<Cascader {...props} />);
+    await trigger().click();
+    await option('Books').click();
+    await expect.element(page.getByText('No options')).toBeVisible();
+    await option('Books').click();
+    expect(change).not.toHaveBeenCalled();
+    expect(load).toHaveBeenCalledOnce();
+    await screen.rerender(<Cascader {...props} changeOnSelect />);
+    await option('Books').click();
+    expect(change).toHaveBeenLastCalledWith(['books'], [lazyOptions[0]]);
+  });
+
+  it('formats unresolved and resolved paths without changing their submitted value', async () => {
+    const displayValue = vi.fn((path, resolved) => resolved.at(-1)?.label ?? path.join(':'));
+    const screen = await render(
+      <form aria-label="Example">
+        <Cascader options={[]} value={['books', 'history']} displayValue={displayValue} name="category" />
+      </form>
+    );
+    await expect.element(trigger()).toHaveValue('books:history');
+    expect(displayValue).toHaveBeenLastCalledWith(['books', 'history'], []);
+    await screen.rerender(
+      <form aria-label="Example">
+        <Cascader options={options} value={['books', 'history']} displayValue={displayValue} name="category" />
+      </form>
+    );
+    await expect.element(trigger()).toHaveValue('History');
+    expect(displayValue).toHaveBeenLastCalledWith(['books', 'history'], [options[0], options[0].children![1]]);
+    expect(new FormData(page.getByRole('form').element() as HTMLFormElement).get('category')).toBe(
+      '["books","history"]'
+    );
+  });
+
+  it('shows root loading separately from empty options and restores options after loading', async () => {
+    const load = vi.fn<CascaderLoader>().mockResolvedValue([]);
+    const screen = await render(<Cascader options={lazyOptions} loading loadChildren={load} />);
+    await trigger().click();
+    await expect.element(trigger()).toHaveAttribute('aria-busy', 'true');
+    await expect.element(page.getByRole('status')).toHaveTextContent('Loading options');
+    await expect.element(option('Books')).not.toBeInTheDocument();
+    await expect.element(page.getByText('No options')).not.toBeInTheDocument();
+    expect(load).not.toHaveBeenCalled();
+    await screen.rerender(<Cascader options={lazyOptions} loadChildren={load} />);
+    await expect.element(option('Books')).toBeVisible();
+    await expect.element(trigger()).not.toHaveAttribute('aria-busy');
+  });
+
   it('selects a full path with numeric values and restores its columns on reopening', async () => {
     const onValueChange = vi.fn();
     await render(<Cascader options={options} onValueChange={onValueChange} clearable />);
@@ -232,6 +336,7 @@ describe('Cascader', () => {
     expect(load.mock.calls[0][0].signal.aborted).toBe(true);
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
     await screen.rerender(<Cascader options={lazyOptions} loadChildren={load} />);
+    await option('Books').click();
     await expect.poll(() => load.mock.calls.length).toBe(2);
     await screen.unmount();
     expect(load.mock.calls[1][0].signal.aborted).toBe(true);

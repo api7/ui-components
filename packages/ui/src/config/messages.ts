@@ -1,16 +1,27 @@
 export type Locale = 'en-US' | 'zh-CN';
 
 export interface Messages {
+  /** Cascader text. Omitted keys inherit the locale defaults. */
   readonly cascader?: {
+    /** Placeholder when no path is selected. */
     readonly placeholder: string;
+    /** Accessible name of the clear selection button. */
     readonly clear: string;
+    /** Explains that search includes only supplied and already loaded options. */
     readonly searchHint: string;
+    /** Accessible name of the search results listbox. */
     readonly results: string;
+    /** Accessible description of an option that opens another level. */
     readonly branch: string;
+    /** Empty state for a level or search with no options. */
     readonly empty: string;
+    /** Status while root options or a branch's children are loading. */
     readonly loading: string;
+    /** Generic status when loading a branch's children fails. */
     readonly error: string;
+    /** Label of the button that retries a failed branch request. */
     readonly retry: string;
+    /** Names a listbox using its one-based level and the parent label, or the root placeholder. */
     readonly level: (args: { level: number; label: string }) => string;
   };
   readonly code: { readonly copy: string; readonly copied: string; readonly copyError: string };

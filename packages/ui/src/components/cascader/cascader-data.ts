@@ -1,25 +1,35 @@
 'use client';
 
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+/** One segment of a selected path. */
 export type CascaderValue = string | number;
 
+/** One node in the hierarchy. */
 export interface CascaderOption {
   /** Values must be unique among siblings, but may repeat under different parents. */
   value: CascaderValue;
+  /** Display label, also used for local search and keyboard typeahead. */
   label: string;
+  /** Prevents selecting this option or any of its descendants. */
   disabled?: boolean;
+  /** Immediate children. Undefined allows lazy loading, while an empty array is already loaded. */
   children?: readonly CascaderOption[];
-  /** Marks an unloaded branch. Omit children until they are available. */
+  /** Marks a branch, even when loading returns no children. Omit children until they are available. */
   hasChildren?: boolean;
 }
 
+/** Context for loading the immediate children of a branch. */
 export interface CascaderLoadRequest {
+  /** Complete parent path from the root to the expanded or unresolved branch. */
   path: readonly CascaderValue[];
+  /** Option objects corresponding to the parent path. */
   options: readonly CascaderOption[];
+  /** Aborted when the request becomes obsolete or the component unmounts. */
   signal: AbortSignal;
 }
 
+/** Returns immediate children. Rejections show a generic error and an explicit retry action. */
 export type CascaderLoader = (request: CascaderLoadRequest) => Promise<readonly CascaderOption[]>;
 
 type Entry = { status: 'loading' | 'error' } | { status: 'ready'; items: readonly CascaderOption[] };
@@ -33,16 +43,20 @@ export function useCascaderData(
   resetKey: unknown,
   enabled: boolean
 ) {
-  const [cache, setCache] = useState({ options, resetKey, enabled, entries: new Map<string, Entry>() });
+  const optionsKey = useMemo(
+    () => JSON.stringify(options, ['value', 'label', 'disabled', 'children', 'hasChildren']),
+    [options]
+  );
+  const [cache, setCache] = useState({ optionsKey, resetKey, enabled, entries: new Map<string, Entry>() });
   const requests = useRef(new Map<string, AbortController>());
   const loader = useRef(loadChildren);
-  const source = useRef({ options, resetKey, enabled });
+  const source = useRef({ optionsKey, resetKey, enabled });
   const entries =
-    cache.options === options && Object.is(cache.resetKey, resetKey) ? cache.entries : new Map<string, Entry>();
+    cache.optionsKey === optionsKey && Object.is(cache.resetKey, resetKey) ? cache.entries : new Map<string, Entry>();
 
-  if (cache.options !== options || !Object.is(cache.resetKey, resetKey) || cache.enabled !== enabled) {
+  if (cache.optionsKey !== optionsKey || !Object.is(cache.resetKey, resetKey) || cache.enabled !== enabled) {
     setCache({
-      options,
+      optionsKey,
       resetKey,
       enabled,
       entries: new Map([...entries].filter(([, entry]) => entry.status !== 'loading')),
@@ -54,16 +68,16 @@ export function useCascaderData(
   }, [loadChildren]);
 
   useLayoutEffect(() => {
-    source.current = { options, resetKey, enabled };
+    source.current = { optionsKey, resetKey, enabled };
     const pending = requests.current;
     return () => {
       for (const controller of pending.values()) controller.abort();
       pending.clear();
     };
-  }, [options, resetKey, enabled]);
+  }, [optionsKey, resetKey, enabled]);
 
   const load = useCallback(async (pathOptions: readonly CascaderOption[]) => {
-    const { options: root, resetKey: key, enabled: active } = source.current;
+    const { optionsKey: root, resetKey: key, enabled: active } = source.current;
     if (!active || !loader.current) return;
     const path = pathOptions.map((item) => item.value);
     const id = pathKey(path);
@@ -72,10 +86,10 @@ export function useCascaderData(
     requests.current.set(id, controller);
     const update = (entry: Entry) => {
       setCache((prev) => ({
-        options: root,
+        optionsKey: root,
         resetKey: key,
         enabled: active,
-        entries: new Map(prev.options === root && Object.is(prev.resetKey, key) ? prev.entries : []).set(id, entry),
+        entries: new Map(prev.optionsKey === root && Object.is(prev.resetKey, key) ? prev.entries : []).set(id, entry),
       }));
     };
     update({ status: 'loading' });
@@ -109,5 +123,5 @@ export function useCascaderData(
     return result;
   };
 
-  return { entries, children, resolve, load };
+  return { optionsKey, entries, children, resolve, load };
 }

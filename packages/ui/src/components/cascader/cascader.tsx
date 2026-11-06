@@ -13,8 +13,8 @@ import { useMessages } from '@/config/config-provider';
 import { cn } from '@/lib/cn';
 import { controlFocus, controlSurface } from '@/lib/control';
 import { listItemClassName } from '@/lib/popup';
-import { Field as FieldPrimitive } from '@base-ui/react/field';
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
+import { Select as SelectPrimitive } from '@base-ui/react/select';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, XIcon } from 'lucide-react';
 import {
   type ComponentProps,
@@ -34,28 +34,39 @@ export type CascaderProps = Omit<
   ComponentProps<'input'>,
   'children' | 'value' | 'defaultValue' | 'onChange' | 'type'
 > & {
-  /** Keep the array stable. Replacing it invalidates loaded children. */
+  /** Root options. Changing their contents invalidates loaded children and restores the selected path. */
   options: readonly CascaderOption[];
-  /** Passing the value key, including undefined, makes selection controlled. */
+  /** Selected path. Passing the value key, including undefined, makes selection controlled. */
   value?: readonly CascaderValue[] | null;
+  /** Initial uncontrolled path, also restored on a native form reset. */
   defaultValue?: readonly CascaderValue[];
+  /** Receives the path and its option objects on every selection, including reselection. Clearing supplies null and []. */
   onValueChange?: (value: CascaderValue[] | null, options: readonly CascaderOption[]) => void;
   /** Allows selecting a branch while keeping its children open. */
   changeOnSelect?: boolean;
+  /** Loads immediate children on expansion or while resolving a selected path. */
   loadChildren?: CascaderLoader;
   /** Invalidates loaded children. The caller owns clearing an obsolete selected value. */
   resetKey?: unknown;
   /** Filters supplied and already loaded paths, without fetching unknown descendants. */
   searchable?: boolean;
+  /** Shows the root loading state and temporarily hides root options. */
   loading?: boolean;
+  /** Shows a clear button when a value is selected and the control is editable. */
   clearable?: boolean;
+  /** Preserves the value while preventing opening, editing, and clearing. */
   readOnly?: boolean;
+  /** Text shown without a selection. Defaults to the configured locale message. */
   placeholder?: string;
+  /** Controlled popup visibility. Disabled and read-only controls remain closed. */
   open?: boolean;
+  /** Initial uncontrolled popup visibility. */
   defaultOpen?: boolean;
+  /** Called when an interaction requests opening or closing, with the requested visibility. */
   onOpenChange?: (open: boolean) => void;
-  /** Formats even an unresolved value. By default unresolved segments display their IDs. */
+  /** Formats the complete path and its resolved option prefix, including empty or unresolved paths. */
   displayValue?: (value: readonly CascaderValue[], options: readonly CascaderOption[]) => string;
+  /** Customizes the popup's placement, styling, focus behavior, and accessible attributes. */
   popupProps?: Omit<PopoverContentProps, 'children'>;
 };
 
@@ -93,24 +104,44 @@ function Cascader(props: CascaderProps) {
     onValueChange?.(value, options);
   };
   return (
-    <FieldPrimitive.Control
+    // Select owns form registration and validation of the path independently of the displayed search text.
+    <SelectPrimitive.Root
       id={props.id}
       name={props.name}
+      form={props.form}
       disabled={props.disabled}
+      readOnly={props.readOnly}
+      required={props.required}
       value={currentValue.length ? JSON.stringify(currentValue) : ''}
-      render={(controlProps, state) => (
-        <CascaderControl
-          {...controlOptions}
-          disabled={props.disabled || state.disabled}
-          currentValue={currentValue}
-          changeValue={changeValue}
-          resetValue={() => {
-            if (!('value' in props)) setInternalValue(defaultValue ?? null);
-          }}
-          controlProps={controlProps as ComponentProps<'input'>}
-        />
-      )}
-    />
+      open={false}
+      onOpenChange={(_, details) => details.cancel()}
+    >
+      <SelectPrimitive.Trigger
+        nativeButton={false}
+        render={(controlProps, state) => (
+          <CascaderControl
+            {...controlOptions}
+            disabled={props.disabled || state.disabled}
+            currentValue={currentValue}
+            changeValue={changeValue}
+            resetValue={() => {
+              if (!('value' in props)) setInternalValue(defaultValue ?? null);
+            }}
+            // Only field integration reaches the input. The Popover owns popup and keyboard interactions.
+            controlProps={{
+              id: controlProps.id,
+              ref: controlProps.ref as Ref<HTMLInputElement>,
+              'aria-labelledby': controlProps['aria-labelledby'],
+              'aria-describedby': controlProps['aria-describedby'],
+              'aria-invalid': controlProps['aria-invalid'],
+              'aria-required': controlProps['aria-required'],
+              onFocus: controlProps.onFocus,
+              onBlur: controlProps.onBlur,
+            }}
+          />
+        )}
+      />
+    </SelectPrimitive.Root>
   );
 }
 
@@ -136,7 +167,6 @@ function CascaderControl({
   popupProps,
   className,
   ref: externalRef,
-  name,
   form,
   ...inputProps
 }: Omit<CascaderProps, 'value' | 'defaultValue' | 'onValueChange'> & {
@@ -179,11 +209,18 @@ function CascaderControl({
   const selectedOptions = data.resolve(currentValue);
   const selectedKey = pathKey(currentValue);
 
-  const [previous, setPrevious] = useState({ selectedKey, options, resetKey });
-  if (previous.selectedKey !== selectedKey || previous.options !== options || !Object.is(previous.resetKey, resetKey)) {
-    setPrevious({ selectedKey, options, resetKey });
+  const optionsKey = data.optionsKey;
+  const [previous, setPrevious] = useState({ selectedKey, optionsKey, resetKey, open });
+  if (
+    previous.selectedKey !== selectedKey ||
+    previous.optionsKey !== optionsKey ||
+    !Object.is(previous.resetKey, resetKey) ||
+    previous.open !== open
+  ) {
+    setPrevious({ selectedKey, optionsKey, resetKey, open });
     setExpanded(currentValue);
     setActive({});
+    if (previous.open !== open && !open) setQuery('');
   }
 
   const resetRef = useRef(resetValue);
@@ -225,11 +262,6 @@ function CascaderControl({
   const changeOpen = (next: boolean) => {
     if (next && (disabled || readOnly)) return;
     if (controlledOpen === undefined) setInternalOpen(next);
-    if (next) {
-      setExpanded(currentValue);
-      setActive({});
-    }
-    setQuery('');
     onOpenChange?.(next);
   };
 
@@ -411,6 +443,7 @@ function CascaderControl({
               {...inputProps}
               ref={triggerRefCallback}
               name={undefined}
+              required={false}
               form={form}
               type="text"
               readOnly={!searchable || readOnly}
@@ -461,15 +494,6 @@ function CascaderControl({
           >
             <XIcon aria-hidden className="size-3" />
           </button>
-        )}
-        {name && (
-          <input
-            type="hidden"
-            name={name}
-            form={form}
-            value={currentValue.length ? JSON.stringify(currentValue) : ''}
-            disabled={disabled}
-          />
         )}
       </div>
       <PopoverContent
