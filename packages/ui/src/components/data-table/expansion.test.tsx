@@ -90,7 +90,7 @@ describe('DataTable expansion', () => {
     await expect.element(screen.getByRole('textbox', { name: 'Beta details' })).toBeVisible();
   });
 
-  it('supports all expanded state, rechecks eligibility and localizes controls', async () => {
+  it('supports controlled all expanded state, rechecks eligibility and localizes controls', async () => {
     function Example({ items = data }: { items?: Item[] }) {
       const [expanded, setExpanded] = useState<ExpandedState>(true);
       return (
@@ -112,6 +112,29 @@ describe('DataTable expansion', () => {
     await expect.element(screen.getByRole('textbox', { name: 'Alpha details' })).toHaveValue('Route A, Route C');
     await expect.element(screen.getByRole('button', { name: '展开行' })).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it.each([true, { a: true, b: true }] as const)(
+    'retains uncontrolled expansion through eligibility changes with defaultExpanded %j',
+    async (defaultExpanded) => {
+      const initial = { ...props, defaultExpanded };
+      const screen = await render(<DataTable {...initial} />);
+      expect(screen.getByRole('button', { name: 'Collapse row' }).elements()).toHaveLength(2);
+      await userEvent.click(screen.getByRole('button', { name: 'Collapse row' }).first());
+      await expect
+        .element(screen.getByRole('button', { name: 'Expand row' }))
+        .toHaveAttribute('aria-expanded', 'false');
+      await screen.rerender(<DataTable {...initial} data={data.map((row) => ({ ...row, resources: [] }))} />);
+      expect(screen.getByRole('button', { name: /Expand row|Collapse row/ }).elements()).toHaveLength(0);
+      await screen.rerender(<DataTable {...initial} />);
+      await expect
+        .element(screen.getByRole('button', { name: 'Expand row' }))
+        .toHaveAttribute('aria-expanded', 'false');
+      await expect.element(screen.getByRole('textbox', { name: 'Beta details' })).not.toBeInTheDocument();
+      await expect.element(screen.getByRole('textbox', { name: 'Alpha details' })).toBeVisible();
+      await userEvent.click(screen.getByRole('button', { name: 'Expand row' }));
+      await expect.element(screen.getByRole('textbox', { name: 'Beta details' })).toBeVisible();
+    }
+  );
 
   it.each([true, false])(
     'keeps grouped headers, skeletons and empty rows aligned when showHeader is %s',

@@ -118,8 +118,11 @@ export interface DataTableProps<TData extends RowData> {
   renderExpandedRow?: (row: TData) => ReactNode;
   /** Defaults to true when renderExpandedRow is supplied. Ineligible rows have no expansion button. */
   getRowCanExpand?: (row: TData) => boolean;
+  /** Controlled expansion by row ID, or true for all eligible rows. */
   expanded?: ExpandedState;
+  /** Initial expansion when expanded is uncontrolled. Later eligibility changes do not reset it. */
   defaultExpanded?: ExpandedState;
+  /** Receives the proposed expansion state when a row is toggled. */
   onExpandedChange?: (expanded: ExpandedState) => void;
   /** Logical edges: `end` pins Actions to the right in an LTR layout. */
   columnPinning?: ColumnPinningState;
