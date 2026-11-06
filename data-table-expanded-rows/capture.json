@@ -1,0 +1,54 @@
+{
+  "sourceCommit": "4ff8ad25fc6f4153b4143adcae620de1c5e1cf53",
+  "capturedAt": "2026-11-06T02:04:57.067Z",
+  "browser": "Chromium 156.0.8078.4",
+  "viewport": {
+    "width": 1200,
+    "height": 850
+  },
+  "deviceScaleFactor": 1,
+  "story": "composites-datatable--expandable-rows",
+  "data": "Synthetic configuration report data from the public Storybook example.",
+  "method": "Unedited Playwright element screenshots of the running Storybook.",
+  "measurements": [
+    {
+      "theme": "light",
+      "columns": [
+        48,
+        97.984375,
+        540,
+        169.984375,
+        120.03125
+      ],
+      "rows": [
+        57.5,
+        93,
+        82,
+        63,
+        57.5
+      ],
+      "detailBackground": "oklab(0.293127 0.0000133663 0.00000587106 / 0.02)",
+      "buttonWidth": 16
+    },
+    {
+      "theme": "dark",
+      "columns": [
+        48,
+        97.984375,
+        540,
+        169.984375,
+        120.03125
+      ],
+      "rows": [
+        57.5,
+        93,
+        82,
+        63,
+        57.5
+      ],
+      "detailBackground": "oklab(0.976133 0.0000446737 0.0000195503 / 0.02)",
+      "buttonWidth": 16
+    }
+  ],
+  "errors": []
+}
