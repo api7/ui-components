@@ -1,0 +1,120 @@
+{
+  "sourceCommit": "4d53927eff9110f87fb425c41ca8cc81cceeb678",
+  "capturedAt": "2026-11-06T04:58:52.257Z",
+  "browser": "Chromium 156.0.8078.4",
+  "deviceScaleFactor": 1,
+  "captures": [
+    {
+      "file": "selected-no-clear.png",
+      "state": "A selected path with clearable disabled.",
+      "story": "components-cascader--selected-path",
+      "theme": "light",
+      "viewport": {
+        "width": 820,
+        "height": 400
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 370,
+        "height": 120
+      }
+    },
+    {
+      "file": "selected-clearable.png",
+      "state": "A selected path with the clear button available.",
+      "story": "components-cascader--clearable",
+      "theme": "light",
+      "viewport": {
+        "width": 820,
+        "height": 400
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 370,
+        "height": 120
+      }
+    },
+    {
+      "file": "cleared.png",
+      "state": "The empty state after clicking the clear button.",
+      "story": "components-cascader--clearable",
+      "theme": "light",
+      "viewport": {
+        "width": 820,
+        "height": 400
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 370,
+        "height": 120
+      }
+    },
+    {
+      "file": "inline-search.png",
+      "state": "Search typed directly in the original input.",
+      "story": "components-cascader--clearable",
+      "theme": "light",
+      "viewport": {
+        "width": 820,
+        "height": 400
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 370,
+        "height": 180
+      }
+    },
+    {
+      "file": "selected-expanded.png",
+      "state": "The selected path restored when the popup is reopened.",
+      "story": "components-cascader--clearable",
+      "theme": "light",
+      "viewport": {
+        "width": 820,
+        "height": 400
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 570,
+        "height": 220
+      }
+    },
+    {
+      "file": "inline-search-dark.png",
+      "state": "Inline search in the dark theme.",
+      "story": "components-cascader--playground",
+      "theme": "dark",
+      "viewport": {
+        "width": 820,
+        "height": 400
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 370,
+        "height": 180
+      }
+    },
+    {
+      "file": "narrow.png",
+      "state": "Newly opened levels scroll into view at a 375px viewport.",
+      "story": "components-cascader--playground",
+      "theme": "light",
+      "viewport": {
+        "width": 375,
+        "height": 550
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 375,
+        "height": 245
+      }
+    }
+  ]
+}
