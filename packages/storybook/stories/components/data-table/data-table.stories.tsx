@@ -1,4 +1,4 @@
-import { Button, Input } from '@api7/ui-components';
+import { Badge, Button, Input } from '@api7/ui-components';
 import {
   DataTable,
   DataTableRowActions,
@@ -328,5 +328,120 @@ export const RepeatedHeaders: Story = {
     }
     await expect(within(second.querySelector('thead')!).queryAllByRole('button')).toHaveLength(0);
     await expect(within(second).getByRole('cell', { name: 'users-primary' })).toBeVisible();
+  },
+};
+
+interface CompatibilityIssue {
+  id: string;
+  level: 'error' | 'warning';
+  message: string;
+  resources: { type: string; name: string; href?: string }[];
+}
+
+const compatibilityIssues: CompatibilityIssue[] = [
+  {
+    id: 'plugin',
+    level: 'error',
+    message: 'Plugin "ip-restriction" is unavailable in the route schema.',
+    resources: [
+      { type: 'route', name: 'checkout-route', href: '#checkout-route' },
+      { type: 'service', name: 'payments-service', href: '#payments-service' },
+    ],
+  },
+  {
+    id: 'field',
+    level: 'warning',
+    message: 'Plugin "proxy-rewrite" has an invalid configuration: Unrecognized configuration field.',
+    resources: [{ type: 'route', name: 'catalog-route', href: '#catalog-route' }],
+  },
+  {
+    id: 'runtime',
+    level: 'error',
+    message: 'The resource is invalid: The instance configuration is invalid.',
+    resources: [],
+  },
+];
+
+const compatibilityColumns: DataTableColumnDef<CompatibilityIssue>[] = [
+  {
+    accessorKey: 'level',
+    header: 'Level',
+    size: 98,
+    enableSorting: false,
+    cell: ({ row }) => (
+      <Badge color={row.original.level === 'error' ? 'red' : 'yellow'} className="rounded-sm px-1 uppercase">
+        {row.original.level}
+      </Badge>
+    ),
+  },
+  { accessorKey: 'message', header: 'Issue', size: 540, enableSorting: false },
+  {
+    id: 'resources',
+    header: 'Affected Resources',
+    size: 170,
+    cell: ({ row }) =>
+      `${row.original.resources.length} ${row.original.resources.length === 1 ? 'resource' : 'resources'}`,
+  },
+  { id: 'actions', header: 'Actions', size: 120 },
+];
+
+function CompatibilityDetails({ issue }: { issue: CompatibilityIssue }) {
+  return (
+    <div className="flex flex-col gap-2 py-1">
+      {issue.resources.map((resource) => (
+        <div key={`${resource.type}:${resource.name}`} className="flex items-start gap-3">
+          <span className="basis-[120px] shrink-0 grow-0 text-muted-foreground">{resource.type}</span>
+          <a
+            href={resource.href}
+            target="_blank"
+            rel="noreferrer"
+            className="break-all text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {resource.name}
+          </a>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Synthetic report data demonstrates the detail row layout and resource links. */
+export const ExpandableRows: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'A configuration report with synthetic data. Each plus button expands the affected resource list; the issue without resources has no button. Several rows can stay open together. Resource labels and links belong to the caller.',
+      },
+    },
+  },
+  render: () => (
+    <div className="w-[976px] max-w-full">
+      <DataTable
+        columns={compatibilityColumns}
+        data={compatibilityIssues}
+        getRowId={(issue) => issue.id}
+        renderExpandedRow={(issue) => <CompatibilityDetails issue={issue} />}
+        getRowCanExpand={(issue) => issue.resources.length > 0}
+        hidePagination
+      />
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const canvas = within(canvasElement);
+    const first = canvas.getByRole('row', { name: /ip-restriction/ });
+    const second = canvas.getByRole('row', { name: /proxy-rewrite/ });
+    const empty = canvas.getByRole('row', { name: /instance configuration is invalid/ });
+    await expect(within(empty).queryByRole('button')).not.toBeInTheDocument();
+    await userEvent.click(within(first).getByRole('button', { name: 'Expand row' }));
+    await expect(canvas.getByRole('link', { name: 'checkout-route' })).toBeVisible();
+    await expect(canvas.getByRole('link', { name: 'checkout-route' })).toHaveAttribute('target', '_blank');
+    await userEvent.click(within(second).getByRole('button', { name: 'Expand row' }));
+    await expect(canvas.getAllByRole('button', { name: 'Collapse row' })).toHaveLength(2);
+    await userEvent.click(within(first).getByRole('button', { name: 'Collapse row' }));
+    await expect(canvas.queryByRole('link', { name: 'checkout-route' })).not.toBeInTheDocument();
+    await expect(canvas.getByRole('link', { name: 'catalog-route' })).toBeVisible();
+    await userEvent.click(within(first).getByRole('button', { name: 'Expand row' }));
   },
 };
