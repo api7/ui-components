@@ -41,10 +41,10 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 ## Gotchas
 
 - Storybook consumes `packages/ui/dist`. Build the library before running Storybook tests, or you test stale output.
-- All Storybook tests in one Chromium process need more than 4 GB. On a limited machine run `vitest run --project storybook-light --maxWorkers=1 --shard=N/6` and the same for `storybook-dark`, for N from 1 to 6.
+- All Storybook tests in one Chromium process need more than 4 GB. On a limited machine run `pnpm --filter @api7/ui-components-storybook exec vitest run --project storybook-light --maxWorkers=1 --shard=N/6` and the same for `storybook-dark`, for N from 1 to 6. The `vitest` binary belongs to the storybook package, so a bare `vitest` is not on the PATH.
 - Visual regression baselines (`packages/storybook/visual/__baselines__`) are made only by the `Update visual baselines` workflow on the CI runner. Never generate or commit them from a workstation, and see the [Storybook README](packages/storybook/README.md#visual-regression).
 - `axe-core` is pinned in `pnpm-workspace.yaml` so the story accessibility checks run against one version, and Renovate raises it in its own pull request. A newer axe can add rules that report real problems in components. Fix them in the component, never by holding the version back or skipping the rule in a story.
-- `changeset init` is interactive and hangs without a TTY. Write `.changeset/*.md` by hand when needed.
+- `pnpm changeset` (the add command) and `changeset init` are interactive and hang without a TTY. Write `.changeset/*.md` by hand when needed.
 - The first Vite run after a lockfile change re-optimizes dependencies and can stall a browser test run once. Run it again.
 - The CI run of the Version Packages pull request waits for a manual approval on the pull request page, because the pull request is created with `GITHUB_TOKEN`. `release.yml` does not run the tests, `ci.yml` does on pull requests and on pushes to `main`, so do not add a personal access token for this.
 - npm publishing uses Trusted Publishing (OIDC). There is no `NPM_TOKEN`, and `setup-node` is deliberately used without `registry-url`.
