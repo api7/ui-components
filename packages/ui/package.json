@@ -1,6 +1,6 @@
 {
   "name": "@api7/ui-components",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "API7 React component library",
   "type": "module",
   "sideEffects": [

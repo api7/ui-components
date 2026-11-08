@@ -1,5 +1,11 @@
 # @api7/ui-components
 
+## 0.8.1
+
+### Patch Changes
+
+- 98a9056: List RelativeDateRangePicker under Composites in Storybook.
+
 ## 0.8.0
 
 ### Minor Changes
