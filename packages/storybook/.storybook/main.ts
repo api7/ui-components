@@ -12,7 +12,11 @@ const config: StorybookConfig = {
     { directory: '../stories/components/form', titlePrefix: 'Composites', files: '**/*.stories.@(ts|tsx)' },
     { directory: '../stories/components/data-table', titlePrefix: 'Composites', files: '**/*.stories.@(ts|tsx)' },
     { directory: '../stories/components/date-picker', titlePrefix: 'Composites', files: '**/*.stories.@(ts|tsx)' },
-    { directory: '../stories/components/relative-date-range-picker', titlePrefix: 'Composites', files: '**/*.stories.@(ts|tsx)' },
+    {
+      directory: '../stories/components/relative-date-range-picker',
+      titlePrefix: 'Composites',
+      files: '**/*.stories.@(ts|tsx)',
+    },
     { directory: '../stories/components/sidebar', titlePrefix: 'Composites', files: '**/*.stories.@(ts|tsx)' },
   ],
   addons: ['@storybook/addon-a11y', '@storybook/addon-docs', '@storybook/addon-vitest'],
