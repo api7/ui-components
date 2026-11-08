@@ -1,5 +1,35 @@
 # @api7/ui-components
 
+## 0.8.0
+
+### Minor Changes
+
+- ad28620: Add composable Breadcrumb components with router link support, localized navigation labels and light and dark theme styling.
+- a4e0b55: Extend Combobox with an optional loadItems callback for debounced remote search, paginated loading, request cancellation, and localized loading and retry states. Disabling the control cancels pending work, clears the loading status, and suppresses pagination actions while preserving loaded items and selection. Preserve existing local and externally controlled runtime behavior.
+
+  `ComboboxProps` is now a union that keeps local and managed remote data sources mutually exclusive. Wrappers using `Omit<ComboboxProps, ...>` must apply `Omit` distributively to preserve the union, as shown in the Combobox guide. Direct prop forwarding and `Pick<ComboboxProps, 'items' | 'onValueChange'>` remain supported.
+
+  The resolved message type returned by `useMessages()` now requires `combobox.loading`, `error`, `retry`, and `loadMore`. Code constructing a complete resolved dictionary must supply these fields or spread an existing resolved combobox section. Custom dictionaries typed as `Messages` or `MessagesOverride` can continue to omit them; `ConfigProvider` fills in the defaults.
+
+- e06f2bd: Add Steps with horizontal and vertical layouts, status indicators, descriptions, custom icons and optional controlled step navigation. Include localized status descriptions and examples of composing a wizard with existing buttons and form fields.
+- 363f023: Add custom DataTable filter panels and optional apply-on-close behavior, with shared selection, reset, and popup lifecycle callbacks. Existing option menus continue to apply immediately by default. Filter configuration accepts either `options` or `render`; wrappers extending `DataTableColumnFilter` as an interface should use a type intersection instead.
+- cee49c2: Add FileUpload for controlled or uncontrolled file selection, file validation, removable file lists, custom previews and upload progress, with English and Chinese messages.
+- d874c9a: Add Cascader for single hierarchical path selection, with optional intermediate selection, lazy children, loaded-path search, keyboard navigation, and localized loading and retry states.
+
+  Support required selection and serialized path values in native and Base UI forms. Preserve browsing and cached children across equivalent option trees, and restore the selected path when a controlled popup reopens.
+
+- ada8978: feat: add `hasNextPage` to Pagination for a list read by position, which has no total. It shows the current page, Previous, Next and the page size, and neither the range nor page numbers. `rowCount` and `hasNextPage` are mutually exclusive, `PaginationProps` stays the interface of the form with `rowCount` so it can still be extended, and `PaginationByPositionProps` is the new one.
+- 4bab5b4: Add DataTable expandable detail rows with per-row eligibility, controlled or default expansion, localized keyboard controls, and support for pinned columns and grouped or hidden headers.
+- c7b6df4: feat: add RelativeDateRangePicker, a date range picker whose ends can be relative (`now`, `now-5m`) or a moment, with quick ranges, a calendar and fields to type in. A range kept as text moves with the clock, so `resolveRelativeDateRange` turns it into seconds at the moment of every request. The text format and the arithmetic are exported as `parseRelativeTime`, `normalizeRelativeTime`, `resolveRelativeDateRange` and `describeRelativeDateRange`, which say their errors and ranges in the locale of the `messages` they are given, in English by default.
+- 17f0266: Add DataTable column sizing and pinning with measured offsets and scroll-edge shadows, plus optional visually hidden headers for successive table groups. Hidden headers retain plain accessible column names, with `meta.accessibleLabel` for custom headers.
+- 6427c95: Add Anchor navigation with nested links, scroll tracking, sticky and target offsets, custom scroll containers, and optional URL hash updates.
+- 3c0f856: Add Code, CodeBlock and useClipboard with syntax highlighting, optional line numbers, wrapping and localized copy feedback.
+- 4116a09: Add composable Collapsible components with controlled and uncontrolled state, keyboard activation, optional content persistence, and reduced-motion support.
+
+### Patch Changes
+
+- ad1f03a: Make the visible text part of the accessible name of four kinds of buttons, as WCAG 2.5.3 requires and axe-core 4.14 checks. `Calendar` day buttons are now named with the plain day number ("Tuesday, September 1, 2026" instead of "Tuesday, September 1st, 2026"), keeping the locale's today and selected wording, and an application can still replace the name through the `labels.labelDayButton` prop. `Pagination` page buttons carry the number as shown ("Page 1000" instead of "Page 1,000"). The `FileUpload`, `DatePicker` and `DateRangePicker` triggers inside a field are named with the field label followed by their visible text ("Certificate Select file", "Start date 2026-09-15"), so the name of a date trigger changes with its value, and an `aria-labelledby` passed through `FileUpload`'s `triggerProps` replaces that name. Tests or tools that look these buttons up by their old accessible name need the new one.
+
 ## 0.7.0
 
 ### Minor Changes
