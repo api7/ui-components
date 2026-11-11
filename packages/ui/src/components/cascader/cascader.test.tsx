@@ -37,6 +37,32 @@ function deferred() {
 }
 
 describe('Cascader', () => {
+  it('omits an empty search hint without leaving a header or changing lazy search', async () => {
+    const load = vi.fn<CascaderLoader>().mockResolvedValue([{ value: 'history', label: 'History' }]);
+    const screen = await render(<Cascader options={lazyOptions} loadChildren={load} searchable />);
+    await trigger().click();
+    await expect.element(page.getByText('Search includes loaded options only.')).toBeVisible();
+    await screen.rerender(
+      <ConfigProvider messages={{ cascader: { searchHint: '' } }}>
+        <Cascader options={lazyOptions} loadChildren={load} searchable />
+      </ConfigProvider>
+    );
+    await trigger().click();
+    await expect.element(option('Books')).toBeVisible();
+    expect(page.getByRole('dialog').element().querySelector(':scope > p')).toBeNull();
+    await trigger().fill('history');
+    await expect.element(option('Books / History')).not.toBeInTheDocument();
+    expect(load).not.toHaveBeenCalled();
+    await trigger().fill('');
+    await option('Books').click();
+    await expect.element(option('History')).toBeVisible();
+    await trigger().fill('history');
+    await expect.element(option('Books / History')).toBeVisible();
+    expect(load).toHaveBeenCalledTimes(1);
+    await option('Books / History').click();
+    await expect.element(trigger()).toHaveValue('Books / History');
+  });
+
   it('preserves expanded columns when equivalent options are recreated', async () => {
     const screen = await render(<Cascader options={options} />);
     await trigger().click();

@@ -33,7 +33,7 @@ Import `Code`, `CodeBlock` and `useClipboard` from `@api7/ui-components`.
 | `copyValue`       | Copy this string instead of the displayed source. An explicit empty string is respected.                                                                                                                         |
 | `preProps`        | Native attributes, `ref`, `className` and `style` for the scrollable `<pre>`. It is keyboard-focusable by default.                                                                                               |
 
-Highlighting uses a limited set of Refractor grammars and React text nodes, so source is never injected as HTML. Colors use semantic tokens and follow the nearest `data-theme` attribute. Copying preserves the original source, including indentation, blank lines and line endings, without adding line numbers.
+Highlighting uses a limited set of Refractor grammars and React text nodes, so source is never injected as HTML. Colors use semantic tokens and follow the nearest `data-theme` attribute, including highlighting for YAML keys and Shell parameters and variables. Copying preserves the original source, including indentation, blank lines and line endings, without adding line numbers.
 
 ## Copy feedback and clipboard access
 

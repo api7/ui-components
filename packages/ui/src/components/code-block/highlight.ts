@@ -43,7 +43,22 @@ export function highlightLines(code: string, language: string): Token[][] {
 export function tokenClassName(types: string[]) {
   if (types.some((type) => ['comment', 'prolog', 'doctype'].includes(type))) return 'text-muted-foreground';
   if (types.some((type) => ['string', 'char', 'attr-value'].includes(type))) return 'text-success-foreground';
-  if (types.some((type) => ['keyword', 'boolean', 'number', 'constant', 'property', 'tag', 'attr-name'].includes(type)))
+  if (
+    types.some((type) =>
+      [
+        'keyword',
+        'boolean',
+        'number',
+        'constant',
+        'property',
+        'key',
+        'atrule',
+        'variable',
+        'tag',
+        'attr-name',
+      ].includes(type)
+    )
+  )
     return 'text-primary-text';
   if (types.some((type) => ['function', 'class-name', 'builtin'].includes(type))) return 'text-warning-foreground';
   return undefined;
