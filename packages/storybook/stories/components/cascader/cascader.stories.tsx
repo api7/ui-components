@@ -4,6 +4,7 @@ import {
   type CascaderLoader,
   type CascaderOption,
   type CascaderValue,
+  ConfigProvider,
   Field,
   FieldDescription,
   FieldLabel,
@@ -127,6 +128,17 @@ export const AsyncChildren: Story = {
     await userEvent.click(await body.findByRole('option', { name: 'Books' }));
     await expect(await body.findByRole('option', { name: 'History' })).toBeVisible();
   },
+};
+
+export const WithoutSearchHint: Story = {
+  ...AsyncChildren,
+  decorators: [
+    (Story) => (
+      <ConfigProvider messages={{ cascader: { searchHint: '' } }}>
+        <Story />
+      </ConfigProvider>
+    ),
+  ],
 };
 
 export const RestoredPath: Story = {
