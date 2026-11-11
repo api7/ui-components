@@ -45,18 +45,7 @@ export function tokenClassName(types: string[]) {
   if (types.some((type) => ['string', 'char', 'attr-value'].includes(type))) return 'text-success-foreground';
   if (
     types.some((type) =>
-      [
-        'keyword',
-        'boolean',
-        'number',
-        'constant',
-        'property',
-        'key',
-        'atrule',
-        'variable',
-        'tag',
-        'attr-name',
-      ].includes(type)
+      ['keyword', 'boolean', 'number', 'constant', 'property', 'key', 'variable', 'tag', 'attr-name'].includes(type)
     )
   )
     return 'text-primary-text';

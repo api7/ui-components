@@ -21,7 +21,7 @@ it('settles resize notifications when a floating popup updates its position', as
         this.targets.add(element);
         // Browsers emit an initial notification for every new observation.
         queueMicrotask(() => {
-          // Bound the broken implementation's loop so the assertion can fail.
+          // Limit notifications so a recursive observation cycle terminates deterministically.
           if (!this.targets.has(element) || notifications >= 10) return;
           notifications += 1;
           popup.style.transform = `translateY(${notifications}px)`;

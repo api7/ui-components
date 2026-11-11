@@ -7,7 +7,7 @@ export interface Messages {
     readonly placeholder: string;
     /** Accessible name of the clear selection button. */
     readonly clear: string;
-    /** Explains that search includes only supplied and already loaded options. */
+    /** Explains that search includes only supplied and already loaded options. An empty string omits the hint row. */
     readonly searchHint: string;
     /** Accessible name of the search results listbox. */
     readonly results: string;
