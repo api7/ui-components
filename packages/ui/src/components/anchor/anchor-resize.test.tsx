@@ -2,6 +2,62 @@ import { Anchor } from './anchor';
 import { expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 
+it.each(['hidden', 'removed'])(
+  'tracks resize observations when a target is inserted, %s, and restored',
+  async (change) => {
+    const container = document.createElement('div');
+    const stableTarget = document.createElement('section');
+    stableTarget.id = 'stable-resize-target';
+    stableTarget.textContent = 'Stable section';
+    const dynamicTarget = document.createElement('section');
+    dynamicTarget.id = 'dynamic-resize-target';
+    dynamicTarget.textContent = 'Dynamic section';
+    container.append(stableTarget);
+    document.body.append(container);
+    const observe = vi.spyOn(ResizeObserver.prototype, 'observe');
+    const unobserve = vi.spyOn(ResizeObserver.prototype, 'unobserve');
+    const disconnect = vi.spyOn(ResizeObserver.prototype, 'disconnect');
+    const screen = await render(
+      <Anchor
+        items={[
+          { href: '#stable-resize-target', title: 'Stable section' },
+          { href: '#dynamic-resize-target', title: 'Dynamic section' },
+        ]}
+        getContainer={() => container}
+      />
+    );
+
+    try {
+      expect(observe).toHaveBeenCalledWith(container);
+      expect(observe).toHaveBeenCalledWith(stableTarget);
+      expect(observe).not.toHaveBeenCalledWith(dynamicTarget);
+
+      container.append(dynamicTarget);
+      await expect.poll(() => observe.mock.calls.filter(([target]) => target === dynamicTarget).length).toBe(1);
+
+      if (change === 'hidden') dynamicTarget.hidden = true;
+      else dynamicTarget.remove();
+      await expect.poll(() => unobserve.mock.calls.filter(([target]) => target === dynamicTarget).length).toBe(1);
+
+      if (change === 'hidden') dynamicTarget.hidden = false;
+      else container.append(dynamicTarget);
+      await expect.poll(() => observe.mock.calls.filter(([target]) => target === dynamicTarget).length).toBe(2);
+
+      expect(observe.mock.calls.filter(([target]) => target === container)).toHaveLength(1);
+      expect(observe.mock.calls.filter(([target]) => target === stableTarget)).toHaveLength(1);
+      expect(unobserve).not.toHaveBeenCalledWith(container);
+      expect(unobserve).not.toHaveBeenCalledWith(stableTarget);
+      expect(disconnect).not.toHaveBeenCalled();
+    } finally {
+      await screen.unmount();
+      observe.mockRestore();
+      unobserve.mockRestore();
+      disconnect.mockRestore();
+      container.remove();
+    }
+  }
+);
+
 it('settles resize notifications when a floating popup updates its position', async () => {
   const target = document.createElement('section');
   target.id = 'resize-target';
