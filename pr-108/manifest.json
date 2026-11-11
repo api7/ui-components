@@ -1,0 +1,127 @@
+{
+  "beforeCommit": "8b2bd76cae0847d22ca628cc0ca3e69a34910cb9",
+  "afterCommit": "714381c5a664042b3a302297e6d06d2c61b8a010",
+  "viewport": {
+    "width": 1440,
+    "height": 1000,
+    "deviceScaleFactor": 1
+  },
+  "browser": "Google Chrome",
+  "locale": "en-US",
+  "theme": "light",
+  "beforeStoryOverlay": {
+    "file": "packages/storybook/stories/components/cascader/cascader.stories.tsx",
+    "commit": "714381c5a664042b3a302297e6d06d2c61b8a010",
+    "reason": "Use the same public WithoutSearchHint example against both library versions."
+  },
+  "captures": [
+    {
+      "stage": "before",
+      "story": "components-codeblock--examples",
+      "file": "before-codeblock-yaml.png",
+      "details": {
+        "hintRows": [],
+        "highlighted": [
+          "\"name\"",
+          "\"enabled\"",
+          "true",
+          "\"retries\"",
+          "3",
+          "3",
+          "local",
+          "function",
+          "return",
+          "end"
+        ]
+      }
+    },
+    {
+      "stage": "before",
+      "story": "components-codeblock--long-lines",
+      "file": "before-codeblock-shell.png",
+      "details": {
+        "hintRows": [],
+        "highlighted": []
+      }
+    },
+    {
+      "stage": "before",
+      "story": "components-cascader--without-search-hint",
+      "file": "before-cascader-empty-hint.png",
+      "details": {
+        "hintRows": [
+          {
+            "text": "",
+            "height": 17
+          }
+        ],
+        "highlighted": []
+      }
+    },
+    {
+      "stage": "before",
+      "story": "components-anchor--scroll-container",
+      "file": "before-anchor-layout.png",
+      "details": {
+        "hintRows": [],
+        "highlighted": [],
+        "activeAnchor": "Preferences"
+      }
+    },
+    {
+      "stage": "after",
+      "story": "components-codeblock--examples",
+      "file": "after-codeblock-yaml.png",
+      "details": {
+        "hintRows": [],
+        "highlighted": [
+          "\"name\"",
+          "\"enabled\"",
+          "true",
+          "\"retries\"",
+          "3",
+          "name",
+          "replicas",
+          "3",
+          "labels",
+          "environment",
+          "local",
+          "function",
+          "return",
+          "end"
+        ]
+      }
+    },
+    {
+      "stage": "after",
+      "story": "components-codeblock--long-lines",
+      "file": "after-codeblock-shell.png",
+      "details": {
+        "hintRows": [],
+        "highlighted": [
+          "--request",
+          "--request"
+        ]
+      }
+    },
+    {
+      "stage": "after",
+      "story": "components-cascader--without-search-hint",
+      "file": "after-cascader-empty-hint.png",
+      "details": {
+        "hintRows": [],
+        "highlighted": []
+      }
+    },
+    {
+      "stage": "after",
+      "story": "components-anchor--scroll-container",
+      "file": "after-anchor-layout.png",
+      "details": {
+        "hintRows": [],
+        "highlighted": [],
+        "activeAnchor": "Preferences"
+      }
+    }
+  ]
+}
