@@ -1,7 +1,40 @@
-import { highlightLines } from './highlight';
+import { highlightLines, tokenClassName } from './highlight';
 import { describe, expect, it } from 'vitest';
 
 describe('code highlighting', () => {
+  it('preserves CSS at-rule colors without coloring its punctuation or values', () => {
+    const tokens = highlightLines('@media (min-width: 1px) { .example { color: red; } }', 'css').flat();
+    for (const content of ['@media', '(', ':', '1px', ')']) {
+      const matches = tokens.filter((token) => token.content.trim() === content);
+      expect(matches.length).toBeGreaterThan(0);
+      for (const token of matches) expect(tokenClassName(token.types)).toBeUndefined();
+    }
+    for (const content of ['min-width', 'color']) {
+      const token = tokens.find((item) => item.content === content);
+      expect(token).toBeDefined();
+      expect(tokenClassName(token!.types)).toBe('text-primary-text');
+    }
+  });
+
+  it.each(['yaml', 'yml'])('colors keys in %s configuration', (language) => {
+    const code = 'apiVersion: v1\nkind: Service\nmetadata:\n  name: example';
+    const tokens = highlightLines(code, language).flat();
+    for (const key of ['apiVersion', 'kind', 'metadata', 'name']) {
+      const token = tokens.find((item) => item.content === key);
+      expect(token).toBeDefined();
+      expect(tokenClassName(token!.types)).toBe('text-primary-text');
+    }
+  });
+
+  it.each(['bash', 'shell', 'sh'])('colors command parameters and variables in %s', (language) => {
+    const tokens = highlightLines('kubectl --namespace $NAMESPACE apply -f manifest.yaml', language).flat();
+    for (const value of ['--namespace', '$NAMESPACE', '-f']) {
+      const token = tokens.find((item) => item.content === value);
+      expect(token).toBeDefined();
+      expect(tokenClassName(token!.types)).toBe('text-primary-text');
+    }
+  });
+
   it.each([
     ['bash', 'echo "Hello"'],
     ['shell', 'echo "Hello"'],

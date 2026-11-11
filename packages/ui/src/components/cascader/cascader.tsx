@@ -502,7 +502,7 @@ function CascaderControl({
         {...popupProps}
         className={cn('w-auto min-w-(--anchor-width) overflow-hidden p-0', popupProps?.className)}
       >
-        {searchable && loadChildren && (
+        {searchable && loadChildren && messages.searchHint && (
           <p className="border-b border-border p-2 text-xs text-muted-foreground">{messages.searchHint}</p>
         )}
         <span id={`${id}-branch`} className="sr-only">

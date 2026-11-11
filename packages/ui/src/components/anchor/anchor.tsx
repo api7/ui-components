@@ -184,12 +184,26 @@ function Anchor({
     scheduleUpdateRef.current = scheduleUpdate;
     const root = container instanceof HTMLElement ? container : document.body;
     const resizeObserver = new ResizeObserver(scheduleUpdate);
+    const observedTargets = new Set<HTMLElement>();
     const observeTargets = () => {
-      resizeObserver.disconnect();
-      resizeObserver.observe(root);
+      const targets = new Set([root]);
       for (const item of links) {
         const target = getTarget(item.href, container);
-        if (target) resizeObserver.observe(target);
+        if (target) targets.add(target);
+      }
+      // Reobserving unchanged elements emits another initial resize event.
+      // Floating popups mutate styles in response, creating a layout loop.
+      for (const target of observedTargets) {
+        if (!targets.has(target)) {
+          resizeObserver.unobserve(target);
+          observedTargets.delete(target);
+        }
+      }
+      for (const target of targets) {
+        if (!observedTargets.has(target)) {
+          resizeObserver.observe(target);
+          observedTargets.add(target);
+        }
       }
     };
     const mutationObserver = new MutationObserver(() => {
