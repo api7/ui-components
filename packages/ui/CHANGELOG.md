@@ -1,5 +1,11 @@
 # @api7/ui-components
 
+## 0.8.2
+
+### Patch Changes
+
+- 1791f87: Prevent Anchor resize loops around floating popups, omit the Cascader search hint row when its message is empty, and highlight YAML keys and Shell parameters and variables in CodeBlock.
+
 ## 0.8.1
 
 ### Patch Changes
