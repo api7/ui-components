@@ -24,7 +24,7 @@ interface PlaygroundArgs {
 
 const meta = {
   title: 'Toast',
-  parameters: { toaster: false },
+  parameters: { toaster: false, docs: { story: { inline: false, height: 640 } } },
   args: {
     type: 'success',
     title: 'Saved',
