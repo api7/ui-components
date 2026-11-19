@@ -13,8 +13,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
 const TOAST_TYPES = ['success', 'info', 'warning', 'error', 'loading'] as const;
+const TOAST_POSITIONS = [
+  'top-left',
+  'top-center',
+  'top-right',
+  'bottom-left',
+  'bottom-center',
+  'bottom-right',
+] as const;
 
 interface PlaygroundArgs {
+  position: ToastPosition;
   type: ToastType;
   title: string;
   description?: string;
@@ -26,6 +35,7 @@ const meta = {
   title: 'Toast',
   parameters: { toaster: false, docs: { story: { inline: false, height: 640 } } },
   args: {
+    position: 'top-right',
     type: 'success',
     title: 'Saved',
     description: 'Your changes have been saved.',
@@ -33,6 +43,11 @@ const meta = {
     onShow: fn(),
   },
   argTypes: {
+    position: {
+      control: 'select',
+      options: TOAST_POSITIONS,
+      description: 'Viewport position of the notification stack.',
+    },
     type: { control: 'select', options: TOAST_TYPES, description: 'Visual style and icon of the toast.' },
     title: { control: 'text', description: 'Toast title.' },
     description: { control: 'text', description: 'Optional supporting text shown below the title.' },
@@ -45,7 +60,7 @@ const meta = {
   },
   render: (args) => (
     <>
-      <Toaster />
+      <Toaster position={args.position} />
       <Button
         onClick={() => {
           args.onShow();
@@ -117,12 +132,12 @@ function PlacementExample({ position = 'top-right' }: { position?: ToastPosition
         onClick={() => {
           toast.dismiss();
           toast.info('First notification', {
-            description: 'Older notifications move away from the corner.',
+            description: 'Older notifications move away from the selected edge.',
             duration: 0,
           });
           toast.success('Second notification', { description: 'Notifications remain fully expanded.', duration: 0 });
           toast.warning('Newest notification', {
-            description: 'New notifications appear nearest the selected corner.',
+            description: 'New notifications appear nearest the selected edge.',
             duration: 0,
           });
         }}
@@ -132,6 +147,31 @@ function PlacementExample({ position = 'top-right' }: { position?: ToastPosition
     </>
   );
 }
+
+export const Placements: Story = {
+  args: { position: 'top-center' },
+  render: (args) => <PlacementExample position={args.position} />,
+  parameters: {
+    controls: { include: ['position'] },
+    docs: {
+      description: {
+        story: 'Choose any of the six positions with the position control, then show the notification stack.',
+      },
+    },
+  },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show stacked notifications' }));
+    const region = within(canvasElement.ownerDocument.body).getByRole('region', { name: 'Notifications' });
+    await waitFor(() => expect(within(region).getByText('Newest notification')).toBeVisible());
+    const bounds = region.getBoundingClientRect();
+    const viewport = canvasElement.ownerDocument.defaultView!;
+    if (args.position.endsWith('left')) expect(bounds.left).toBe(16);
+    else if (args.position.endsWith('right')) expect(viewport.innerWidth - bounds.right).toBe(16);
+    else expect(bounds.left + bounds.width / 2).toBe(viewport.innerWidth / 2);
+    if (args.position.startsWith('top')) expect(bounds.top).toBe(16);
+    else expect(viewport.innerHeight - bounds.bottom).toBe(16);
+  },
+};
 
 export const DefaultPlacement: Story = {
   render: () => <PlacementExample />,

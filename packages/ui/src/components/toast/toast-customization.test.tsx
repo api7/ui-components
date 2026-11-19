@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 
+const positions = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'] as const;
+
 describe('Toast customization', () => {
   const initialViewport = { width: window.innerWidth, height: window.innerHeight };
 
@@ -15,31 +17,48 @@ describe('Toast customization', () => {
     await page.viewport(initialViewport.width, initialViewport.height);
   });
 
-  it.each(['top-right', 'bottom-right'] as const)(
-    'stacks new notifications nearest the %s corner',
+  it.each(positions)('positions and stacks notifications at %s', async (position) => {
+    await page.viewport(800, 600);
+    await render(<Toaster position={position} limit={2} />);
+    toast.info('First notification', { duration: 0 });
+    toast.info('Second notification', { duration: 0 });
+    toast.info('Newest notification', { duration: 0 });
+    const region = page.getByRole('region', { name: 'Notifications' });
+    const newest = region.getByText('Newest notification');
+    const second = region.getByText('Second notification');
+    await expect.element(newest).toBeVisible();
+    await expect.element(second).toBeVisible();
+    await expect.element(region.getByText('First notification')).not.toBeVisible();
+    const bounds = region.element().getBoundingClientRect();
+    if (position.endsWith('left')) expect(bounds.left).toBe(16);
+    else if (position.endsWith('right')) expect(window.innerWidth - bounds.right).toBe(16);
+    else expect(bounds.left + bounds.width / 2).toBe(window.innerWidth / 2);
+    if (position.startsWith('top')) {
+      expect(bounds.top).toBe(16);
+      expect(newest.element().getBoundingClientRect().bottom).toBeLessThan(
+        second.element().getBoundingClientRect().top
+      );
+    } else {
+      expect(window.innerHeight - bounds.bottom).toBe(16);
+      expect(newest.element().getBoundingClientRect().top).toBeGreaterThan(
+        second.element().getBoundingClientRect().bottom
+      );
+    }
+  });
+
+  it.each(['top-center', 'bottom-center'] as const)(
+    'keeps a custom-width %s viewport centered after resizing',
     async (position) => {
-      await render(<Toaster position={position} limit={2} />);
-      toast.info('First notification', { duration: 0 });
-      toast.info('Second notification', { duration: 0 });
-      toast.info('Newest notification', { duration: 0 });
+      await page.viewport(1024, 640);
+      await render(<Toaster position={position} slotProps={{ viewport: { style: { width: 480 } } }} />);
+      toast.info('Centered notification', { duration: 0 });
       const region = page.getByRole('region', { name: 'Notifications' });
-      const newest = region.getByText('Newest notification');
-      const second = region.getByText('Second notification');
-      await expect.element(newest).toBeVisible();
-      await expect.element(second).toBeVisible();
-      await expect.element(region.getByText('First notification')).not.toBeVisible();
-      const bounds = region.element().getBoundingClientRect();
-      expect(window.innerWidth - bounds.right).toBe(16);
-      if (position === 'top-right') {
-        expect(bounds.top).toBe(16);
-        expect(newest.element().getBoundingClientRect().bottom).toBeLessThan(
-          second.element().getBoundingClientRect().top
-        );
-      } else {
-        expect(window.innerHeight - bounds.bottom).toBe(16);
-        expect(newest.element().getBoundingClientRect().top).toBeGreaterThan(
-          second.element().getBoundingClientRect().bottom
-        );
+      await expect.element(region.getByText('Centered notification')).toBeVisible();
+      for (const width of [1024, 640]) {
+        await page.viewport(width, 640);
+        const bounds = region.element().getBoundingClientRect();
+        expect(bounds.width).toBe(480);
+        expect(bounds.left + bounds.width / 2).toBe(width / 2);
       }
     }
   );
@@ -246,37 +265,41 @@ describe('Toast customization', () => {
     }
   });
 
-  it.each(['light', 'dark'])('keeps customized long messages inside a narrow %s viewport', async (theme) => {
-    const size = { width: window.innerWidth, height: window.innerHeight };
-    const previousTheme = document.documentElement.dataset.theme;
-    document.documentElement.dataset.theme = theme;
-    await page.viewport(320, 640);
-    try {
-      await render(
-        <Toaster
-          position="bottom-right"
-          slotProps={{ viewport: { style: { width: 480 } }, root: { className: 'wrap-anywhere' } }}
-        />
-      );
-      const title = 'A long notification title with details that must remain readable';
-      const description = 'https://example.com/' + 'long-resource-identifier'.repeat(8);
-      toast.info(title, { description, duration: 0 });
-      const region = page.getByRole('region', { name: 'Notifications' });
-      await expect.element(region.getByText(description)).toBeVisible();
-      const bounds = region.element().getBoundingClientRect();
-      expect(bounds.left).toBeGreaterThanOrEqual(16);
-      expect(bounds.right).toBeLessThanOrEqual(304);
-      expect(bounds.bottom).toBe(624);
-      expect(region.element().scrollWidth).toBeLessThanOrEqual(bounds.width);
-      await userEvent.hover(region);
-      const close = region.getByRole('button', { name: 'Close' });
-      await expect.element(close).toBeVisible();
-      await userEvent.click(close);
-      await expect.element(region.getByText(title)).not.toBeInTheDocument();
-    } finally {
-      await page.viewport(size.width, size.height);
-      if (previousTheme === undefined) delete document.documentElement.dataset.theme;
-      else document.documentElement.dataset.theme = previousTheme;
+  it.each(positions.flatMap((position) => ['light', 'dark'].map((theme) => ({ position, theme }))))(
+    'keeps customized long messages inside a narrow $theme $position viewport',
+    async ({ position, theme }) => {
+      const size = { width: window.innerWidth, height: window.innerHeight };
+      const previousTheme = document.documentElement.dataset.theme;
+      document.documentElement.dataset.theme = theme;
+      await page.viewport(320, 640);
+      try {
+        await render(
+          <Toaster
+            position={position}
+            slotProps={{ viewport: { style: { width: 480 } }, root: { className: 'wrap-anywhere' } }}
+          />
+        );
+        const title = 'A long notification title with details that must remain readable';
+        const description = 'https://example.com/' + 'long-resource-identifier'.repeat(8);
+        toast.info(title, { description, duration: 0 });
+        const region = page.getByRole('region', { name: 'Notifications' });
+        await expect.element(region.getByText(description)).toBeVisible();
+        const bounds = region.element().getBoundingClientRect();
+        expect(bounds.left).toBeGreaterThanOrEqual(16);
+        expect(bounds.right).toBeLessThanOrEqual(304);
+        if (position.startsWith('top')) expect(bounds.top).toBe(16);
+        else expect(bounds.bottom).toBe(624);
+        expect(region.element().scrollWidth).toBeLessThanOrEqual(bounds.width);
+        await userEvent.hover(region);
+        const close = region.getByRole('button', { name: 'Close' });
+        await expect.element(close).toBeVisible();
+        await userEvent.click(close);
+        await expect.element(region.getByText(title)).not.toBeInTheDocument();
+      } finally {
+        await page.viewport(size.width, size.height);
+        if (previousTheme === undefined) delete document.documentElement.dataset.theme;
+        else document.documentElement.dataset.theme = previousTheme;
+      }
     }
-  });
+  );
 });

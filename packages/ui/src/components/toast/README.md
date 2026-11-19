@@ -17,7 +17,14 @@ export function Notifications() {
 
 ## Placement and lifetime
 
-`position` is `top-right` by default. New notifications appear at the top, and older ones move down. With `position="bottom-right"`, new notifications appear at the bottom, and older ones move up. DOM and keyboard order remain newest first in both positions. The viewport stays 16 px from the selected corner, is 360 px wide by default, and is capped at the window width minus 32 px. A custom width keeps this cap unless the consumer overrides `max-width` too.
+`position` defaults to `top-right` and supports six positions:
+
+| Left          | Center          | Right          |
+| ------------- | --------------- | -------------- |
+| `top-left`    | `top-center`    | `top-right`    |
+| `bottom-left` | `bottom-center` | `bottom-right` |
+
+At any top position, new notifications appear at the top and older ones move down. At any bottom position, new notifications appear at the bottom and older ones move up. DOM and keyboard order remain newest first in all positions. The viewport stays 16 px from the selected edges; center positions are horizontally centered in the window. It is 360 px wide by default and capped at the window width minus 32 px. A custom width keeps this cap unless the consumer overrides `max-width` too, and center positions remain centered as the width changes.
 
 `limit` defaults to 3. Older notifications beyond the limit stay mounted but hidden and inert. `duration` is set per notification in milliseconds: success, info and warning default to 3000, error to 15000, and loading to 0. Set `duration: 0` to keep a notification until dismissed. Hovering or focusing the notification region pauses auto-dismissal. Press `F6` to focus the region, then `Tab` to reach a notification and its controls.
 

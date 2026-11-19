@@ -17,7 +17,16 @@ import {
 
 export type ToastType = 'success' | 'info' | 'warning' | 'error' | 'loading';
 
-export type ToastPosition = 'top-right' | 'bottom-right';
+export type ToastPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+
+const TOAST_POSITION_CLASSNAME: Record<ToastPosition, string> = {
+  'top-left': 'top-4 left-4 flex-col',
+  'top-center': 'top-4 left-1/2 -translate-x-1/2 flex-col',
+  'top-right': 'top-4 right-4 flex-col',
+  'bottom-left': 'bottom-4 left-4 flex-col-reverse',
+  'bottom-center': 'bottom-4 left-1/2 -translate-x-1/2 flex-col-reverse',
+  'bottom-right': 'bottom-4 right-4 flex-col-reverse',
+};
 
 export interface ToastSlotState {
   /** The notification ID returned by the imperative toast methods. */
@@ -247,7 +256,7 @@ export interface ToasterProps {
    * limit stay mounted (`data-limited`) instead of being removed.
    */
   limit?: number;
-  /** Viewport corner. New notifications appear nearest that corner. Defaults to top-right. */
+  /** Viewport position. New notifications appear nearest the selected top or bottom edge. Defaults to top-right. */
   position?: ToastPosition;
   /** Customize the viewport and notification parts while retaining Base UI behavior. */
   slotProps?: ToasterSlotProps;
@@ -302,8 +311,8 @@ function Toaster({ limit = 3, position = 'top-right', slotProps }: ToasterProps)
           // The one intentional z-index in this package: toasts must sit above modal
           // Dialog/Drawer backdrops, mirroring the legacy antd message layer.
           className={cn(
-            'fixed right-4 z-[1010] flex w-90 max-w-[calc(100vw-2rem)] gap-2',
-            position === 'top-right' ? 'top-4 flex-col' : 'bottom-4 flex-col-reverse',
+            'fixed z-[1010] flex w-90 max-w-[calc(100vw-2rem)] gap-2',
+            TOAST_POSITION_CLASSNAME[position],
             slotProps?.viewport?.className
           )}
           data-slot="toaster"
