@@ -1,0 +1,458 @@
+[
+  {
+    "name": "top-left-light.png",
+    "position": "top-left",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 16,
+      "y": 16,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "top-center-light.png",
+    "position": "top-center",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 300,
+      "y": 16,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "top-right-light.png",
+    "position": "top-right",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 584,
+      "y": 16,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "bottom-left-light.png",
+    "position": "bottom-left",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 16,
+      "y": 474,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "bottom-center-light.png",
+    "position": "bottom-center",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 300,
+      "y": 474,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "bottom-right-light.png",
+    "position": "bottom-right",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 584,
+      "y": 474,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "top-left-mobile-light.png",
+    "position": "top-left",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 16,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "top-center-mobile-light.png",
+    "position": "top-center",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 16,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "top-right-mobile-light.png",
+    "position": "top-right",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 16,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "bottom-left-mobile-light.png",
+    "position": "bottom-left",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 494,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "bottom-center-mobile-light.png",
+    "position": "bottom-center",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 494,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "bottom-right-mobile-light.png",
+    "position": "bottom-right",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 494,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "light"
+    }
+  },
+  {
+    "name": "top-left-dark.png",
+    "position": "top-left",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 16,
+      "y": 16,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "top-center-dark.png",
+    "position": "top-center",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 300,
+      "y": 16,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "top-right-dark.png",
+    "position": "top-right",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 584,
+      "y": 16,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "bottom-left-dark.png",
+    "position": "bottom-left",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 16,
+      "y": 474,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "bottom-center-dark.png",
+    "position": "bottom-center",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 300,
+      "y": 474,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "bottom-right-dark.png",
+    "position": "bottom-right",
+    "viewport": {
+      "width": 960,
+      "height": 720
+    },
+    "bounds": {
+      "x": 584,
+      "y": 474,
+      "width": 360,
+      "height": 230
+    },
+    "metrics": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "top-left-mobile-dark.png",
+    "position": "top-left",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 16,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "top-center-mobile-dark.png",
+    "position": "top-center",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 16,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "top-right-mobile-dark.png",
+    "position": "top-right",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 16,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "bottom-left-mobile-dark.png",
+    "position": "bottom-left",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 494,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "bottom-center-mobile-dark.png",
+    "position": "bottom-center",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 494,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "dark"
+    }
+  },
+  {
+    "name": "bottom-right-mobile-dark.png",
+    "position": "bottom-right",
+    "viewport": {
+      "width": 320,
+      "height": 760
+    },
+    "bounds": {
+      "x": 16,
+      "y": 494,
+      "width": 288,
+      "height": 250
+    },
+    "metrics": {
+      "scrollWidth": 288,
+      "clientWidth": 288,
+      "theme": "dark"
+    }
+  }
+]
