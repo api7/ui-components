@@ -104,6 +104,10 @@ The package is ESM only. Component modules keep their `"use client"` directive, 
 
 For inline code, highlighted code blocks, line numbers, wrapping and localized copy feedback, see [Code and CodeBlock](src/components/code/README.md). Both components and the reusable `useClipboard` hook are exported from the package root.
 
+## Toast
+
+For notification placement, slot customization, close-control composition and localized region labels, see [Toast](src/components/toast/README.md).
+
 ## Buttons
 
 `Button` takes a `variant`: `primary` (the default), `secondary`, `outline`, `ghost`, `destructive` or `link`. It takes a `size`: `sm`, `md` (the default), `lg` or `icon`. `loading` disables the button and shows a spinner, and `loadingLabel` sets the text that screen readers announce.

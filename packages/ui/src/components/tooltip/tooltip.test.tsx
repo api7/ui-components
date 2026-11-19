@@ -1,10 +1,39 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 import { Trash2 } from 'lucide-react';
+import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 
 describe('Tooltip', () => {
+  it('forwards positioner props to place the tooltip above an overlapping surface', async () => {
+    const ref = createRef<HTMLDivElement>();
+    await render(
+      <div style={{ position: 'fixed', inset: 0, zIndex: 1010, padding: 100 }}>
+        <Tooltip open>
+          <TooltipTrigger>Close notification</TooltipTrigger>
+          <TooltipContent
+            positionerProps={{ ref, side: 'bottom', style: { zIndex: 1020 }, className: 'custom-positioner' }}
+          >
+            Dismiss notification
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    );
+    const tooltip = page.getByText('Dismiss notification');
+    await expect.element(tooltip).toBeVisible();
+    await expect.element(tooltip).toHaveAttribute('data-side', 'bottom');
+    expect(ref.current).toHaveClass('custom-positioner');
+    await expect
+      .poll(() => {
+        const bounds = tooltip.element().getBoundingClientRect();
+        return tooltip
+          .element()
+          .contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2));
+      })
+      .toBe(true);
+  });
+
   it('shows the popup on hover and hides it again on pointer leave', async () => {
     const screen = await render(
       <Tooltip>

@@ -69,7 +69,11 @@ const preview: Preview = {
     },
   },
   initialGlobals: { theme: initialTheme },
-  decorators: [withTheme, (Story) => createElement(Fragment, null, createElement(Story), createElement(Toaster))],
+  decorators: [
+    withTheme,
+    (Story, { parameters }) =>
+      createElement(Fragment, null, createElement(Story), parameters.toaster === false ? null : createElement(Toaster)),
+  ],
   parameters: {
     a11y: { test: 'error' },
     docs: { container: ThemedDocsContainer },

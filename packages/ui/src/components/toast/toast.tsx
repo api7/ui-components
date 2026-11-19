@@ -6,9 +6,58 @@ import { cn } from '@/lib/cn';
 import { Toast as ToastPrimitive } from '@base-ui/react/toast';
 import type { ToastObject } from '@base-ui/react/toast';
 import { CircleAlert, CircleCheck, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react';
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  type ComponentPropsWithRef,
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 export type ToastType = 'success' | 'info' | 'warning' | 'error' | 'loading';
+
+export type ToastPosition = 'top-right' | 'bottom-right';
+
+export interface ToastSlotState {
+  /** The notification ID returned by the imperative toast methods. */
+  id: string;
+  /** The current notification type, including updates made by toast.promise. */
+  type: ToastType;
+}
+
+type ToastElementProps<Props> = Omit<Props, 'className' | 'style'> & {
+  /** Merged with the slot's default classes, with conflicting utilities replaced. */
+  className?: string;
+  /** Inline styles merged with Base UI's internal styles. */
+  style?: CSSProperties;
+  [attribute: `data-${string}`]: string | number | boolean | undefined;
+};
+
+type ToastSlot<Props> = Props | ((state: ToastSlotState) => Props);
+
+export interface ToasterSlotProps {
+  /** Props for the shared viewport, including width, accessible name, events and ref. */
+  viewport?: ToastElementProps<Omit<ComponentPropsWithRef<typeof ToastPrimitive.Viewport>, 'children' | 'render'>>;
+  /** Props for each notification, or a callback receiving its ID and current type. Use swipeDirection: [] to disable swipe dismissal. */
+  root?: ToastSlot<
+    ToastElementProps<Omit<ComponentPropsWithRef<typeof ToastPrimitive.Root>, 'toast' | 'children' | 'render'>>
+  >;
+  /** Props for the status SVG, or a callback receiving the notification's ID and current type. */
+  icon?: ToastSlot<ToastElementProps<ComponentPropsWithRef<typeof CircleCheck>>>;
+  /** Props for the title, or a callback receiving the notification's ID and current type. */
+  title?: ToastSlot<ToastElementProps<Omit<ComponentPropsWithRef<typeof ToastPrimitive.Title>, 'children' | 'render'>>>;
+  /** Props for the description, or a callback receiving the notification's ID and current type. */
+  description?: ToastSlot<
+    ToastElementProps<Omit<ComponentPropsWithRef<typeof ToastPrimitive.Description>, 'children' | 'render'>>
+  >;
+  /** Props for the close control, or a callback receiving the notification's ID and current type. The render prop composes a custom control; forward its props and ref to the button. */
+  close?: ToastSlot<ToastElementProps<ComponentPropsWithRef<typeof ToastPrimitive.Close>>>;
+}
+
+function resolveSlot<Props>(slot: ToastSlot<Props> | undefined, state: ToastSlotState): Props | undefined {
+  return typeof slot === 'function' ? (slot as (state: ToastSlotState) => Props)(state) : slot;
+}
 
 export const DEFAULT_TIMEOUT: Record<ToastType, number> = {
   success: 3000,
@@ -124,28 +173,42 @@ export const toast = {
   dismiss: (id?: string) => toastManager.close(id),
 };
 
-function ToastItem({ toast: toastObject }: { toast: ToastObject<object> }) {
+function ToastItem({ toast: toastObject, slotProps }: { toast: ToastObject<object>; slotProps?: ToasterSlotProps }) {
   const messages = useMessages();
   const type = (toastObject.type as ToastType | undefined) ?? 'info';
   const Icon = TOAST_ICON[type];
+  const state = { id: toastObject.id, type };
+  const root = resolveSlot(slotProps?.root, state);
+  const icon = resolveSlot(slotProps?.icon, state);
+  const title = resolveSlot(slotProps?.title, state);
+  const description = resolveSlot(slotProps?.description, state);
+  const { children: closeChildren = <X aria-hidden="true" />, ...close } = resolveSlot(slotProps?.close, state) ?? {};
 
   return (
     <ToastPrimitive.Root
+      {...root}
       toast={toastObject}
       className={cn(
         'relative flex gap-2 rounded-md p-2 pr-8 text-sm text-foreground shadow-lg dark:ring-1 dark:ring-border data-limited:hidden',
-        TOAST_BACKGROUND_CLASSNAME[type]
+        TOAST_BACKGROUND_CLASSNAME[type],
+        root?.className
       )}
       data-slot="toast"
     >
       <ToastPrimitive.Content className="flex flex-1 gap-2">
         <Icon
           aria-hidden="true"
-          className={cn('size-4 shrink-0', TOAST_ICON_CLASSNAME[type], type === 'loading' && 'animate-spin')}
+          {...icon}
+          className={cn(
+            'size-4 shrink-0',
+            TOAST_ICON_CLASSNAME[type],
+            type === 'loading' && 'animate-spin',
+            icon?.className
+          )}
         />
         <div className="flex flex-1 flex-col gap-0.5">
-          <ToastPrimitive.Title className="font-medium" />
-          <ToastPrimitive.Description />
+          <ToastPrimitive.Title {...title} className={cn('font-medium', title?.className)} />
+          <ToastPrimitive.Description {...description} />
           {toastObject.actionProps && (
             <ToastPrimitive.Action
               {...toastObject.actionProps}
@@ -160,17 +223,22 @@ function ToastItem({ toast: toastObject }: { toast: ToastObject<object> }) {
       </ToastPrimitive.Content>
       <ToastPrimitive.Close
         aria-label={messages.toast.close}
-        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'absolute top-1 right-1 size-6')}
+        {...close}
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'icon' }),
+          'absolute top-1 right-1 size-6',
+          close.className
+        )}
       >
-        <X aria-hidden="true" />
+        {closeChildren}
       </ToastPrimitive.Close>
     </ToastPrimitive.Root>
   );
 }
 
-function ToastList() {
+function ToastList({ slotProps }: { slotProps?: ToasterSlotProps }) {
   const { toasts } = ToastPrimitive.useToastManager();
-  return toasts.map((toastObject) => <ToastItem key={toastObject.id} toast={toastObject} />);
+  return toasts.map((toastObject) => <ToastItem key={toastObject.id} toast={toastObject} slotProps={slotProps} />);
 }
 
 export interface ToasterProps {
@@ -179,6 +247,10 @@ export interface ToasterProps {
    * limit stay mounted (`data-limited`) instead of being removed.
    */
   limit?: number;
+  /** Viewport corner. New notifications appear nearest that corner. Defaults to top-right. */
+  position?: ToastPosition;
+  /** Customize the viewport and notification parts while retaining Base UI behavior. */
+  slotProps?: ToasterSlotProps;
 }
 
 // Every mounted `<Toaster />` subscribes to the same `toastManager`, so only the earliest one
@@ -210,7 +282,8 @@ function getActiveToaster() {
  * Renders toasts queued through `toast`. Mount it once near the app root; if several are
  * mounted, only the first one renders and the rest take over in order when it unmounts.
  */
-function Toaster({ limit = 3 }: ToasterProps) {
+function Toaster({ limit = 3, position = 'top-right', slotProps }: ToasterProps) {
+  const messages = useMessages();
   const [id] = useState(() => Symbol('toaster'));
   const activeToaster = useSyncExternalStore(subscribeToasters, getActiveToaster, () => null);
 
@@ -224,12 +297,18 @@ function Toaster({ limit = 3 }: ToasterProps) {
     <ToastPrimitive.Provider toastManager={toastManager} limit={limit}>
       <ToastPrimitive.Portal>
         <ToastPrimitive.Viewport
+          aria-label={messages.toast.notifications}
+          {...slotProps?.viewport}
           // The one intentional z-index in this package: toasts must sit above modal
           // Dialog/Drawer backdrops, mirroring the legacy antd message layer.
-          className="fixed top-4 right-4 z-[1010] flex w-90 max-w-[calc(100vw-2rem)] flex-col gap-2"
+          className={cn(
+            'fixed right-4 z-[1010] flex w-90 max-w-[calc(100vw-2rem)] gap-2',
+            position === 'top-right' ? 'top-4 flex-col' : 'bottom-4 flex-col-reverse',
+            slotProps?.viewport?.className
+          )}
           data-slot="toaster"
         >
-          <ToastList />
+          <ToastList slotProps={slotProps} />
         </ToastPrimitive.Viewport>
       </ToastPrimitive.Portal>
     </ToastPrimitive.Provider>

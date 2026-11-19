@@ -39,7 +39,11 @@ export interface Messages {
   readonly numberField: { readonly increment: string; readonly decrement: string };
   readonly dialog: { readonly close: string };
   readonly drawer: { readonly close: string };
-  readonly toast: { readonly close: string };
+  readonly toast: {
+    readonly close: string;
+    /** Accessible name of the notification region. Falls back to the locale default when omitted. */
+    readonly notifications?: string;
+  };
   readonly combobox: {
     readonly empty: string;
     readonly clear: string;
@@ -162,7 +166,7 @@ export const enUS: ResolvedMessages = deepFreeze({
   numberField: { increment: 'Increase', decrement: 'Decrease' },
   dialog: { close: 'Close' },
   drawer: { close: 'Close' },
-  toast: { close: 'Close' },
+  toast: { close: 'Close', notifications: 'Notifications' },
   combobox: {
     empty: 'No results',
     clear: 'Clear',
@@ -261,7 +265,7 @@ export const zhCN: ResolvedMessages = deepFreeze({
   numberField: { increment: '增加', decrement: '减少' },
   dialog: { close: '关闭' },
   drawer: { close: '关闭' },
-  toast: { close: '关闭' },
+  toast: { close: '关闭', notifications: '通知' },
   combobox: {
     empty: '无匹配结果',
     clear: '清除',
