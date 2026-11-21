@@ -36,4 +36,4 @@ overrides:
   # The accessibility checks of the stories run against one axe-core version, and Renovate raises it
   # in a pull request of its own. A newer axe can add rules that report real problems in components.
   # Fix those in the component, not in the story or by holding the version back.
-  axe-core: 4.14.0
+  axe-core: 4.14.1
