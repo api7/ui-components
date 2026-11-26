@@ -6,6 +6,8 @@ Storybook for `@api7/ui-components`. The package is private and is never publish
 
 A story imports the library the way an application does: from `@api7/ui-components`, `@api7/ui-components/form`, `@api7/ui-components/data-table`, and `@api7/ui-components/tokens`. It never uses a source path or the `@/` alias. A story that needs something the library does not export is a signal that the export is missing, so fix the library instead of reaching into it. `test/public-imports.test.ts` fails when a story or a file in `.storybook` imports anything else.
 
+The preview decorator mounts a shared `Toaster`. Set `parameters: { toaster: false }` on a story or its meta when the story mounts its own `Toaster`, because only the first mounted instance renders notifications. Use `docs: { story: { inline: false } }` as well when Docs examples need independent placement, styling or locale.
+
 ## Running
 
 The stories load the built library from `packages/ui/dist`, so build it first. `pnpm --filter @api7/ui-components-storybook dev` builds the library and starts Storybook on port 6006. To see library changes without restarting, run `pnpm --filter @api7/ui-components exec tsdown --watch` in a second terminal.

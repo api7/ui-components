@@ -6,6 +6,58 @@ import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 
 describe('Tooltip', () => {
+  it.each([
+    {
+      name: 'keeps defaults when positioner values are undefined',
+      contentProps: {},
+      positionerProps: { side: undefined, sideOffset: undefined, align: undefined },
+      expected: { side: 'top', sideOffset: 6, align: 'center' },
+    },
+    {
+      name: 'keeps top-level positioning when positioner values are undefined',
+      contentProps: { side: 'bottom', sideOffset: 12, align: 'start' },
+      positionerProps: { side: undefined, sideOffset: undefined, align: undefined },
+      expected: { side: 'bottom', sideOffset: 12, align: 'start' },
+    },
+    {
+      name: 'uses explicit positioner values including a zero offset',
+      contentProps: { side: 'top', sideOffset: 12, align: 'start' },
+      positionerProps: { side: 'bottom', sideOffset: 0, align: 'end' },
+      expected: { side: 'bottom', sideOffset: 0, align: 'end' },
+    },
+  ] as const)('$name', async ({ contentProps, positionerProps, expected }) => {
+    await render(
+      <div style={{ margin: 200 }}>
+        <Tooltip open>
+          <TooltipTrigger style={{ width: 160, height: 40 }}>Positioning anchor</TooltipTrigger>
+          <TooltipContent {...contentProps} positionerProps={positionerProps} style={{ width: 128 }}>
+            Positioned tooltip
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    );
+    const trigger = page.getByRole('button', { name: 'Positioning anchor' });
+    const tooltip = page.getByText('Positioned tooltip');
+    await expect.element(tooltip).toBeVisible();
+    await expect.element(tooltip).toHaveAttribute('data-side', expected.side);
+    await expect
+      .poll(() => {
+        const anchor = trigger.element().getBoundingClientRect();
+        const popup = tooltip.element().getBoundingClientRect();
+        return Math.round(expected.side === 'top' ? anchor.top - popup.bottom : popup.top - anchor.bottom);
+      })
+      .toBe(expected.sideOffset);
+    await expect
+      .poll(() => {
+        const anchor = trigger.element().getBoundingClientRect();
+        const popup = tooltip.element().getBoundingClientRect();
+        if (expected.align === 'start') return Math.round(popup.left - anchor.left);
+        if (expected.align === 'end') return Math.round(popup.right - anchor.right);
+        return Math.round(popup.left + popup.width / 2 - (anchor.left + anchor.width / 2));
+      })
+      .toBe(0);
+  });
+
   it('forwards positioner props to place the tooltip above an overlapping surface', async () => {
     const ref = createRef<HTMLDivElement>();
     await render(

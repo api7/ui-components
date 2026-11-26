@@ -44,7 +44,7 @@ export type TooltipContentProps = WithClassName<TooltipPrimitive.Popup.Props> & 
   side?: TooltipPrimitive.Positioner.Props['side'];
   sideOffset?: TooltipPrimitive.Positioner.Props['sideOffset'];
   align?: TooltipPrimitive.Positioner.Props['align'];
-  /** Props for the positioning element, including its stacking layer. These override the top-level positioning props. */
+  /** Props for the positioning element, including its stacking layer. Defined values override the top-level positioning props. */
   positionerProps?: Omit<WithClassName<TooltipPrimitive.Positioner.Props>, 'children'>;
 };
 
@@ -63,11 +63,11 @@ function TooltipContent({
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Positioner
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
         {...positionerProps}
         className={cn(popupLayerClassName, positionerProps?.className)}
+        side={positionerProps?.side ?? side}
+        sideOffset={positionerProps?.sideOffset ?? sideOffset}
+        align={positionerProps?.align ?? align}
       >
         <TooltipPrimitive.Popup
           className={cn(

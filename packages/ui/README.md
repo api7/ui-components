@@ -106,6 +106,8 @@ For inline code, highlighted code blocks, line numbers, wrapping and localized c
 
 ## Toast
 
+Data-driven components such as `Toaster` group customization of internally rendered parts under `slotProps`, with per-item callbacks for notification-specific props; components composed through JSX expose their parts directly or use flat `<part>Props` props.
+
 For notification placement, slot customization, close-control composition and localized region labels, see [Toast](src/components/toast/README.md).
 
 ## Buttons
