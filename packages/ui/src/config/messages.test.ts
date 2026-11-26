@@ -25,6 +25,17 @@ describe('resolveMessages', () => {
     expect(messages.button).toEqual(zhCN.button);
   });
 
+  it.each(['en-US', 'zh-CN'] as const)('fills the %s toast region label for existing dictionaries', (locale) => {
+    const messages: Messages = { ...enUS, toast: { close: 'Dismiss' } };
+    expect(resolveMessages(locale, messages).toast).toEqual({
+      close: 'Dismiss',
+      notifications: locale === 'en-US' ? 'Notifications' : '通知',
+    });
+    expect(resolveMessages(locale, { toast: { notifications: undefined } }).toast.notifications).toBe(
+      locale === 'en-US' ? 'Notifications' : '通知'
+    );
+  });
+
   it.each(['en-US', 'zh-CN'] as const)('fills new combobox messages for existing %s dictionaries', (locale) => {
     const { loading, error, retry, loadMore, ...existingCombobox } = enUS.combobox;
     const messages: Messages = { ...enUS, combobox: existingCombobox };

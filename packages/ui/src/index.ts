@@ -308,8 +308,12 @@ export {
   toast,
   type ToastActionOptions,
   type ToasterProps,
+  type ToasterSlotProps,
   type ToastOptions,
+  type ToastPosition,
   type ToastPromiseMessage,
+  type ToastSlotState,
+  type ToastType,
 } from '@/components/toast/toast';
 export {
   Tooltip,

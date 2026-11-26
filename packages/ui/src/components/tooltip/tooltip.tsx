@@ -44,15 +44,31 @@ export type TooltipContentProps = WithClassName<TooltipPrimitive.Popup.Props> & 
   side?: TooltipPrimitive.Positioner.Props['side'];
   sideOffset?: TooltipPrimitive.Positioner.Props['sideOffset'];
   align?: TooltipPrimitive.Positioner.Props['align'];
+  /** Props for the positioning element, including its stacking layer. Defined values override the top-level positioning props. */
+  positionerProps?: Omit<WithClassName<TooltipPrimitive.Positioner.Props>, 'children'>;
 };
 
 // Base UI does not wire aria-describedby from this popup to the trigger, so the tooltip
 // itself is not announced to assistive technology. Every trigger must carry its own
 // accessible name instead, e.g. visible text or an aria-label on an icon-only button.
-function TooltipContent({ className, side = 'top', sideOffset = 6, align, children, ...props }: TooltipContentProps) {
+function TooltipContent({
+  className,
+  side = 'top',
+  sideOffset = 6,
+  align,
+  positionerProps,
+  children,
+  ...props
+}: TooltipContentProps) {
   return (
     <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Positioner className={popupLayerClassName} side={side} sideOffset={sideOffset} align={align}>
+      <TooltipPrimitive.Positioner
+        {...positionerProps}
+        className={cn(popupLayerClassName, positionerProps?.className)}
+        side={positionerProps?.side ?? side}
+        sideOffset={positionerProps?.sideOffset ?? sideOffset}
+        align={positionerProps?.align ?? align}
+      >
         <TooltipPrimitive.Popup
           className={cn(
             'rounded-sm bg-tooltip px-2 py-1 text-sm leading-5 text-tooltip-foreground max-w-xs',
