@@ -44,13 +44,13 @@ Releases are automatic once changesets reach `main`.
 1. A push to `main` runs `.github/workflows/release.yml`. While changesets are pending, it opens or updates a pull request named "Version Packages" that bumps the version and writes the changelog.
 2. Merging that pull request runs the same workflow again. With no pending changesets it builds the package, publishes it to npm, pushes the version tag and creates the GitHub Release, all in one run.
 
-The workflow uses npm Trusted Publishing, so there is no npm token. It only uses the default `GITHUB_TOKEN`.
+The workflow uses npm Trusted Publishing, so there is no npm token. The branch, the pull request, the tag and the GitHub Release are made with the token of a GitHub App (the variable `RELEASE_APP_CLIENT_ID` and the secret `RELEASE_APP_PRIVATE_KEY`), not with the default `GITHUB_TOKEN`, because what the default token does never starts another workflow.
 
-`release.yml` only releases and does not run the tests. `ci.yml` runs the tests on every pull request and on every push to `main`, in parallel with `release.yml`. The Version Packages pull request is created with the default `GITHUB_TOKEN`, so its CI run waits for someone to approve it on the pull request page, and it runs once approved.
+`release.yml` only releases and does not run the tests. `ci.yml` runs the tests on every pull request and on every push to `main`, in parallel with `release.yml`. The Version Packages pull request is created with the token of the GitHub App, so its CI run starts by itself like on any pull request.
 
 ### One time setup
 
 - On npmjs.org, configure a Trusted Publisher for `@api7/ui-components`: repository `api7/ui-components`, workflow file `release.yml`. The package must already exist, so publish a first placeholder version by hand if it does not.
-- In the repository settings, enable "Allow GitHub Actions to create and approve pull requests". An organization can disable this setting for all its repositories.
+- Install a GitHub App on the repository with the repository permissions `Contents` and `Pull requests`, both read and write. Store its client ID as the repository variable `RELEASE_APP_CLIENT_ID` and its private key as the repository secret `RELEASE_APP_PRIVATE_KEY`. Changing the permissions of an App is not final until the organization accepts them on the installation.
 - Install the Changeset bot on the repository so pull requests without a changeset get a reminder.
-- If `main` is protected and requires the `test` check, approve the workflow run on the Version Packages pull request, because it does not start by itself.
+- If `main` is protected and requires the `test` check, the check runs on the Version Packages pull request by itself, because the pull request is made by the GitHub App.

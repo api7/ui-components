@@ -9,8 +9,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
   # npm Trusted Publishing exchanges this GitHub OIDC token for a short-lived publish credential.
   id-token: write
 
@@ -21,6 +20,17 @@ jobs:
     outputs:
       published: ${{ steps.changesets.outputs.published }}
     steps:
+      # The Version Packages branch and pull request, the tag and the GitHub Release are made with the
+      # token of a GitHub App, not with the default token. What the default token does never starts
+      # another workflow, so ci.yml would not run on the Version Packages pull request.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -47,6 +57,7 @@ jobs:
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           publish-script: pnpm release
+          github-token: ${{ steps.app-token.outputs.token }}
 
   # The changesets step fails the release job unless the whole publish succeeded, so a published output
   # of true means npm and the git tag are done. It is false while the Version Packages pull request is
