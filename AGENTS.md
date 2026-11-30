@@ -46,7 +46,7 @@ Browser tests need Chromium: `pnpm --filter @api7/ui-components exec playwright 
 - `axe-core` is pinned in `pnpm-workspace.yaml` so the story accessibility checks run against one version, and Renovate raises it in its own pull request. A newer axe can add rules that report real problems in components. Fix them in the component, never by holding the version back or skipping the rule in a story.
 - `pnpm changeset` (the add command) and `changeset init` are interactive and hang without a TTY. Write `.changeset/*.md` by hand when needed.
 - The first Vite run after a lockfile change re-optimizes dependencies and can stall a browser test run once. Run it again.
-- The CI run of the Version Packages pull request waits for a manual approval on the pull request page, because the pull request is created with `GITHUB_TOKEN`. `release.yml` does not run the tests, `ci.yml` does on pull requests and on pushes to `main`, so do not add a personal access token for this.
+- The Version Packages pull request, its branch, the tag and the GitHub Release are made with a GitHub App token (`RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY`), never with `GITHUB_TOKEN`, because what the default token does starts no workflow and `ci.yml` would not run on the pull request. `release.yml` does not run the tests, `ci.yml` does on pull requests and on pushes to `main`. Do not use a personal access token for this.
 - npm publishing uses Trusted Publishing (OIDC). There is no `NPM_TOKEN`, and `setup-node` is deliberately used without `registry-url`.
 
 ## Writing
