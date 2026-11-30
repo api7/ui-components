@@ -562,3 +562,7 @@ import { Popover, PopoverArrow, PopoverContent, PopoverTrigger } from '@api7/ui-
 ```
 
 See the [DataTable guide](src/components/data-table/README.md) for column sizing, pinned columns, successive table groups, custom column filters, and expanded detail rows.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). The published package includes the license text.

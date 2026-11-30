@@ -26,3 +26,7 @@ The [package README](packages/ui/README.md) is the full guide. [Installation](pa
 ## Working on the library
 
 [CONTRIBUTING](CONTRIBUTING.md) has the setup, the tests, the changeset rules and the release flow. The stories that document every component are in [`packages/storybook`](packages/storybook/README.md).
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).

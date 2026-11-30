@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "API7 UI component library workspace",
+  "license": "Apache-2.0",
   "repository": "https://github.com/api7/ui-components.git",
   "scripts": {
     "build": "pnpm --filter @api7/ui-components build",
