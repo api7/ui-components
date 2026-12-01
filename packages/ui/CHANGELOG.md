@@ -1,5 +1,15 @@
 # @api7/ui-components
 
+## 0.10.0
+
+### Minor Changes
+
+- 7b9fa10: License the package under Apache-2.0. The published `package.json` now declares the license, and the tarball includes the `LICENSE` file.
+
+### Patch Changes
+
+- b9889d4: Open the Version Packages pull request with a GitHub App token instead of the default `GITHUB_TOKEN`, so the CI checks run on it without a manual approval. This changes the release workflow only, not the published code.
+
 ## 0.9.0
 
 ### Minor Changes
