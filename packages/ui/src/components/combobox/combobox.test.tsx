@@ -478,7 +478,7 @@ describe('Combobox', () => {
     await expect.element(screen.getByRole('button', { name: 'Remove gRPC' })).toBeVisible();
   });
 
-  it('matches ComboboxInput 32px height when empty and with a single row of chips', async () => {
+  it('matches ComboboxInput h-8 height and vertical centering across root font sizes', async () => {
     const screen = await render(
       <div className="flex gap-4">
         <div className="w-64">
@@ -537,13 +537,33 @@ describe('Combobox', () => {
         </div>
       </div>
     );
-    const single = (
-      screen.container.querySelector('[data-slot="combobox-input"]') as HTMLElement
-    ).getBoundingClientRect();
+    const singleEl = screen.container.querySelector('[data-slot="combobox-input"]') as HTMLElement;
     const groups = [...screen.container.querySelectorAll('[data-slot="combobox-chips-group"]')] as HTMLElement[];
+    const chipEl = screen.container.querySelector('[data-slot="combobox-chip"]') as HTMLElement;
     expect(groups).toHaveLength(2);
-    expect(Math.round(single.height)).toBe(32);
-    expect(Math.round(groups[0].getBoundingClientRect().height)).toBe(32);
-    expect(Math.round(groups[1].getBoundingClientRect().height)).toBe(32);
+
+    const prevFontSize = document.documentElement.style.fontSize;
+    try {
+      for (const [rootFontSize, expectedHeight] of [
+        ['14px', 28],
+        ['16px', 32],
+        ['20px', 40],
+      ] as const) {
+        document.documentElement.style.fontSize = rootFontSize;
+        const single = singleEl.getBoundingClientRect();
+        const emptyGroup = groups[0].getBoundingClientRect();
+        const oneChipGroup = groups[1].getBoundingClientRect();
+        const chip = chipEl.getBoundingClientRect();
+        expect(single.height).toBeCloseTo(expectedHeight, 0);
+        expect(emptyGroup.height).toBeCloseTo(expectedHeight, 0);
+        expect(oneChipGroup.height).toBeCloseTo(expectedHeight, 0);
+        // The chip stays vertically centered inside the group at every root font size.
+        const topInset = chip.top - oneChipGroup.top;
+        const bottomInset = oneChipGroup.bottom - chip.bottom;
+        expect(Math.abs(topInset - bottomInset)).toBeLessThanOrEqual(0.5);
+      }
+    } finally {
+      document.documentElement.style.fontSize = prevFontSize;
+    }
   });
 });
