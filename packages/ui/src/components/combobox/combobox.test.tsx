@@ -477,4 +477,73 @@ describe('Combobox', () => {
     await expect.element(screen.getByRole('button', { name: 'Remove HTTP' })).toBeVisible();
     await expect.element(screen.getByRole('button', { name: 'Remove gRPC' })).toBeVisible();
   });
+
+  it('matches ComboboxInput 32px height when empty and with a single row of chips', async () => {
+    const screen = await render(
+      <div className="flex gap-4">
+        <div className="w-64">
+          <Combobox items={OPTIONS}>
+            <ComboboxInput aria-label="Single" />
+            <ComboboxContent>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxContent>
+          </Combobox>
+        </div>
+        <div className="w-64">
+          <Combobox items={OPTIONS} multiple>
+            <ComboboxValue>
+              {(value: string[]) => (
+                <ComboboxChips>
+                  {value.map((item) => (
+                    <ComboboxChip key={item}>{item}</ComboboxChip>
+                  ))}
+                  <ComboboxChipsInput aria-label="Empty multiple" />
+                </ComboboxChips>
+              )}
+            </ComboboxValue>
+            <ComboboxContent>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxContent>
+          </Combobox>
+        </div>
+        <div className="w-64">
+          <Combobox items={OPTIONS} multiple defaultValue={['HTTP']}>
+            <ComboboxValue>
+              {(value: string[]) => (
+                <ComboboxChips>
+                  {value.map((item) => (
+                    <ComboboxChip key={item}>{item}</ComboboxChip>
+                  ))}
+                  <ComboboxChipsInput aria-label="Single-row multiple" />
+                </ComboboxChips>
+              )}
+            </ComboboxValue>
+            <ComboboxContent>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxContent>
+          </Combobox>
+        </div>
+      </div>
+    );
+    const single = (
+      screen.container.querySelector('[data-slot="combobox-input"]') as HTMLElement
+    ).getBoundingClientRect();
+    const groups = [...screen.container.querySelectorAll('[data-slot="combobox-chips-group"]')] as HTMLElement[];
+    expect(groups).toHaveLength(2);
+    expect(Math.round(single.height)).toBe(32);
+    expect(Math.round(groups[0].getBoundingClientRect().height)).toBe(32);
+    expect(Math.round(groups[1].getBoundingClientRect().height)).toBe(32);
+  });
 });

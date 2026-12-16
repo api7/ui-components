@@ -226,8 +226,9 @@ function ComboboxChips({ className, clearLabel, ...props }: ComboboxChipsProps) 
   return (
     // The chips wrap inside their own box, which takes the room that is left, so the clear-all button stays at the right
     // end of the first row. A group that wrapped itself would put the button under the chips, at the left.
+    // Vertical padding is 3px so a single row (2px border, 6px padding, and 24px chip/input row) equals the 32px height of h-8 controls.
     <ComboboxPrimitive.InputGroup
-      className={cn(controlSurface, controlFocusWithin, 'flex min-h-8 items-start gap-1 px-2 py-1', className)}
+      className={cn(controlSurface, controlFocusWithin, 'flex min-h-8 items-start gap-1 px-2 py-[3px]', className)}
       data-slot="combobox-chips-group"
     >
       <ComboboxPrimitive.Chips
