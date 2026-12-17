@@ -477,4 +477,93 @@ describe('Combobox', () => {
     await expect.element(screen.getByRole('button', { name: 'Remove HTTP' })).toBeVisible();
     await expect.element(screen.getByRole('button', { name: 'Remove gRPC' })).toBeVisible();
   });
+
+  it('matches ComboboxInput h-8 height and vertical centering across root font sizes', async () => {
+    const screen = await render(
+      <div className="flex gap-4">
+        <div className="w-64">
+          <Combobox items={OPTIONS}>
+            <ComboboxInput aria-label="Single" />
+            <ComboboxContent>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxContent>
+          </Combobox>
+        </div>
+        <div className="w-64">
+          <Combobox items={OPTIONS} multiple>
+            <ComboboxValue>
+              {(value: string[]) => (
+                <ComboboxChips>
+                  {value.map((item) => (
+                    <ComboboxChip key={item}>{item}</ComboboxChip>
+                  ))}
+                  <ComboboxChipsInput aria-label="Empty multiple" />
+                </ComboboxChips>
+              )}
+            </ComboboxValue>
+            <ComboboxContent>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxContent>
+          </Combobox>
+        </div>
+        <div className="w-64">
+          <Combobox items={OPTIONS} multiple defaultValue={['HTTP']}>
+            <ComboboxValue>
+              {(value: string[]) => (
+                <ComboboxChips>
+                  {value.map((item) => (
+                    <ComboboxChip key={item}>{item}</ComboboxChip>
+                  ))}
+                  <ComboboxChipsInput aria-label="Single-row multiple" />
+                </ComboboxChips>
+              )}
+            </ComboboxValue>
+            <ComboboxContent>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxContent>
+          </Combobox>
+        </div>
+      </div>
+    );
+    const singleEl = screen.container.querySelector('[data-slot="combobox-input"]') as HTMLElement;
+    const groups = [...screen.container.querySelectorAll('[data-slot="combobox-chips-group"]')] as HTMLElement[];
+    const chipEl = screen.container.querySelector('[data-slot="combobox-chip"]') as HTMLElement;
+    expect(groups).toHaveLength(2);
+
+    const prevFontSize = document.documentElement.style.fontSize;
+    try {
+      for (const [rootFontSize, expectedHeight] of [
+        ['14px', 28],
+        ['16px', 32],
+        ['20px', 40],
+      ] as const) {
+        document.documentElement.style.fontSize = rootFontSize;
+        const single = singleEl.getBoundingClientRect();
+        const emptyGroup = groups[0].getBoundingClientRect();
+        const oneChipGroup = groups[1].getBoundingClientRect();
+        const chip = chipEl.getBoundingClientRect();
+        expect(single.height).toBeCloseTo(expectedHeight, 0);
+        expect(emptyGroup.height).toBeCloseTo(expectedHeight, 0);
+        expect(oneChipGroup.height).toBeCloseTo(expectedHeight, 0);
+        // The chip stays vertically centered inside the group at every root font size.
+        const topInset = chip.top - oneChipGroup.top;
+        const bottomInset = oneChipGroup.bottom - chip.bottom;
+        expect(Math.abs(topInset - bottomInset)).toBeLessThanOrEqual(0.5);
+      }
+    } finally {
+      document.documentElement.style.fontSize = prevFontSize;
+    }
+  });
 });
