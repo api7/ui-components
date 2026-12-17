@@ -1,5 +1,11 @@
 # @api7/ui-components
 
+## 0.10.1
+
+### Patch Changes
+
+- 2f11886: Align single-row `ComboboxChips` height to `32px` (`h-8`) so multi-select comboboxes match sibling form controls.
+
 ## 0.10.0
 
 ### Minor Changes
